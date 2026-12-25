@@ -1,0 +1,38 @@
+import { useState } from 'react';
+
+import { SUPPORTED_SYMBOLS } from '../../shared/market/markets';
+import TradingChart from '../chart/components/TradingChart';
+import MarketTrades from '../market-trades/MarketTrades';
+import OrderBook from '../order-book/OrderBook';
+
+export default function TradingWorkspace() {
+  const [symbol, setSymbol] = useState(SUPPORTED_SYMBOLS[0]);
+
+  return (
+    <div
+      className="trading-workspace grid h-full min-h-0 min-w-0 gap-[5px] overflow-hidden bg-[#05070a]"
+      data-workspace="trading"
+    >
+      <aside
+        className="min-h-0 min-w-0 overflow-hidden rounded-lg bg-[#0b0f16]"
+        data-panel="order-book"
+      >
+        <OrderBook key={symbol} symbol={symbol} />
+      </aside>
+
+      <section
+        className="min-h-0 min-w-0 overflow-hidden rounded-lg bg-[#0b0f16]"
+        data-panel="chart"
+      >
+        <TradingChart symbol={symbol} onSymbolChange={setSymbol} />
+      </section>
+
+      <aside
+        className="min-h-0 min-w-0 overflow-hidden rounded-lg bg-[#0b0f16]"
+        data-panel="market-trades"
+      >
+        <MarketTrades key={symbol} symbol={symbol} />
+      </aside>
+    </div>
+  );
+}
