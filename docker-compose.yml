@@ -1,3 +1,19 @@
+x-kafka: &kafka-env
+  KAFKA_BROKER: kafka:29092
+  KAFKA_TOPIC_MARKET_TRADES: ${KAFKA_TOPIC_MARKET_TRADES:?Set KAFKA_TOPIC_MARKET_TRADES in the root .env}
+  KAFKA_TOPIC_MARKET_DEPTH: ${KAFKA_TOPIC_MARKET_DEPTH:?Set KAFKA_TOPIC_MARKET_DEPTH in the root .env}
+  KAFKA_TOPIC_KLINE_STREAM: ${KAFKA_TOPIC_KLINE_STREAM:?Set KAFKA_TOPIC_KLINE_STREAM in the root .env}
+
+x-pipeline: &pipeline-env
+  <<: *kafka-env
+  QUESTDB_HOST: questdb
+  QUESTDB_PORT: ${QUESTDB_PORT:?Set QUESTDB_PORT in the root .env}
+  QUESTDB_USER: ${QUESTDB_USER:?Set QUESTDB_USER in the root .env}
+  QUESTDB_PASSWORD: ${QUESTDB_PASSWORD:?Set QUESTDB_PASSWORD in the root .env}
+  QUESTDB_DB_NAME: ${QUESTDB_DB_NAME:?Set QUESTDB_DB_NAME in the root .env}
+  TRADING_SYMBOLS: ${TRADING_SYMBOLS:?Set TRADING_SYMBOLS in the root .env}
+  CANDLE_INTERVALS: ${CANDLE_INTERVALS:?Set CANDLE_INTERVALS in the root .env}
+
 services:
   kafka:
     image: confluentinc/cp-kafka:7.4.0
@@ -54,10 +70,7 @@ services:
   kafka-setup:
     image: confluentinc/cp-kafka:7.4.0
     container_name: nextick-kafka-setup
-    env_file:
-      - data_pipeline/.env
-    environment:
-      - KAFKA_BROKER=kafka:29092
+    environment: *kafka-env
     command: |
       bash -ec '
         : "$${KAFKA_BROKER:?KAFKA_BROKER is required}"
@@ -95,6 +108,9 @@ services:
   questdb:
     image: questdb/questdb:latest
     container_name: nextick-questdb
+    environment:
+      QDB_PG_USER: ${QUESTDB_USER:?Set QUESTDB_USER in the root .env}
+      QDB_PG_PASSWORD: ${QUESTDB_PASSWORD:?Set QUESTDB_PASSWORD in the root .env}
     ports:
       - "9000:9000"
       - "8812:8812"
@@ -142,8 +158,7 @@ services:
     env_file:
       - data_pipeline/.env
     environment:
-      - KAFKA_BROKER=kafka:29092
-      - KAFKA_SERVER=kafka:29092
+      <<: *pipeline-env
     dns:
       - 8.8.8.8
       - 8.8.4.4
@@ -169,10 +184,8 @@ services:
     env_file:
       - data_pipeline/.env
     environment:
-      - KAFKA_BROKER=kafka:29092
-      - KAFKA_SERVER=kafka:29092
-      - QUESTDB_HOST=questdb
-      - STARTUP_BACKFILL_STATE_FILE=/tmp/nextick/startup-backfill.json
+      <<: *pipeline-env
+      STARTUP_BACKFILL_STATE_FILE: /tmp/nextick/startup-backfill.json
     networks:
       - nextick_net
     volumes:
@@ -199,14 +212,10 @@ services:
     env_file:
       - data_pipeline/.env
     environment:
-      - KAFKA_BROKER=kafka:29092
-      - KAFKA_SERVER=kafka:29092
-      - KAFKA_CONSUMER_GROUP_ID=candle-processor-group
-      - KAFKA_AUTO_OFFSET_RESET=earliest
-      - QUESTDB_HOST=questdb
-      - PROCESSOR_READY_FILE=/tmp/nextick/processor-ready
-      - CANDLE_PROCESSOR_STATE_FILE=/tmp/nextick/candle-processor-state.json
-      - STARTUP_BACKFILL_STATE_FILE=/tmp/nextick/startup-backfill.json
+      <<: *pipeline-env
+      PROCESSOR_READY_FILE: /tmp/nextick/processor-ready
+      CANDLE_PROCESSOR_STATE_FILE: /tmp/nextick/candle-processor-state.json
+      STARTUP_BACKFILL_STATE_FILE: /tmp/nextick/startup-backfill.json
     networks:
       - nextick_net
     volumes:

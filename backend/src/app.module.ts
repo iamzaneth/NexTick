@@ -13,7 +13,7 @@ import { OrderBookModule } from '@modules/order-book/order-book.module';
 @Module({
   imports: [
     ConfigModule.forRoot({
-      envFilePath: '.env',
+      envFilePath: ['../.env', '.env'],
       isGlobal: true,
     }),
     EventEmitterModule.forRoot(),

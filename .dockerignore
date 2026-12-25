@@ -5,4 +5,5 @@ data/
 node_modules/
 __pycache__/
 *.pyc
-data_pipeline/.env
+**/.env
+**/.env.*

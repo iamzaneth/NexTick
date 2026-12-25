@@ -45,6 +45,7 @@ def _env_float(name: str, default: float, minimum: float = 0.0) -> float:
 def run_startup_backfill() -> bool:
     """Run bounded startup reconciliation and write a processor fence on success."""
 
+    reconciler.load_environment()
     remove_backfill_state_file()
 
     if not _env_bool("STARTUP_RECONCILE_ENABLED", True):

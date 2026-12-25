@@ -17,12 +17,11 @@ import urllib.request
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 from decimal import Decimal, InvalidOperation
-from pathlib import Path
 
 import psycopg2
 from psycopg2 import OperationalError
-from dotenv import load_dotenv
 
+from data_pipeline.common.environment import load_environment
 from data_pipeline.common.logger import get_logger
 logger = get_logger(__name__)
 
@@ -80,13 +79,6 @@ class SymbolReconciliationRange:
     watermark: datetime | None
     bootstrap: bool
     expected_count: int
-
-
-def load_environment() -> None:
-    """Load data_pipeline/.env without overriding values injected by Docker."""
-
-    env_path = Path(__file__).resolve().parents[1] / ".env"
-    load_dotenv(env_path)
 
 
 def get_env_or_raise(name: str) -> str:
@@ -1482,7 +1474,7 @@ def parse_args():
     )
     parser.add_argument(
         "--symbols",
-        help="Comma-separated symbols. Defaults to TRADING_SYMBOLS from data_pipeline/.env, or BTCUSDT.",
+        help="Comma-separated symbols. Defaults to TRADING_SYMBOLS from the root .env, or BTCUSDT.",
     )
     parser.add_argument(
         "--binance-rest-url",

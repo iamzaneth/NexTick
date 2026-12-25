@@ -1,13 +1,9 @@
 import os
-from pathlib import Path
-from dotenv import load_dotenv
 
-# Load .env from data_pipeline directory.
-env_path = Path(__file__).resolve().parents[1] / '.env'
-load_dotenv(env_path)
-
+from data_pipeline.common.environment import load_environment
 from data_pipeline.common.logger import get_logger
 
+load_environment()
 logger = get_logger(__name__)
 
 
