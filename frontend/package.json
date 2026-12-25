@@ -15,6 +15,7 @@
     "check": "npm run format:check && npm run lint && npm test && npm run build"
   },
   "dependencies": {
+    "@xyflow/react": "^13.1.0",
     "axios": "^1.15.2",
     "lightweight-charts": "^5.2.0",
     "react": "^19.2.5",

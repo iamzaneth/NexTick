@@ -12,6 +12,22 @@ export default function Header() {
           Nex<span className="text-blue-500">Tick</span>
         </h1>
       </div>
+      <nav className="flex gap-1 text-sm" aria-label="Workspace">
+        {['Trading', 'Pipeline'].map((label) => {
+          const href = label === 'Trading' ? '/' : '/pipeline';
+          const active = (window.location.pathname.replace(/\/$/, '') || '/') === href;
+          return (
+            <a
+              key={label}
+              href={href}
+              aria-current={active ? 'page' : undefined}
+              className={`rounded-md px-2 sm:px-4 py-2 ${active ? 'bg-blue-500/15 text-blue-400' : 'text-gray-400 hover:text-white'}`}
+            >
+              {label}
+            </a>
+          );
+        })}
+      </nav>
     </header>
   );
 }
