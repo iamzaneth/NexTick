@@ -25,7 +25,10 @@ def read_processor_state() -> dict:
     except FileNotFoundError:
         return {}
     except (OSError, json.JSONDecodeError):
-        logger.warning(f"Failed to read processor state file {state_file}; starting with an empty state.", exc_info=True)
+        logger.warning(
+            f"Failed to read processor state file {state_file}; starting with an empty state.",
+            exc_info=True,
+        )
         return {}
 
 

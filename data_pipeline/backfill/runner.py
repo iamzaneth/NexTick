@@ -49,7 +49,9 @@ def run_startup_backfill() -> bool:
     remove_backfill_state_file()
 
     if not _env_bool("STARTUP_RECONCILE_ENABLED", True):
-        logger.info("Startup backfill is disabled. Processor can start without a backfill write fence.")
+        logger.info(
+            "Startup backfill is disabled. Processor can start without a backfill write fence."
+        )
         return True
 
     required = _env_bool("STARTUP_RECONCILE_REQUIRED", True)
@@ -78,7 +80,9 @@ def run_startup_backfill() -> bool:
     for attempt in range(1, attempts + 1):
         try:
             logger.info(f"Running startup candle backfill ({attempt}/{attempts}).")
-            cutover = reconciler.resolve_startup_cutover(base_url or reconciler.DEFAULT_BINANCE_REST_URL)
+            cutover = reconciler.resolve_startup_cutover(
+                base_url or reconciler.DEFAULT_BINANCE_REST_URL
+            )
             if wait_for_open_close:
                 reconciler.wait_for_open_candle_close(
                     base_url or reconciler.DEFAULT_BINANCE_REST_URL,
@@ -104,7 +108,9 @@ def run_startup_backfill() -> bool:
                     dry_run=False,
                     ranges=result.ranges,
                 )
-                logger.info(f"Startup candle backfill completed. Processor cutover={result.end.isoformat()}.")
+                logger.info(
+                    f"Startup candle backfill completed. Processor cutover={result.end.isoformat()}."
+                )
             else:
                 logger.info("Startup backfill dry run completed without writing a processor fence.")
             return True
@@ -112,7 +118,10 @@ def run_startup_backfill() -> bool:
             raise
         except Exception as exc:
             last_error = exc
-            logger.error(f"Startup candle backfill failed on attempt {attempt}/{attempts}: {exc}", exc_info=True)
+            logger.error(
+                f"Startup candle backfill failed on attempt {attempt}/{attempts}: {exc}",
+                exc_info=True,
+            )
             if attempt < attempts:
                 delay = min(base_delay * (2 ** (attempt - 1)), 60.0)
                 logger.info(f"Retrying startup candle backfill in {delay:.1f}s.")

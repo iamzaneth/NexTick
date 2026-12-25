@@ -59,7 +59,9 @@ def write_backfill_state(
                 "symbol": item.symbol,
                 "start": item.start.astimezone(timezone.utc).isoformat() if item.start else None,
                 "end": item.end.astimezone(timezone.utc).isoformat(),
-                "watermark": item.watermark.astimezone(timezone.utc).isoformat() if item.watermark else None,
+                "watermark": item.watermark.astimezone(timezone.utc).isoformat()
+                if item.watermark
+                else None,
                 "bootstrap": item.bootstrap,
                 "expected_count": item.expected_count,
             }
@@ -76,18 +78,25 @@ def read_backfill_cutover() -> datetime | None:
 
     state_file = get_backfill_state_file()
     if not state_file.exists():
-        logger.info(f"No startup backfill state file found at {state_file}; no DB write fence is active.")
+        logger.info(
+            f"No startup backfill state file found at {state_file}; no DB write fence is active."
+        )
         return None
 
     try:
         payload = json.loads(state_file.read_text(encoding="utf-8"))
         if payload.get("dry_run"):
-            logger.info(f"Startup backfill state file {state_file} is from a dry run; no DB write fence is active.")
+            logger.info(
+                f"Startup backfill state file {state_file} is from a dry run; no DB write fence is active."
+            )
             return None
         raw_end = payload.get("cutover") or payload["end"]
         parsed = datetime.fromisoformat(str(raw_end).replace("Z", "+00:00"))
     except Exception:
-        logger.warning(f"Failed to read startup backfill state file {state_file}; ignoring write fence.", exc_info=True)
+        logger.warning(
+            f"Failed to read startup backfill state file {state_file}; ignoring write fence.",
+            exc_info=True,
+        )
         return None
 
     if parsed.tzinfo is None:

@@ -45,7 +45,11 @@ os.environ.setdefault("QUESTDB_DB_NAME", "qdb")
 os.environ.setdefault("BINANCE_SOCKET_URL", "wss://example.test/stream")
 
 from data_pipeline.backfill import reconciler, runner
-from data_pipeline.backfill.state import get_backfill_state_file, read_backfill_cutover, write_backfill_state
+from data_pipeline.backfill.state import (
+    get_backfill_state_file,
+    read_backfill_cutover,
+    write_backfill_state,
+)
 from data_pipeline.processor.candle_aggregator import CandleAggregator
 from data_pipeline.processor.candle_processor import CandleProcessor
 
@@ -98,17 +102,22 @@ class FakeCursor:
 
 class StartupBackfillTests(unittest.TestCase):
     def test_cutover_is_next_binance_minute_before_stability_wait(self):
-        with patch.object(reconciler, "fetch_binance_server_time", return_value=at(8, 20) + timedelta(seconds=30)):
+        with patch.object(
+            reconciler, "fetch_binance_server_time", return_value=at(8, 20) + timedelta(seconds=30)
+        ):
             self.assertEqual(reconciler.resolve_startup_cutover("https://example.test"), at(8, 21))
 
     def test_close_grace_is_configurable(self):
         server_time = at(8, 20) + timedelta(seconds=30)
 
-        with patch.object(
-            reconciler,
-            "fetch_binance_server_time",
-            side_effect=[server_time, at(8, 21) + timedelta(seconds=2)],
-        ), patch.object(reconciler.time, "sleep") as sleep:
+        with (
+            patch.object(
+                reconciler,
+                "fetch_binance_server_time",
+                side_effect=[server_time, at(8, 21) + timedelta(seconds=2)],
+            ),
+            patch.object(reconciler.time, "sleep") as sleep,
+        ):
             reconciler.wait_for_open_candle_close(
                 "https://example.test",
                 at(8, 21),
@@ -119,10 +128,12 @@ class StartupBackfillTests(unittest.TestCase):
 
     def test_watermark_range_is_exact_and_ignores_invalid_newer_row(self):
         cutover = at(8, 21)
-        cursor = FakeCursor([
-            db_row("BTCUSDT", at(8, 17), valid=False),
-            db_row("BTCUSDT", at(8, 15)),
-        ])
+        cursor = FakeCursor(
+            [
+                db_row("BTCUSDT", at(8, 17), valid=False),
+                db_row("BTCUSDT", at(8, 15)),
+            ]
+        )
 
         result = reconciler.resolve_symbol_range(cursor, "BTCUSDT", cutover, 1000)
 
@@ -201,16 +212,30 @@ class StartupBackfillTests(unittest.TestCase):
             rows = reconciler.fetch_binance_klines("https://example.test", "BTCUSDT", start, end)
 
         reconciler.validate_rows(rows, "BTCUSDT", start, end)
-        self.assertEqual(request_starts, [int(start.timestamp() * 1000), int((start + timedelta(minutes=1000)).timestamp() * 1000)])
-        self.assertEqual([row.timestamp for row in rows], [start + timedelta(minutes=index) for index in range(1002)])
+        self.assertEqual(
+            request_starts,
+            [
+                int(start.timestamp() * 1000),
+                int((start + timedelta(minutes=1000)).timestamp() * 1000),
+            ],
+        )
+        self.assertEqual(
+            [row.timestamp for row in rows],
+            [start + timedelta(minutes=index) for index in range(1002)],
+        )
 
     def test_incomplete_binance_response_fails_before_any_db_write(self):
         start = at(8, 16)
         rows = [
             reconciler.CandleRow(
-                symbol="BTCUSDT", interval="1m", timestamp=start,
-                open=Decimal("100"), high=Decimal("110"), low=Decimal("90"),
-                close=Decimal("105"), volume=Decimal("1"),
+                symbol="BTCUSDT",
+                interval="1m",
+                timestamp=start,
+                open=Decimal("100"),
+                high=Decimal("110"),
+                low=Decimal("90"),
+                close=Decimal("105"),
+                volume=Decimal("1"),
             )
         ]
         with self.assertRaisesRegex(ValueError, "expected 2 Binance candles, got 1"):
@@ -265,72 +290,134 @@ class StartupBackfillTests(unittest.TestCase):
 
         filtered = processor._discard_pre_cutover_aggregator_state(state)
 
-        self.assertEqual([item["timestamp"] for item in filtered["candles"]], [at(8, 21).isoformat()])
-        self.assertEqual([item["timestamp"] for item in filtered["finalized_starts"]], [at(8, 21).isoformat()])
+        self.assertEqual(
+            [item["timestamp"] for item in filtered["candles"]], [at(8, 21).isoformat()]
+        )
+        self.assertEqual(
+            [item["timestamp"] for item in filtered["finalized_starts"]], [at(8, 21).isoformat()]
+        )
 
     def test_startup_mid_minute_does_not_create_partial_realtime_candle(self):
         cutover = at(8, 21)
         processor = self._processor_with_fence(cutover)
         processor._handle_candle = Mock()
 
-        processor.process_trade({"symbol": "BTCUSDT", "trade_id": 1, "timestamp": int(at(8, 20).timestamp() * 1000), "price": 100, "quantity": 1})
-        processor.process_trade({"symbol": "BTCUSDT", "trade_id": 2, "timestamp": int(cutover.timestamp() * 1000), "price": 101, "quantity": 1})
+        processor.process_trade(
+            {
+                "symbol": "BTCUSDT",
+                "trade_id": 1,
+                "timestamp": int(at(8, 20).timestamp() * 1000),
+                "price": 100,
+                "quantity": 1,
+            }
+        )
+        processor.process_trade(
+            {
+                "symbol": "BTCUSDT",
+                "trade_id": 2,
+                "timestamp": int(cutover.timestamp() * 1000),
+                "price": 101,
+                "quantity": 1,
+            }
+        )
 
         self.assertEqual(processor._handle_candle.call_count, 1)
         self.assertEqual(processor._handle_candle.call_args.args[0]["timestamp"], cutover)
 
     def test_dry_run_never_writes_a_state_fence(self):
-        with tempfile.TemporaryDirectory() as directory, patch.dict(
-            os.environ,
-            {
-                "STARTUP_BACKFILL_STATE_FILE": str(Path(directory) / "state.json"),
-                "STARTUP_RECONCILE_ENABLED": "true",
-                "STARTUP_RECONCILE_DRY_RUN": "true",
-                "STARTUP_RECONCILE_MAX_ATTEMPTS": "1",
-                "STARTUP_RECONCILE_WINDOW_HOURS": "",
-            },
-            clear=False,
-        ), patch.object(runner.reconciler, "resolve_startup_cutover", return_value=at(8, 21)), patch.object(
-            runner.reconciler, "wait_for_open_candle_close"
-        ), patch.object(runner.reconciler, "run_reconciliation", return_value=reconciler.ReconciliationResult(
-            symbols=["BTCUSDT"], interval="1m", start=at(8, 16), end=at(8, 21), expected_count=5,
-            dry_run=True, ranges=[]
-        )), patch.object(runner, "write_backfill_state") as write_state:
+        with (
+            tempfile.TemporaryDirectory() as directory,
+            patch.dict(
+                os.environ,
+                {
+                    "STARTUP_BACKFILL_STATE_FILE": str(Path(directory) / "state.json"),
+                    "STARTUP_RECONCILE_ENABLED": "true",
+                    "STARTUP_RECONCILE_DRY_RUN": "true",
+                    "STARTUP_RECONCILE_MAX_ATTEMPTS": "1",
+                    "STARTUP_RECONCILE_WINDOW_HOURS": "",
+                },
+                clear=False,
+            ),
+            patch.object(runner.reconciler, "resolve_startup_cutover", return_value=at(8, 21)),
+            patch.object(runner.reconciler, "wait_for_open_candle_close"),
+            patch.object(
+                runner.reconciler,
+                "run_reconciliation",
+                return_value=reconciler.ReconciliationResult(
+                    symbols=["BTCUSDT"],
+                    interval="1m",
+                    start=at(8, 16),
+                    end=at(8, 21),
+                    expected_count=5,
+                    dry_run=True,
+                    ranges=[],
+                ),
+            ),
+            patch.object(runner, "write_backfill_state") as write_state,
+        ):
             self.assertTrue(runner.run_startup_backfill())
             write_state.assert_not_called()
             self.assertFalse(get_backfill_state_file().exists())
 
     def test_blank_enabled_setting_defaults_to_backfill_on(self):
-        with patch.dict(
-            os.environ,
-            {
-                "STARTUP_RECONCILE_ENABLED": "",
-                "STARTUP_RECONCILE_DRY_RUN": "true",
-                "STARTUP_RECONCILE_MAX_ATTEMPTS": "1",
-                "STARTUP_RECONCILE_WINDOW_HOURS": "",
-            },
-            clear=False,
-        ), patch.object(runner.reconciler, "resolve_startup_cutover", return_value=at(8, 21)) as resolve_cutover, patch.object(
-            runner.reconciler, "wait_for_open_candle_close"
-        ), patch.object(runner.reconciler, "run_reconciliation", return_value=reconciler.ReconciliationResult(
-            symbols=["BTCUSDT"], interval="1m", start=at(8, 16), end=at(8, 21), expected_count=5,
-            dry_run=True, ranges=[]
-        )):
+        with (
+            patch.dict(
+                os.environ,
+                {
+                    "STARTUP_RECONCILE_ENABLED": "",
+                    "STARTUP_RECONCILE_DRY_RUN": "true",
+                    "STARTUP_RECONCILE_MAX_ATTEMPTS": "1",
+                    "STARTUP_RECONCILE_WINDOW_HOURS": "",
+                },
+                clear=False,
+            ),
+            patch.object(
+                runner.reconciler, "resolve_startup_cutover", return_value=at(8, 21)
+            ) as resolve_cutover,
+            patch.object(runner.reconciler, "wait_for_open_candle_close"),
+            patch.object(
+                runner.reconciler,
+                "run_reconciliation",
+                return_value=reconciler.ReconciliationResult(
+                    symbols=["BTCUSDT"],
+                    interval="1m",
+                    start=at(8, 16),
+                    end=at(8, 21),
+                    expected_count=5,
+                    dry_run=True,
+                    ranges=[],
+                ),
+            ),
+        ):
             self.assertTrue(runner.run_startup_backfill())
             resolve_cutover.assert_called_once()
 
     def test_success_state_records_cutover_and_per_symbol_ranges(self):
         cutover = at(8, 21)
         symbol_range = reconciler.SymbolReconciliationRange(
-            symbol="BTCUSDT", start=at(8, 16), end=cutover, watermark=at(8, 15),
-            bootstrap=False, expected_count=5,
+            symbol="BTCUSDT",
+            start=at(8, 16),
+            end=cutover,
+            watermark=at(8, 15),
+            bootstrap=False,
+            expected_count=5,
         )
-        with tempfile.TemporaryDirectory() as directory, patch.dict(
-            os.environ, {"STARTUP_BACKFILL_STATE_FILE": str(Path(directory) / "state.json")}, clear=False
+        with (
+            tempfile.TemporaryDirectory() as directory,
+            patch.dict(
+                os.environ,
+                {"STARTUP_BACKFILL_STATE_FILE": str(Path(directory) / "state.json")},
+                clear=False,
+            ),
         ):
             write_backfill_state(
-                start=symbol_range.start, end=cutover, symbols=["BTCUSDT"], interval="1m",
-                expected_count=5, dry_run=False, ranges=[symbol_range],
+                start=symbol_range.start,
+                end=cutover,
+                symbols=["BTCUSDT"],
+                interval="1m",
+                expected_count=5,
+                dry_run=False,
+                ranges=[symbol_range],
             )
             payload = json.loads(get_backfill_state_file().read_text(encoding="utf-8"))
             restored_cutover = read_backfill_cutover()
@@ -340,17 +427,25 @@ class StartupBackfillTests(unittest.TestCase):
         self.assertEqual(restored_cutover, cutover)
 
     def test_required_failure_blocks_processor_and_removes_stale_state(self):
-        with tempfile.TemporaryDirectory() as directory, patch.dict(
-            os.environ,
-            {
-                "STARTUP_BACKFILL_STATE_FILE": str(Path(directory) / "state.json"),
-                "STARTUP_RECONCILE_ENABLED": "true",
-                "STARTUP_RECONCILE_REQUIRED": "true",
-                "STARTUP_RECONCILE_MAX_ATTEMPTS": "1",
-                "STARTUP_RECONCILE_WINDOW_HOURS": "",
-            },
-            clear=False,
-        ), patch.object(runner.reconciler, "resolve_startup_cutover", side_effect=RuntimeError("Binance unavailable")):
+        with (
+            tempfile.TemporaryDirectory() as directory,
+            patch.dict(
+                os.environ,
+                {
+                    "STARTUP_BACKFILL_STATE_FILE": str(Path(directory) / "state.json"),
+                    "STARTUP_RECONCILE_ENABLED": "true",
+                    "STARTUP_RECONCILE_REQUIRED": "true",
+                    "STARTUP_RECONCILE_MAX_ATTEMPTS": "1",
+                    "STARTUP_RECONCILE_WINDOW_HOURS": "",
+                },
+                clear=False,
+            ),
+            patch.object(
+                runner.reconciler,
+                "resolve_startup_cutover",
+                side_effect=RuntimeError("Binance unavailable"),
+            ),
+        ):
             get_backfill_state_file().write_text("stale", encoding="utf-8")
             self.assertFalse(runner.run_startup_backfill())
             self.assertFalse(get_backfill_state_file().exists())

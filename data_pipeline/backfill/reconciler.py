@@ -14,21 +14,40 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
-from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 from decimal import Decimal, InvalidOperation
 
 import psycopg2
 from psycopg2 import OperationalError
 
+from data_pipeline.backfill.candles.conversion import (
+    decimal_from_api,
+    decimal_from_db,
+    normalize_db_timestamp,
+    to_questdb_timestamp,
+)
+from data_pipeline.backfill.candles.models import (
+    INTERVAL,
+    CandleRow,
+    ReconciliationResult,
+    SymbolReconciliationRange,
+)
+from data_pipeline.backfill.candles.validation import (
+    is_minute_timestamp,
+    is_valid_candle_row,
+    rows_match,
+    validate_rows,
+)
 from data_pipeline.common.environment import load_environment
 from data_pipeline.common.logger import get_logger
+
 logger = get_logger(__name__)
 
 TABLE_NAME = "market_candles"
-TEMP_TABLE_PATTERN = re.compile(r"^market_candles_(backup|stage|replace|old|failed)_[A-Z0-9]+_[0-9]+$")
+TEMP_TABLE_PATTERN = re.compile(
+    r"^market_candles_(backup|stage|replace|old|failed)_[A-Z0-9]+_[0-9]+$"
+)
 OLD_TABLE_PATTERN = re.compile(r"^market_candles_old_[A-Z0-9]+_([0-9]+)$")
-INTERVAL = "1m"
 INTERVAL_MS = 60_000
 UPSERT_KEYS = "(timestamp, symbol, interval)"
 DEFAULT_BINANCE_REST_URL = "https://api.binance.com"
@@ -40,45 +59,6 @@ DEFAULT_CLOSE_GRACE_SECONDS = 2.0
 WAL_APPLY_TIMEOUT_SECONDS = 120.0
 DDL_RETRY_ATTEMPTS = 30
 DDL_RETRY_DELAY_SECONDS = 1.0
-
-
-@dataclass(frozen=True)
-class CandleRow:
-    """Canonical in-memory representation of one closed candle row."""
-
-    symbol: str
-    interval: str
-    timestamp: datetime
-    open: Decimal
-    high: Decimal
-    low: Decimal
-    close: Decimal
-    volume: Decimal
-
-
-@dataclass(frozen=True)
-class ReconciliationResult:
-    """Summary of one startup reconciliation run fenced at one cutover."""
-
-    symbols: list[str]
-    interval: str
-    start: datetime
-    end: datetime
-    expected_count: int
-    dry_run: bool
-    ranges: list["SymbolReconciliationRange"]
-
-
-@dataclass(frozen=True)
-class SymbolReconciliationRange:
-    """One symbol's independently selected startup fetch range."""
-
-    symbol: str
-    start: datetime | None
-    end: datetime
-    watermark: datetime | None
-    bootstrap: bool
-    expected_count: int
 
 
 def get_env_or_raise(name: str) -> str:
@@ -112,57 +92,6 @@ def parse_symbols(value: str | None) -> list[str]:
     return symbols
 
 
-def to_questdb_timestamp(value: datetime) -> str:
-    """Format a UTC timestamp for QuestDB's PostgreSQL wire protocol."""
-
-    return value.astimezone(timezone.utc).strftime("%Y-%m-%d %H:%M:%S")
-
-
-def normalize_db_timestamp(value) -> datetime:
-    """Normalize a QuestDB timestamp value into a timezone-aware UTC datetime."""
-
-    if isinstance(value, datetime):
-        timestamp = value
-    else:
-        timestamp = datetime.fromisoformat(str(value).replace("Z", "+00:00"))
-
-    if timestamp.tzinfo is None:
-        return timestamp.replace(tzinfo=timezone.utc)
-    return timestamp.astimezone(timezone.utc)
-
-
-def decimal_from_api(value, field_name: str) -> Decimal:
-    """Convert a Binance numeric string into Decimal for validation."""
-
-    try:
-        return Decimal(str(value))
-    except (InvalidOperation, ValueError) as exc:
-        raise ValueError(f"Invalid Binance {field_name}: {value}") from exc
-
-
-def decimal_from_db(value) -> Decimal:
-    """Convert a QuestDB numeric value into Decimal for comparison."""
-
-    return Decimal(str(value))
-
-
-def is_valid_candle_row(row: CandleRow) -> bool:
-    """Return whether a candle row has sane OHLCV values."""
-
-    return (
-        all(value.is_finite() for value in (row.open, row.high, row.low, row.close, row.volume))
-        and
-        row.open > 0
-        and row.high > 0
-        and row.low > 0
-        and row.close > 0
-        and row.volume >= 0
-        and row.high >= max(row.open, row.close)
-        and row.low <= min(row.open, row.close)
-        and row.high >= row.low
-    )
-
-
 def build_table_name(prefix: str, symbol: str, run_id: str) -> str:
     """Build a temporary table name using only safe identifier characters."""
 
@@ -190,20 +119,24 @@ def request_json(url: str, max_retries: int = 5):
 
     for attempt in range(1, max_retries + 1):
         try:
-            request = urllib.request.Request(url, headers={"User-Agent": "NexTick-candle-reconcile/1.0"})
+            request = urllib.request.Request(
+                url, headers={"User-Agent": "NexTick-candle-reconcile/1.0"}
+            )
             with urllib.request.urlopen(request, timeout=20) as response:
                 return json.loads(response.read().decode("utf-8"))
         except urllib.error.HTTPError as exc:
             last_error = exc
             if exc.code in (418, 429) or exc.code >= 500:
-                delay = min(2 ** attempt, 30)
-                logger.warning(f"Binance request failed with HTTP {exc.code}. Retrying in {delay}s...")
+                delay = min(2**attempt, 30)
+                logger.warning(
+                    f"Binance request failed with HTTP {exc.code}. Retrying in {delay}s..."
+                )
                 time.sleep(delay)
                 continue
             raise
         except (urllib.error.URLError, TimeoutError, json.JSONDecodeError) as exc:
             last_error = exc
-            delay = min(2 ** attempt, 30)
+            delay = min(2**attempt, 30)
             logger.warning(f"Binance request failed: {exc}. Retrying in {delay}s...")
             time.sleep(delay)
 
@@ -309,7 +242,9 @@ def fetch_binance_klines(
             if open_time_ms < start_ms or open_time_ms >= end_exclusive_ms:
                 continue
             if open_time_ms % INTERVAL_MS != 0:
-                raise ValueError(f"{symbol}: Binance kline open time is not minute-aligned: {open_time_ms}")
+                raise ValueError(
+                    f"{symbol}: Binance kline open time is not minute-aligned: {open_time_ms}"
+                )
             if close_time_ms != open_time_ms + INTERVAL_MS - 1:
                 raise ValueError(
                     f"{symbol}: Binance kline close time does not match 1m interval: "
@@ -337,35 +272,6 @@ def fetch_binance_klines(
         cursor_ms = next_cursor_ms
 
     return rows
-
-
-def validate_rows(rows: list[CandleRow], symbol: str, start: datetime, end: datetime) -> None:
-    """Validate that Binance returned a complete, continuous, sane candle set."""
-
-    expected_count = int((end - start).total_seconds() // 60)
-    if len(rows) != expected_count:
-        raise ValueError(f"{symbol}: expected {expected_count} Binance candles, got {len(rows)}")
-
-    seen = set()
-    expected_timestamp = start
-    for row in rows:
-        if row.symbol != symbol or row.interval != INTERVAL:
-            raise ValueError(f"{symbol}: invalid row identity: {row}")
-
-        if row.timestamp in seen:
-            raise ValueError(f"{symbol}: duplicate Binance candle at {row.timestamp.isoformat()}")
-        seen.add(row.timestamp)
-
-        if row.timestamp != expected_timestamp:
-            raise ValueError(
-                f"{symbol}: expected candle at {expected_timestamp.isoformat()}, "
-                f"got {row.timestamp.isoformat()}"
-            )
-
-        if not is_valid_candle_row(row):
-            raise ValueError(f"{symbol}: invalid OHLCV at {row.timestamp.isoformat()}")
-
-        expected_timestamp += timedelta(minutes=1)
 
 
 def create_connection():
@@ -462,7 +368,9 @@ def ensure_market_table(cursor, allow_migration: bool = True) -> None:
             try:
                 cursor.connection.rollback()
             except Exception:
-                logger.warning("Failed to rollback connection after market table DDL error", exc_info=True)
+                logger.warning(
+                    "Failed to rollback connection after market table DDL error", exc_info=True
+                )
 
             if attempt == DDL_RETRY_ATTEMPTS:
                 raise
@@ -523,7 +431,9 @@ def migrate_market_table_to_dedup(cursor) -> None:
                     wait_for_table_state(cursor, TABLE_NAME, should_exist=False)
                 if live_dropped:
                     create_table_from_source(cursor, TABLE_NAME, old_table, dedup=True)
-                    logger.warning(f"Restored {TABLE_NAME} from {old_table} after migration failure.")
+                    logger.warning(
+                        f"Restored {TABLE_NAME} from {old_table} after migration failure."
+                    )
             except Exception:
                 logger.error(
                     f"Rollback failed after WAL/dedup migration error. Backup table: {old_table}",
@@ -603,7 +513,9 @@ def insert_rows(cursor, table_name: str, rows: list[CandleRow]) -> None:
     )
 
 
-def backup_existing_rows(cursor, backup_table: str, symbol: str, start: datetime, end: datetime) -> int:
+def backup_existing_rows(
+    cursor, backup_table: str, symbol: str, start: datetime, end: datetime
+) -> int:
     """Copy existing target-range rows into a backup table for rollback."""
 
     create_candle_table(cursor, backup_table)
@@ -649,7 +561,9 @@ def count_invalid_target_rows(cursor, symbol: str, start: datetime, end: datetim
     return int(cursor.fetchone()[0])
 
 
-def copy_rows_except_symbol_window(cursor, target_table: str, symbol: str, start: datetime, end: datetime) -> int:
+def copy_rows_except_symbol_window(
+    cursor, target_table: str, symbol: str, start: datetime, end: datetime
+) -> int:
     """Copy current market data except the symbol/window being replaced."""
 
     ensure_safe_table_name(target_table)
@@ -678,7 +592,9 @@ def create_full_backup_table(cursor, backup_table: str) -> int:
     return create_table_from_source(cursor, backup_table, TABLE_NAME)
 
 
-def create_table_from_source(cursor, target_table: str, source_table: str, dedup: bool = False) -> int:
+def create_table_from_source(
+    cursor, target_table: str, source_table: str, dedup: bool = False
+) -> int:
     """Create a candle table by copying all rows from another candle-shaped table."""
 
     ensure_safe_table_name(target_table)
@@ -869,13 +785,6 @@ def fetch_existing_timestamps(cursor, symbol: str, start: datetime, end: datetim
     return {normalize_db_timestamp(row[0]) for row in cursor.fetchall()}
 
 
-def is_minute_timestamp(timestamp: datetime) -> bool:
-    """Return whether a timestamp can identify a canonical UTC 1m candle."""
-
-    timestamp = timestamp.astimezone(timezone.utc)
-    return timestamp.second == 0 and timestamp.microsecond == 0
-
-
 def _row_from_db_values(values) -> CandleRow | None:
     """Convert one QuestDB row without allowing malformed data to be a watermark."""
 
@@ -964,7 +873,9 @@ def fetch_db_rows(cursor, symbol: str, start: datetime, end: datetime) -> list[C
     return fetch_rows_from_table(cursor, TABLE_NAME, symbol, start, end)
 
 
-def fetch_rows_from_table(cursor, table_name: str, symbol: str, start: datetime, end: datetime) -> list[CandleRow]:
+def fetch_rows_from_table(
+    cursor, table_name: str, symbol: str, start: datetime, end: datetime
+) -> list[CandleRow]:
     """Read one symbol/window from a validated candle table."""
 
     ensure_safe_table_name(table_name)
@@ -1017,22 +928,6 @@ def fetch_all_rows_from_table(cursor, table_name: str) -> list[CandleRow]:
         )
         for row in cursor.fetchall()
     ]
-
-
-def rows_match(actual_row: CandleRow, expected_row: CandleRow, tolerance: Decimal) -> bool:
-    """Return whether one DB row matches one Binance canonical row."""
-
-    if actual_row.timestamp != expected_row.timestamp:
-        return False
-
-    comparisons = (
-        (actual_row.open, expected_row.open),
-        (actual_row.high, expected_row.high),
-        (actual_row.low, expected_row.low),
-        (actual_row.close, expected_row.close),
-        (actual_row.volume, expected_row.volume),
-    )
-    return all(abs(actual_value - expected_value) <= tolerance for actual_value, expected_value in comparisons)
 
 
 def assert_rows_match(
@@ -1136,12 +1031,16 @@ def wait_for_non_empty_table(cursor, table_name: str) -> int:
         if last_count > 0:
             return last_count
         if time.monotonic() >= deadline:
-            logger.warning(f"Timed out waiting for WAL rows in {table_name}; latest visible count={last_count}")
+            logger.warning(
+                f"Timed out waiting for WAL rows in {table_name}; latest visible count={last_count}"
+            )
             return last_count
         time.sleep(DDL_RETRY_DELAY_SECONDS)
 
 
-def wait_for_symbol_window_count(cursor, symbol: str, start: datetime, end: datetime, expected_count: int) -> None:
+def wait_for_symbol_window_count(
+    cursor, symbol: str, start: datetime, end: datetime, expected_count: int
+) -> None:
     """Wait for reconciled WAL candle keys to become visible before verification."""
 
     deadline = time.monotonic() + (DDL_RETRY_ATTEMPTS * DDL_RETRY_DELAY_SECONDS)
@@ -1258,7 +1157,9 @@ def cleanup_reconciler_temp_tables(cursor, protected_tables: set[str] | None = N
     """Drop old reconciler temporary tables that are not part of this active run."""
 
     protected_tables = protected_tables or set()
-    temp_tables = [table for table in list_reconciler_temp_tables(cursor) if table not in protected_tables]
+    temp_tables = [
+        table for table in list_reconciler_temp_tables(cursor) if table not in protected_tables
+    ]
     if not temp_tables:
         logger.info("No old reconciler temporary tables to clean up.")
         return
@@ -1269,7 +1170,9 @@ def cleanup_reconciler_temp_tables(cursor, protected_tables: set[str] | None = N
             drop_table(cursor, table_name)
             dropped_count += 1
         except Exception:
-            logger.warning(f"Failed to drop old reconciler temporary table {table_name}", exc_info=True)
+            logger.warning(
+                f"Failed to drop old reconciler temporary table {table_name}", exc_info=True
+            )
 
     logger.info(f"Dropped {dropped_count}/{len(temp_tables)} old reconciler temporary tables.")
 
@@ -1317,12 +1220,16 @@ def reconcile_symbol(
 ) -> None:
     """Reconcile one symbol from Binance data through staging and verification."""
 
-    logger.info(f"{symbol}: fetching Binance {INTERVAL} candles from {start.isoformat()} to {end.isoformat()}")
+    logger.info(
+        f"{symbol}: fetching Binance {INTERVAL} candles from {start.isoformat()} to {end.isoformat()}"
+    )
     binance_rows = fetch_binance_klines(base_url, symbol, start, end)
     validate_rows(binance_rows, symbol, start, end)
 
     if dry_run:
-        logger.info(f"{symbol}: dry run passed. {len(binance_rows)} Binance candles are complete and valid.")
+        logger.info(
+            f"{symbol}: dry run passed. {len(binance_rows)} Binance candles are complete and valid."
+        )
         return
 
     replacement_table = build_table_name("market_candles_replace", symbol, run_id)
@@ -1366,7 +1273,9 @@ def reconcile_symbol(
             with backup_conn.cursor() as cursor:
                 backup_count = create_full_backup_table(cursor, old_table)
                 old_table_created = True
-                logger.info(f"{symbol}: backed up live table to {old_table} with {backup_count} rows")
+                logger.info(
+                    f"{symbol}: backed up live table to {old_table} with {backup_count} rows"
+                )
 
                 drop_table(cursor, TABLE_NAME)
                 wait_for_table_state(cursor, TABLE_NAME, should_exist=False)
@@ -1378,9 +1287,13 @@ def reconcile_symbol(
         swap_conn = create_connection()
         try:
             with swap_conn.cursor() as cursor:
-                live_count = create_table_from_source(cursor, TABLE_NAME, replacement_table, dedup=True)
+                live_count = create_table_from_source(
+                    cursor, TABLE_NAME, replacement_table, dedup=True
+                )
                 replacement_is_live = True
-                logger.info(f"{symbol}: created live table from {replacement_table} with {live_count} rows")
+                logger.info(
+                    f"{symbol}: created live table from {replacement_table} with {live_count} rows"
+                )
 
                 wait_for_symbol_window_count(cursor, symbol, start, end, len(binance_rows))
                 wait_for_symbol_window_match(
@@ -1418,7 +1331,9 @@ def reconcile_symbol(
                             drop_table(cursor, TABLE_NAME)
                             wait_for_table_state(cursor, TABLE_NAME, should_exist=False)
                         create_table_from_source(cursor, TABLE_NAME, old_table, dedup=True)
-                        logger.warning(f"{symbol}: rollback completed. Failed table retained as {failed_table}")
+                        logger.warning(
+                            f"{symbol}: rollback completed. Failed table retained as {failed_table}"
+                        )
                     except Exception:
                         logger.error(
                             f"{symbol}: rollback failed. Old table retained for manual recovery: {old_table}",
@@ -1429,23 +1344,34 @@ def reconcile_symbol(
                         create_table_from_source(cursor, TABLE_NAME, old_table, dedup=True)
                         logger.warning(f"{symbol}: restored original table name from {old_table}")
                     except Exception:
-                        logger.error(f"{symbol}: failed to restore original table name from {old_table}", exc_info=True)
+                        logger.error(
+                            f"{symbol}: failed to restore original table name from {old_table}",
+                            exc_info=True,
+                        )
                 elif old_table_created and not keep_temp:
                     try:
                         drop_table(cursor, old_table)
                     except Exception:
-                        logger.warning(f"{symbol}: failed to drop unused backup table {old_table}", exc_info=True)
+                        logger.warning(
+                            f"{symbol}: failed to drop unused backup table {old_table}",
+                            exc_info=True,
+                        )
 
                 if replacement_created and not replacement_is_live and not keep_temp:
                     try:
                         drop_table(cursor, replacement_table)
                     except Exception:
-                        logger.warning(f"{symbol}: failed to drop replacement table {replacement_table}", exc_info=True)
+                        logger.warning(
+                            f"{symbol}: failed to drop replacement table {replacement_table}",
+                            exc_info=True,
+                        )
                 if staging_created and not keep_temp:
                     try:
                         drop_table(cursor, staging_table)
                     except Exception:
-                        logger.warning(f"{symbol}: failed to drop staging table {staging_table}", exc_info=True)
+                        logger.warning(
+                            f"{symbol}: failed to drop staging table {staging_table}", exc_info=True
+                        )
         finally:
             rollback_conn.close()
         raise
@@ -1458,7 +1384,9 @@ def reconcile_symbol(
                     try:
                         drop_table(cursor, table_name)
                     except Exception:
-                        logger.warning(f"{symbol}: failed to drop temporary table {table_name}", exc_info=True)
+                        logger.warning(
+                            f"{symbol}: failed to drop temporary table {table_name}", exc_info=True
+                        )
         finally:
             cleanup_conn.close()
 
@@ -1481,8 +1409,12 @@ def parse_args():
         default=os.getenv("BINANCE_REST_URL") or DEFAULT_BINANCE_REST_URL,
         help="Binance REST base URL.",
     )
-    parser.add_argument("--dry-run", action="store_true", help="Fetch and validate Binance data without writing DB.")
-    parser.add_argument("--keep-temp", action="store_true", help="Keep replacement/old tables after success.")
+    parser.add_argument(
+        "--dry-run", action="store_true", help="Fetch and validate Binance data without writing DB."
+    )
+    parser.add_argument(
+        "--keep-temp", action="store_true", help="Keep replacement/old tables after success."
+    )
     parser.add_argument(
         "--bootstrap-candles",
         type=int,
@@ -1514,7 +1446,9 @@ def run_reconciliation(
     symbols = parse_symbols(symbols_arg or os.getenv("TRADING_SYMBOLS"))
     tolerance = Decimal(str(tolerance_arg or DEFAULT_TOLERANCE))
     requested_bootstrap_candles = parse_positive_int(
-        bootstrap_candles if bootstrap_candles is not None else os.getenv("STARTUP_RECONCILE_BOOTSTRAP_CANDLES"),
+        bootstrap_candles
+        if bootstrap_candles is not None
+        else os.getenv("STARTUP_RECONCILE_BOOTSTRAP_CANDLES"),
         DEFAULT_BOOTSTRAP_CANDLES,
     )
     resolved_bootstrap_candles = min(

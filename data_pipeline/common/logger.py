@@ -4,11 +4,11 @@ import sys
 
 def configure_logger(name: str, level: str = "INFO") -> logging.Logger:
     """Configure and return a logger with the specified name and level.
-    
+
     Args:
         name: Logger name (typically __name__ from the calling module).
         level: Log level as string (INFO, DEBUG, WARNING, ERROR). Default: INFO.
-        
+
     Returns:
         Configured logger instance.
     """
@@ -16,8 +16,7 @@ def configure_logger(name: str, level: str = "INFO") -> logging.Logger:
     log_level = getattr(logging, level.upper(), logging.INFO)
     logger.setLevel(log_level)
     formatter = logging.Formatter(
-        '[%(asctime)s] [%(levelname)s] [%(name)s] %(message)s',
-        datefmt='%Y-%m-%d %H:%M:%S'
+        "[%(asctime)s] [%(levelname)s] [%(name)s] %(message)s", datefmt="%Y-%m-%d %H:%M:%S"
     )
     if logger.handlers:
         logger.handlers.clear()
@@ -31,10 +30,10 @@ def configure_logger(name: str, level: str = "INFO") -> logging.Logger:
 
 def get_logger(name: str) -> logging.Logger:
     """Get or create a logger instance with INFO level.
-    
+
     Args:
         name: Logger name (typically __name__ from the calling module).
-        
+
     Returns:
         Configured logger instance.
     """

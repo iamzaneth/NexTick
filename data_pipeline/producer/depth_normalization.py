@@ -14,11 +14,7 @@ def normalize_binance_depth_record(
     stream = raw_message.get("stream")
     data = raw_message.get("data")
 
-    if (
-        not isinstance(stream, str)
-        or "@depth20" not in stream
-        or not isinstance(data, dict)
-    ):
+    if not isinstance(stream, str) or "@depth20" not in stream or not isinstance(data, dict):
         return None
 
     symbol = stream.split("@", 1)[0].lower()
@@ -39,9 +35,7 @@ def normalize_binance_depth_record(
         or not bids
         or not asks
     ):
-        logger.warning(
-            f"Dropped invalid Binance depth record for {symbol or 'unknown symbol'}"
-        )
+        logger.warning(f"Dropped invalid Binance depth record for {symbol or 'unknown symbol'}")
         return None
 
     return {
@@ -63,12 +57,7 @@ def _normalize_levels(value: object) -> list[list[float]] | None:
 
         price = float(entry[0])
         quantity = float(entry[1])
-        if (
-            not math.isfinite(price)
-            or price <= 0
-            or not math.isfinite(quantity)
-            or quantity <= 0
-        ):
+        if not math.isfinite(price) or price <= 0 or not math.isfinite(quantity) or quantity <= 0:
             return None
 
         levels.append([price, quantity])

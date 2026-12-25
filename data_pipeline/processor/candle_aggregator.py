@@ -129,7 +129,9 @@ class CandleAggregator:
             candle = {
                 "symbol": str(raw_candle["symbol"]).upper(),
                 "interval": str(raw_candle["interval"]),
-                "timestamp": datetime.fromisoformat(str(raw_candle["timestamp"]).replace("Z", "+00:00")).astimezone(timezone.utc),
+                "timestamp": datetime.fromisoformat(
+                    str(raw_candle["timestamp"]).replace("Z", "+00:00")
+                ).astimezone(timezone.utc),
                 "open": float(raw_candle["open"]),
                 "high": float(raw_candle["high"]),
                 "low": float(raw_candle["low"]),

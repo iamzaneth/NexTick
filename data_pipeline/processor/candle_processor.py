@@ -19,6 +19,7 @@ logger = get_logger(__name__)
 LIVE_BROADCAST_INTERVAL_SECONDS = 1.0
 STATE_CHECKPOINT_INTERVAL_SECONDS = 1.0
 
+
 class CandleProcessor:
     """Build configured candles from raw trades; store only closed one-minute bars."""
 
@@ -89,7 +90,9 @@ class CandleProcessor:
             candle = {
                 "symbol": str(raw_candle["symbol"]).upper(),
                 "interval": str(raw_candle["interval"]),
-                "timestamp": datetime.fromisoformat(str(raw_candle["timestamp"]).replace("Z", "+00:00")).astimezone(timezone.utc),
+                "timestamp": datetime.fromisoformat(
+                    str(raw_candle["timestamp"]).replace("Z", "+00:00")
+                ).astimezone(timezone.utc),
                 "open": float(raw_candle["open"]),
                 "high": float(raw_candle["high"]),
                 "low": float(raw_candle["low"]),
@@ -141,11 +144,13 @@ class CandleProcessor:
         return {
             **state,
             "candles": [
-                candle for candle in state.get("candles") or []
+                candle
+                for candle in state.get("candles") or []
                 if isinstance(candle, dict) and is_at_or_after_cutover(candle.get("timestamp"))
             ],
             "finalized_starts": [
-                marker for marker in state.get("finalized_starts") or []
+                marker
+                for marker in state.get("finalized_starts") or []
                 if isinstance(marker, dict) and is_at_or_after_cutover(marker.get("timestamp"))
             ],
         }
@@ -221,13 +226,21 @@ class CandleProcessor:
         except (KeyError, TypeError, ValueError):
             return None
 
-        if not trade["symbol"] or trade["trade_id"] < 0 or trade["price"] <= 0 or trade["quantity"] <= 0:
+        if (
+            not trade["symbol"]
+            or trade["trade_id"] < 0
+            or trade["price"] <= 0
+            or trade["quantity"] <= 0
+        ):
             return None
 
         return trade
 
     def _is_before_backfill_fence(self, candle: dict) -> bool:
-        return self.backfill_write_fence is not None and candle["timestamp"] < self.backfill_write_fence
+        return (
+            self.backfill_write_fence is not None
+            and candle["timestamp"] < self.backfill_write_fence
+        )
 
     def _commit_consumer_offset(self, reason: str) -> None:
         try:
@@ -247,9 +260,14 @@ class CandleProcessor:
             return False
         return (
             all(math.isfinite(value) for value in (open_price, high, low, close, volume))
-            and open_price > 0 and high > 0 and low > 0 and close > 0
-            and high >= max(open_price, close) and low <= min(open_price, close)
-            and high >= low and volume >= 0
+            and open_price > 0
+            and high > 0
+            and low > 0
+            and close > 0
+            and high >= max(open_price, close)
+            and low <= min(open_price, close)
+            and high >= low
+            and volume >= 0
         )
 
     def save_to_db(self, candle: dict) -> bool:
@@ -283,7 +301,10 @@ class CandleProcessor:
             retry_with_backoff(_upsert, max_retries=3, operation_name="QuestDB candle upsert")
             return True
         except Exception:
-            logger.error(f"Failed to upsert candle: {candle['symbol']} {candle['timestamp'].isoformat()}", exc_info=True)
+            logger.error(
+                f"Failed to upsert candle: {candle['symbol']} {candle['timestamp'].isoformat()}",
+                exc_info=True,
+            )
             return False
 
     def _queue_db_retry(self, candle: dict, *, persist: bool = True) -> None:
@@ -324,7 +345,9 @@ class CandleProcessor:
     def _queue_live_candle(self, candle: dict) -> None:
         if self._is_before_backfill_fence(candle):
             return
-        self.pending_live_candles[(candle["symbol"], candle["interval"], candle["timestamp"])] = candle
+        self.pending_live_candles[(candle["symbol"], candle["interval"], candle["timestamp"])] = (
+            candle
+        )
 
     def _flush_live_candles(self, *, force: bool = False) -> None:
         now = time.monotonic()
@@ -360,7 +383,9 @@ class CandleProcessor:
                 key=f"{value['symbol']}_{value['interval']}".encode("utf-8"),
             ).get(timeout=15)
 
-        retry_with_backoff(_send, max_retries=4, base_delay=0.5, operation_name="Kafka candle publish")
+        retry_with_backoff(
+            _send, max_retries=4, base_delay=0.5, operation_name="Kafka candle publish"
+        )
 
     def broadcast_candle(self, candle: dict) -> bool:
         if self._is_before_backfill_fence(candle):
@@ -381,7 +406,10 @@ class CandleProcessor:
             )
             return True
         except Exception:
-            logger.error(f"Failed to publish candle update for {candle['symbol']} {candle['interval']}", exc_info=True)
+            logger.error(
+                f"Failed to publish candle update for {candle['symbol']} {candle['interval']}",
+                exc_info=True,
+            )
             return False
 
     def _handle_candle(self, candle: dict) -> bool:
@@ -455,7 +483,10 @@ class CandleProcessor:
         self._retry_pending_candle_broadcasts()
         self._retry_pending_db_writes()
         self._checkpoint_state_and_offsets(force=True)
-        for resource, name in ((getattr(self, "consumer", None), "consumer"), (getattr(self, "producer", None), "producer")):
+        for resource, name in (
+            (getattr(self, "consumer", None), "consumer"),
+            (getattr(self, "producer", None), "producer"),
+        ):
             try:
                 if resource is not None:
                     resource.close()

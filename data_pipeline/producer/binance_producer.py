@@ -17,6 +17,7 @@ from data_pipeline.producer.trade_normalization import normalize_binance_trade_r
 
 logger = get_logger(__name__)
 
+
 class BinanceCombinedTradeProducer:
     """Publish normalized Binance raw trades and partial market depth."""
 
@@ -145,7 +146,9 @@ class BinanceCombinedTradeProducer:
             "temporary failure in name resolution",
             "errno -3",
         )
-        if isinstance(error, websocket.WebSocketConnectionClosedException) or any(item in message for item in network_errors):
+        if isinstance(error, websocket.WebSocketConnectionClosedException) or any(
+            item in message for item in network_errors
+        ):
             logger.warning(f"Binance WebSocket dropped ({type(error).__name__}): {error}")
             return
         logger.error(f"WebSocket error ({type(error).__name__}): {error}", exc_info=True)
@@ -175,11 +178,15 @@ class BinanceCombinedTradeProducer:
     def _handle_reconnect(self, reason: str) -> None:
         self.reconnect_attempt += 1
         if self.reconnect_attempt > self.max_reconnect_attempts:
-            logger.error(f"Max reconnection attempts ({self.max_reconnect_attempts}) reached. Giving up.")
+            logger.error(
+                f"Max reconnection attempts ({self.max_reconnect_attempts}) reached. Giving up."
+            )
             self.is_running = False
             return
         delay = min(self.base_reconnect_delay * (2 ** (self.reconnect_attempt - 1)), 300)
-        logger.warning(f"{reason}. Reconnecting in {delay:.1f}s... ({self.reconnect_attempt}/{self.max_reconnect_attempts})")
+        logger.warning(
+            f"{reason}. Reconnecting in {delay:.1f}s... ({self.reconnect_attempt}/{self.max_reconnect_attempts})"
+        )
         time.sleep(delay)
 
     def shutdown(self) -> None:
