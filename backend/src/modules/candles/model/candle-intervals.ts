@@ -36,8 +36,6 @@ export const CANDLE_INTERVAL_MS: Record<CandleInterval, number> = {
   '1M': 30 * 24 * 60 * 60_000,
 };
 
-export function isValidCandleInterval(
-  interval: string,
-): interval is CandleInterval {
+export function isValidCandleInterval(interval: string): interval is CandleInterval {
   return (VALID_INTERVALS as readonly string[]).includes(interval);
 }

@@ -1,5 +1,5 @@
 import { Module } from '@nestjs/common';
-import { DatabaseModule } from '../database/database.module';
+import { DatabaseModule } from '../../infrastructure/database/database.module';
 import { CandlesService } from './candles.service';
 import { CandlesController } from './candles.controller';
 import { CandlesGateway } from './candles.gateway';

@@ -77,14 +77,13 @@ export class DatabaseService implements OnModuleInit, OnModuleDestroy {
   }
 
   private startReconnectLoop(): void {
-    if (this.isShuttingDown || this.reconnectPromise) {
+    if (this.isShuttingDown || this.reconnectPromise !== undefined) {
       return;
     }
 
-    this.reconnectPromise = this.waitForDatabase()
-      .finally(() => {
-        this.reconnectPromise = undefined;
-      });
+    this.reconnectPromise = this.waitForDatabase().finally(() => {
+      this.reconnectPromise = undefined;
+    });
   }
 
   private async waitForDatabase(): Promise<void> {
@@ -94,12 +93,13 @@ export class DatabaseService implements OnModuleInit, OnModuleDestroy {
         this.isDatabaseAvailable = true;
         this.logger.info('QuestDB connection is available.');
         return;
-      } catch (error) {
+      } catch (error: unknown) {
         this.isDatabaseAvailable = false;
-        this.logger.warn(
-          `QuestDB is unavailable. Retrying in ${RECONNECT_DELAY_MS / 1_000}s.`,
-          { error: error instanceof Error ? error.message : String(error) },
-        );
+        this.logger.warn(`QuestDB is unavailable. Retrying in ${RECONNECT_DELAY_MS / 1_000}s.`, {
+          // Keep the existing string representation for non-Error values in retry logs.
+          // eslint-disable-next-line @typescript-eslint/no-base-to-string
+          error: error instanceof Error ? error.message : String(error),
+        });
         await this.waitBeforeRetry();
       }
     }

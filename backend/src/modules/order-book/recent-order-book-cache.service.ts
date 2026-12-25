@@ -1,8 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import {
-  getOrderBookRoomKey,
-  OrderBookUpdate,
-} from './market-depth-normalization';
+import { getOrderBookRoomKey, OrderBookUpdate } from './model/market-depth-normalization';
 
 @Injectable()
 export class RecentOrderBookCacheService {
@@ -12,10 +9,7 @@ export class RecentOrderBookCacheService {
     const roomKey = getOrderBookRoomKey(snapshot.symbol);
     const currentSnapshot = this.snapshotsByRoom.get(roomKey);
 
-    if (
-      currentSnapshot &&
-      currentSnapshot.lastUpdateId > snapshot.lastUpdateId
-    ) {
+    if (currentSnapshot && currentSnapshot.lastUpdateId > snapshot.lastUpdateId) {
       return;
     }
 

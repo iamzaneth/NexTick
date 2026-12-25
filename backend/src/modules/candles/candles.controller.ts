@@ -19,9 +19,7 @@ export class CandlesController {
     description: 'Returns the historical candle data',
     type: CandlesResponseDto,
   })
-  async getCandles(
-    @Query() query: CandlesQueryDto,
-  ): Promise<CandlesResponseDto> {
+  async getCandles(@Query() query: CandlesQueryDto): Promise<CandlesResponseDto> {
     const { symbol, interval = '1m', limit = 100 } = query;
 
     this.logger.info('Received request for candles', {
@@ -30,11 +28,7 @@ export class CandlesController {
       limit,
     });
 
-    const data = await this.candlesService.getHistoricalCandles(
-      symbol,
-      limit,
-      interval,
-    );
+    const data = await this.candlesService.getHistoricalCandles(symbol, limit, interval);
 
     return {
       success: true,

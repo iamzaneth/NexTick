@@ -1,3 +1,5 @@
+import { parseFiniteNumber } from '../../../common/market-number';
+
 export interface MarketDepthInput {
   symbol?: unknown;
   last_update_id?: unknown;
@@ -25,9 +27,7 @@ export function getOrderBookRoomKey(symbol: string): string {
   return `order-book:${normalizeOrderBookSymbol(symbol)}`;
 }
 
-export function normalizeMarketDepth(
-  value: MarketDepthInput,
-): OrderBookUpdate | null {
+export function normalizeMarketDepth(value: MarketDepthInput): OrderBookUpdate | null {
   const symbol = normalizeOrderBookSymbol(value.symbol);
   const lastUpdateId = parseFiniteNumber(value.last_update_id);
   const bids = normalizeLevels(value.bids);
@@ -54,27 +54,24 @@ export function normalizeMarketDepth(
 }
 
 function normalizeLevels(value: unknown): OrderBookLevel[] | null {
-  if (!Array.isArray(value)) return null;
+  if (!Array.isArray(value)) {
+    return null;
+  }
 
   const levels: OrderBookLevel[] = [];
   for (const entry of value) {
-    if (!Array.isArray(entry) || entry.length < 2) return null;
+    if (!Array.isArray(entry) || entry.length < 2) {
+      return null;
+    }
 
     const price = parseFiniteNumber(entry[0]);
     const quantity = parseFiniteNumber(entry[1]);
-    if (price <= 0 || quantity <= 0) return null;
+    if (price <= 0 || quantity <= 0) {
+      return null;
+    }
 
     levels.push({ price, quantity });
   }
 
   return levels;
-}
-
-function parseFiniteNumber(value: unknown): number {
-  if (typeof value !== 'number' && typeof value !== 'string') {
-    return Number.NaN;
-  }
-
-  const parsed = Number(value);
-  return Number.isFinite(parsed) ? parsed : Number.NaN;
 }

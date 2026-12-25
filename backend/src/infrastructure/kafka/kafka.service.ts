@@ -6,15 +6,15 @@ import { createLogger } from '../../common/logger';
 import {
   KlineUpdateInput,
   normalizeKlineUpdate,
-} from '../candles/candle-normalization';
+} from '../../modules/candles/model/candle-normalization';
 import {
   MarketTradeInput,
   normalizeMarketTrade,
-} from '../market-trades/market-trade-normalization';
+} from '../../modules/market-trades/model/market-trade-normalization';
 import {
   MarketDepthInput,
   normalizeMarketDepth,
-} from '../order-book/market-depth-normalization';
+} from '../../modules/order-book/model/market-depth-normalization';
 
 const RECONNECT_DELAY_MS = 5_000;
 
@@ -220,47 +220,38 @@ export class KafkaService implements OnModuleInit, OnModuleDestroy {
             return Promise.resolve(false);
           }
 
-          this.logger.warn(
-            'Kafka consumer crashed. Allowing KafkaJS to restart it.',
-            {
-              error: error.message,
-            },
-          );
+          this.logger.warn('Kafka consumer crashed. Allowing KafkaJS to restart it.', {
+            error: error.message,
+          });
           return Promise.resolve(true);
         },
       },
     });
 
-    this.marketDataConsumer.on(
-      this.marketDataConsumer.events.GROUP_JOIN,
-      () => {
-        if (this.isShuttingDown) {
-          return;
-        }
+    this.marketDataConsumer.on(this.marketDataConsumer.events.GROUP_JOIN, () => {
+      if (this.isShuttingDown) {
+        return;
+      }
 
-        this.isKafkaAvailable = true;
-        this.logger.info('Kafka consumer joined its group.');
-      },
-    );
+      this.isKafkaAvailable = true;
+      this.logger.info('Kafka consumer joined its group.');
+    });
 
-    this.marketDataConsumer.on(
-      this.marketDataConsumer.events.CRASH,
-      ({ payload }) => {
-        this.isKafkaAvailable = false;
+    this.marketDataConsumer.on(this.marketDataConsumer.events.CRASH, ({ payload }) => {
+      this.isKafkaAvailable = false;
 
-        if (this.isShuttingDown) {
-          return;
-        }
+      if (this.isShuttingDown) {
+        return;
+      }
 
-        this.logger.error('Kafka consumer crashed.', payload.error, {
-          willRestart: payload.restart,
-        });
+      this.logger.error('Kafka consumer crashed.', payload.error, {
+        willRestart: payload.restart,
+      });
 
-        if (!payload.restart) {
-          this.startReconnectLoop();
-        }
-      },
-    );
+      if (!payload.restart) {
+        this.startReconnectLoop();
+      }
+    });
 
     await this.marketDataConsumer.connect();
     await this.marketDataConsumer.subscribe({
@@ -279,15 +270,11 @@ export class KafkaService implements OnModuleInit, OnModuleDestroy {
       eachMessage: ({ topic, message }) => {
         const rawValue = message.value?.toString();
 
-        if (
-          topic === this.configService.get<string>('KAFKA_TOPIC_MARKET_TRADES')
-        ) {
+        if (topic === this.configService.get<string>('KAFKA_TOPIC_MARKET_TRADES')) {
           return this.handleMarketTradeMessage(rawValue);
         }
 
-        if (
-          topic === this.configService.get<string>('KAFKA_TOPIC_MARKET_DEPTH')
-        ) {
+        if (topic === this.configService.get<string>('KAFKA_TOPIC_MARKET_DEPTH')) {
           return this.handleMarketDepthMessage(rawValue);
         }
 

@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
-import { DatabaseService } from './modules/database/database.service';
-import { KafkaService } from './modules/kafka/kafka.service';
+import { DatabaseService } from './infrastructure/database/database.service';
+import { KafkaService } from './infrastructure/kafka/kafka.service';
 
 @Injectable()
 export class AppService {

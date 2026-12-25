@@ -1,17 +1,9 @@
 import { Transform } from 'class-transformer';
-import {
-  IsIn,
-  IsInt,
-  IsNotEmpty,
-  IsOptional,
-  IsString,
-  Max,
-  Min,
-} from 'class-validator';
+import { IsIn, IsInt, IsNotEmpty, IsOptional, IsString, Max, Min } from 'class-validator';
 
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { CandleInterval, VALID_INTERVALS } from '../enum/candle-interval.enum';
-import { normalizeCandleSymbol } from '../candle-normalization';
+import { CandleInterval, VALID_INTERVALS } from '../model/candle-intervals';
+import { normalizeCandleSymbol } from '../model/candle-normalization';
 
 export class CandlesQueryDto {
   @ApiProperty({
@@ -36,8 +28,7 @@ export class CandlesQueryDto {
   interval?: CandleInterval = '1m';
 
   @ApiPropertyOptional({
-    description:
-      'The maximum number of candles to return (1-2000). Default is 100.',
+    description: 'The maximum number of candles to return (1-2000). Default is 100.',
     minimum: 1,
     maximum: 2000,
     default: 100,

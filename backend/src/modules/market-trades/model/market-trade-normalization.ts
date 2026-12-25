@@ -1,3 +1,5 @@
+import { parseFiniteNumber } from '../../../common/market-number';
+
 export type MarketTradeSide = 'buy' | 'sell';
 
 export interface MarketTradeInput {
@@ -27,9 +29,7 @@ export function getMarketTradesRoomKey(symbol: string): string {
   return `market-trades:${normalizeMarketTradeSymbol(symbol)}`;
 }
 
-export function normalizeMarketTrade(
-  value: MarketTradeInput,
-): MarketTradeUpdate | null {
+export function normalizeMarketTrade(value: MarketTradeInput): MarketTradeUpdate | null {
   const symbol = normalizeMarketTradeSymbol(value.symbol);
   const id = parseFiniteNumber(value.trade_id);
   const timestamp = parseFiniteNumber(value.timestamp);
@@ -63,13 +63,4 @@ export function normalizeMarketTrade(
     quoteQuantity,
     side: value.is_buyer_maker ? 'sell' : 'buy',
   };
-}
-
-function parseFiniteNumber(value: unknown): number {
-  if (typeof value !== 'number' && typeof value !== 'string') {
-    return Number.NaN;
-  }
-
-  const parsed = Number(value);
-  return Number.isFinite(parsed) ? parsed : Number.NaN;
 }

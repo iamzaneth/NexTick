@@ -1,6 +1,6 @@
 import { Transform } from 'class-transformer';
 import { IsNotEmpty, IsString } from 'class-validator';
-import { normalizeOrderBookSymbol } from '../market-depth-normalization';
+import { normalizeOrderBookSymbol } from '../model/market-depth-normalization';
 
 export class OrderBookRoomPayloadDto {
   @IsString()

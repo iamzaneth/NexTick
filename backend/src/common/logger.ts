@@ -45,12 +45,7 @@ export class AppLogger implements LoggerService {
     this.error(message, error, metadata);
   }
 
-  private write(
-    level: LogLevel,
-    message: unknown,
-    metadata?: unknown,
-    error?: unknown,
-  ): void {
+  private write(level: LogLevel, message: unknown, metadata?: unknown, error?: unknown): void {
     const details = this.mergeErrorMetadata(error, metadata);
     const formattedMessage = `[${new Date().toISOString()}] [${level}] [${this.moduleName}] ${this.stringify(message)}`;
     const log =
@@ -150,5 +145,4 @@ export class AppLogger implements LoggerService {
   }
 }
 
-export const createLogger = (moduleName: string): AppLogger =>
-  new AppLogger(moduleName);
+export const createLogger = (moduleName: string): AppLogger => new AppLogger(moduleName);

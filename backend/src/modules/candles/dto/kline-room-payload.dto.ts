@@ -1,8 +1,8 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
 import { IsIn, IsNotEmpty, IsOptional, IsString } from 'class-validator';
-import { CandleInterval, VALID_INTERVALS } from '../enum/candle-interval.enum';
-import { normalizeCandleSymbol } from '../candle-normalization';
+import { CandleInterval, VALID_INTERVALS } from '../model/candle-intervals';
+import { normalizeCandleSymbol } from '../model/candle-normalization';
 
 export class KlineRoomPayloadDto {
   @ApiProperty({

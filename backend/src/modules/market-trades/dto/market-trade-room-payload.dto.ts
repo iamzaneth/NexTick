@@ -1,12 +1,10 @@
 import { Transform } from 'class-transformer';
 import { IsNotEmpty, IsString } from 'class-validator';
-import { normalizeMarketTradeSymbol } from '../market-trade-normalization';
+import { normalizeMarketTradeSymbol } from '../model/market-trade-normalization';
 
 export class MarketTradeRoomPayloadDto {
   @IsString()
   @IsNotEmpty()
-  @Transform(({ value }: { value: unknown }) =>
-    normalizeMarketTradeSymbol(value),
-  )
+  @Transform(({ value }: { value: unknown }) => normalizeMarketTradeSymbol(value))
   symbol: string;
 }

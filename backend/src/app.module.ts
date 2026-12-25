@@ -4,11 +4,11 @@ import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { EventEmitterModule } from '@nestjs/event-emitter';
 
-import { CandlesModule } from '@modules/candles/candles.module';
-import { DatabaseModule } from '@modules/database/database.module';
-import { KafkaModule } from '@modules/kafka/kafka.module';
-import { MarketTradesModule } from '@modules/market-trades/market-trades.module';
-import { OrderBookModule } from '@modules/order-book/order-book.module';
+import { CandlesModule } from './modules/candles/candles.module';
+import { DatabaseModule } from './infrastructure/database/database.module';
+import { KafkaModule } from './infrastructure/kafka/kafka.module';
+import { MarketTradesModule } from './modules/market-trades/market-trades.module';
+import { OrderBookModule } from './modules/order-book/order-book.module';
 
 @Module({
   imports: [

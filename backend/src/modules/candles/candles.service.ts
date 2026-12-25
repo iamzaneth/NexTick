@@ -1,15 +1,15 @@
 import { Injectable, BadRequestException } from '@nestjs/common';
-import { DatabaseService } from '../database/database.service';
+import { DatabaseService } from '../../infrastructure/database/database.service';
 import { CandleDto } from './dto/candle.dto';
 import {
   CANDLE_INTERVAL_MS,
   CandleInterval,
   isValidCandleInterval,
-} from './enum/candle-interval.enum';
+} from './model/candle-intervals';
 import { createLogger } from '../../common/logger';
 import { RecentCandlesCacheService } from './recent-candles-cache.service';
-import { isValidCandleOhlcv, parseCandleNumber } from './candle-validation';
-import { sanitizeCandleSymbol } from './candle-normalization';
+import { isValidCandleOhlcv, parseCandleNumber } from './model/candle-validation';
+import { sanitizeCandleSymbol } from './model/candle-normalization';
 
 type HistoricalCandleRow = {
   timestamp: string | Date;
@@ -184,14 +184,11 @@ export class CandlesService {
         const isValid = isValidCandleOhlcv(candle);
 
         if (!isValid) {
-          this.logger.warn(
-            'Invalid OHLC candle filtered from history response',
-            {
-              symbol,
-              interval,
-              candle,
-            },
-          );
+          this.logger.warn('Invalid OHLC candle filtered from history response', {
+            symbol,
+            interval,
+            candle,
+          });
         }
 
         return isValid;
@@ -211,17 +208,12 @@ export class CandlesService {
 
     try {
       if (!isValidCandleInterval(interval)) {
-        throw new BadRequestException(
-          `Invalid time interval requested: ${interval}`,
-        );
+        throw new BadRequestException(`Invalid time interval requested: ${interval}`);
       }
 
       const safeSymbol = sanitizeCandleSymbol(symbol);
       const stepMs = CANDLE_INTERVAL_MS[interval];
-      const { startTimestamp, endTimestamp } = this.getQueryWindow(
-        stepMs,
-        limit,
-      );
+      const { startTimestamp, endTimestamp } = this.getQueryWindow(stepMs, limit);
       this.logger.info('Resolved historical candle query window', {
         symbol: safeSymbol,
         interval,
@@ -262,11 +254,7 @@ export class CandlesService {
     }
   }
 
-  private detectHistoryGaps(
-    candles: CandleDto[],
-    symbol: string,
-    interval: CandleInterval,
-  ) {
+  private detectHistoryGaps(candles: CandleDto[], symbol: string, interval: CandleInterval) {
     if (candles.length < 2) {
       return;
     }
@@ -293,15 +281,12 @@ export class CandlesService {
     }
 
     if (duplicates.length > 0) {
-      this.logger.warn(
-        'Duplicate candle open_time detected in history response',
-        {
-          symbol,
-          interval,
-          duplicateCount: duplicates.length,
-          samples: duplicates.slice(0, 5),
-        },
-      );
+      this.logger.warn('Duplicate candle open_time detected in history response', {
+        symbol,
+        interval,
+        duplicateCount: duplicates.length,
+        samples: duplicates.slice(0, 5),
+      });
     }
 
     if (missing.length > 0) {

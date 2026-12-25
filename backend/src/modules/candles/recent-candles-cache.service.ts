@@ -2,13 +2,13 @@ import { Injectable } from '@nestjs/common';
 import { CandleDto } from './dto/candle.dto';
 import { KlineUpdateDto } from './dto/kline-update.dto';
 import { createLogger } from '../../common/logger';
-import { isValidCandleOhlcv } from './candle-validation';
+import { isValidCandleOhlcv } from './model/candle-validation';
 import {
   compareTimestampAsc,
   getCandleRoomKey,
   klineUpdateToCandleDto,
   normalizeKlineUpdate,
-} from './candle-normalization';
+} from './model/candle-normalization';
 
 @Injectable()
 export class RecentCandlesCacheService {
@@ -33,10 +33,7 @@ export class RecentCandlesCacheService {
       return;
     }
 
-    const roomKey = this.getRoomKey(
-      normalizedCandle.symbol,
-      normalizedCandle.interval,
-    );
+    const roomKey = this.getRoomKey(normalizedCandle.symbol, normalizedCandle.interval);
     const cachedCandles = this.candlesByRoom.get(roomKey) ?? [];
     const existingIndex = cachedCandles.findIndex(
       (cachedCandle) => cachedCandle.timestamp === normalizedCandle.timestamp,
@@ -54,10 +51,7 @@ export class RecentCandlesCacheService {
 
     cachedCandles.sort(compareTimestampAsc);
 
-    this.candlesByRoom.set(
-      roomKey,
-      cachedCandles.slice(-this.maxCandlesPerRoom),
-    );
+    this.candlesByRoom.set(roomKey, cachedCandles.slice(-this.maxCandlesPerRoom));
   }
 
   getKlineUpdates(symbol: string, interval: string): KlineUpdateDto[] {
@@ -79,10 +73,7 @@ export class RecentCandlesCacheService {
 
     this.getKlineUpdates(symbol, interval).forEach((candle) => {
       if (isValidCandleOhlcv(candle)) {
-        candlesByTimestamp.set(
-          candle.timestamp,
-          klineUpdateToCandleDto(candle),
-        );
+        candlesByTimestamp.set(candle.timestamp, klineUpdateToCandleDto(candle));
       } else {
         this.logger.warn('Invalid candle skipped from merge', {
           symbol: candle.symbol,
@@ -97,9 +88,7 @@ export class RecentCandlesCacheService {
       }
     });
 
-    return [...candlesByTimestamp.values()]
-      .sort(compareTimestampAsc)
-      .slice(-limit);
+    return [...candlesByTimestamp.values()].sort(compareTimestampAsc).slice(-limit);
   }
 
   private getRoomKey(symbol: string, interval: string): string {

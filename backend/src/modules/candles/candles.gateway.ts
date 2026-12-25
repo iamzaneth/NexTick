@@ -14,16 +14,13 @@ import { KlineRoomPayloadDto } from './dto/kline-room-payload.dto';
 import { KlineUpdateDto } from './dto/kline-update.dto';
 import { createLogger } from '../../common/logger';
 import { RecentCandlesCacheService } from './recent-candles-cache.service';
-import { isValidCandleOhlcv } from './candle-validation';
-import { getCandleRoomKey } from './candle-normalization';
+import { isValidCandleOhlcv } from './model/candle-validation';
+import { getCandleRoomKey } from './model/candle-normalization';
 
 @WebSocketGateway({
   cors: {
     origin: (origin, callback) => {
-      const allowedOrigins = [
-        process.env.BACKEND_URL,
-        process.env.FRONTEND_URL,
-      ];
+      const allowedOrigins = [process.env.BACKEND_URL, process.env.FRONTEND_URL];
 
       if (!origin || allowedOrigins.includes(origin)) {
         callback(null, true);
@@ -44,9 +41,7 @@ import { getCandleRoomKey } from './candle-normalization';
     whitelist: true,
   }),
 )
-export class CandlesGateway
-  implements OnGatewayConnection, OnGatewayDisconnect
-{
+export class CandlesGateway implements OnGatewayConnection, OnGatewayDisconnect {
   @WebSocketServer()
   server: Server;
 
@@ -63,19 +58,13 @@ export class CandlesGateway
   }
 
   @SubscribeMessage('join_kline_room')
-  handleJoinRoom(
-    @MessageBody() payload: KlineRoomPayloadDto,
-    @ConnectedSocket() client: Socket,
-  ) {
+  handleJoinRoom(@MessageBody() payload: KlineRoomPayloadDto, @ConnectedSocket() client: Socket) {
     const interval = payload.interval ?? '1m';
     const roomName = getCandleRoomKey(payload.symbol, interval);
     void client.join(roomName);
     this.logger.info(`Client ${client.id} joined room: ${roomName}`);
 
-    const cachedCandles = this.recentCandlesCache.getKlineUpdates(
-      payload.symbol,
-      interval,
-    );
+    const cachedCandles = this.recentCandlesCache.getKlineUpdates(payload.symbol, interval);
 
     cachedCandles.forEach((candle) => {
       client.emit('kline_update', candle);
@@ -83,10 +72,7 @@ export class CandlesGateway
   }
 
   @SubscribeMessage('leave_kline_room')
-  handleLeaveRoom(
-    @MessageBody() payload: KlineRoomPayloadDto,
-    @ConnectedSocket() client: Socket,
-  ) {
+  handleLeaveRoom(@MessageBody() payload: KlineRoomPayloadDto, @ConnectedSocket() client: Socket) {
     const interval = payload.interval ?? '1m';
     const roomName = getCandleRoomKey(payload.symbol, interval);
     void client.leave(roomName);

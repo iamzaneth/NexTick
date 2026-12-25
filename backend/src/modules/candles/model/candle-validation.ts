@@ -1,9 +1,6 @@
-import { CandleDto } from './dto/candle.dto';
+import type { CandleDto } from '../dto/candle.dto';
 
-export type CandleOhlcv = Pick<
-  CandleDto,
-  'open' | 'high' | 'low' | 'close' | 'volume'
->;
+export type CandleOhlcv = Pick<CandleDto, 'open' | 'high' | 'low' | 'close' | 'volume'>;
 
 export function parseCandleNumber(value: unknown): number {
   if (value === null || value === undefined) {

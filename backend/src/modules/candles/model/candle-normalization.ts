@@ -1,19 +1,11 @@
-import { CandleDto } from './dto/candle.dto';
-import { KlineUpdateDto } from './dto/kline-update.dto';
+import type { CandleDto } from '../dto/candle.dto';
+import type { KlineUpdateDto } from '../dto/kline-update.dto';
 import { isValidCandleOhlcv, parseCandleNumber } from './candle-validation';
 
 export type KlineUpdateInput = Partial<
   Pick<
     KlineUpdateDto,
-    | 'timestamp'
-    | 'symbol'
-    | 'interval'
-    | 'open'
-    | 'high'
-    | 'low'
-    | 'close'
-    | 'volume'
-    | 'is_final'
+    'timestamp' | 'symbol' | 'interval' | 'open' | 'high' | 'low' | 'close' | 'volume' | 'is_final'
   >
 >;
 
@@ -60,18 +52,11 @@ export function normalizeTimestampToIso(value: unknown): string | null {
   return timestamp.toISOString();
 }
 
-export function compareTimestampAsc<T extends { timestamp: string }>(
-  left: T,
-  right: T,
-): number {
-  return (
-    new Date(left.timestamp).getTime() - new Date(right.timestamp).getTime()
-  );
+export function compareTimestampAsc<T extends { timestamp: string }>(left: T, right: T): number {
+  return new Date(left.timestamp).getTime() - new Date(right.timestamp).getTime();
 }
 
-export function normalizeKlineUpdate(
-  value: KlineUpdateInput,
-): KlineUpdateDto | null {
+export function normalizeKlineUpdate(value: KlineUpdateInput): KlineUpdateDto | null {
   const timestamp = normalizeTimestampToIso(value.timestamp);
 
   if (!timestamp) {
