@@ -2,7 +2,7 @@
 
 `data_pipeline/` is NexTick's exchange-ingestion and canonical write path. It publishes normalized Binance trades and partial order-book depth, converts trades into realtime OHLCV updates, persists final one-minute candles, reconciles a bounded closed-candle window at startup, and records enough local state to resume a single processor after restart.
 
-It does not expose REST, Socket.IO, or browser UI. Those boundaries belong to the [backend](../backend/README.md) and [frontend](../frontend/README.md). System-wide contracts and trade-offs are authoritative in [System Architecture](../docs/architecture.md).
+It does not expose REST, Socket.IO, or browser UI. Those boundaries belong to the [backend](../backend/README.md) and [frontend](../frontend/README.md). System-wide contracts and trade-offs are authoritative in [System Architecture](../docs/guides/architecture.md).
 
 ## Technology Stack
 
@@ -88,7 +88,7 @@ Topic values come from the environment and are created by `kafka-setup` with thr
 | `KAFKA_TOPIC_MARKET_DEPTH` | Binance producer | NestJS backend | `symbol` | `symbol`, `last_update_id`, and numeric `bids`/`asks` arrays |
 | `KAFKA_TOPIC_KLINE_STREAM` | Candle processor | NestJS backend | `symbol_interval` | `symbol`, `interval`, ISO UTC `timestamp`, OHLCV, `is_final` |
 
-Symbol keying keeps one symbol's accepted trades in one Kafka partition. Kline keying does the same for one symbol/interval series. There is no global ordering across partitions. Full JSON examples and consumer boundaries are in [Kafka Contracts](../docs/architecture.md#kafka-contracts).
+Symbol keying keeps one symbol's accepted trades in one Kafka partition. Kline keying does the same for one symbol/interval series. There is no global ordering across partitions. Full JSON examples and consumer boundaries are in [Kafka Contracts](../docs/guides/architecture.md#kafka-contracts).
 
 None of these contracts is versioned or schema-registry backed. Producer and consumer changes must be coordinated.
 
@@ -104,7 +104,7 @@ The processor validates the raw trade again, converts its timestamp to UTC, and 
 - Open is the first accepted trade price, high/low are extrema, close is the latest accepted price, and volume is summed trade quantity.
 - No candle is synthesized for a bucket with no accepted trade.
 
-The configured interval set is validated against the identifiers listed in the [setup guide](../docs/setup.md#data_pipelineenv); unknown values stop configuration rather than creating ad hoc buckets.
+The configured interval set is validated against the identifiers listed in the [setup guide](../docs/guides/setup.md#data_pipelineenv); unknown values stop configuration rather than creating ad hoc buckets.
 
 ### Ordering, deduplication, and finalization
 
@@ -131,7 +131,7 @@ The processor reads this cutover once during construction. It removes restored p
 
 With `STARTUP_RECONCILE_REQUIRED=true`, exhausted startup attempts return a failure exit code and Compose does not start the processor. If reconciliation is disabled, or allowed to fail with `STARTUP_RECONCILE_REQUIRED=false`, the processor can start without a fence.
 
-Detailed handoff semantics are in [Startup backfill and cutover](../docs/architecture.md#startup-backfill-and-cutover).
+Detailed handoff semantics are in [Startup backfill and cutover](../docs/guides/architecture.md#startup-backfill-and-cutover).
 
 ### What reconciliation does not repair
 
@@ -208,11 +208,11 @@ Retry maps are keyed by candle identity, so a newer non-final value replaces an 
 | Failed side effect | Bounded immediate retry, then persisted keyed retry |
 | End-to-end delivery | Best-effort/replay-tolerant; not exactly once |
 
-The producer cannot replay trades missed during a Binance WebSocket outage, and startup backfill has no producer-readiness handshake. For the complete guarantee matrix, see [Data and Reliability Guarantees](../docs/architecture.md#data-and-reliability-guarantees).
+The producer cannot replay trades missed during a Binance WebSocket outage, and startup backfill has no producer-readiness handshake. For the complete guarantee matrix, see [Data and Reliability Guarantees](../docs/guides/architecture.md#data-and-reliability-guarantees).
 
 ## Environment Configuration
 
-Copy the root and data_pipeline `.env.example` files to `.env` in their respective directories. See the [setup guide](../docs/setup.md#environment-configuration) for shared and module settings.
+Copy the root and data_pipeline `.env.example` files to `.env` in their respective directories. See the [setup guide](../docs/guides/setup.md#environment-configuration) for shared and module settings.
 
 | Group | Variables |
 | --- | --- |
@@ -228,7 +228,7 @@ Because `common/config.py` validates Kafka, QuestDB, and Binance values during i
 
 ## Local and Manual Execution
 
-The full environment and startup sequence is in [Manual Pipeline Execution](../docs/setup.md#manual-pipeline-execution).
+The full environment and startup sequence is in [Manual Pipeline Execution](../docs/guides/setup.md#manual-pipeline-execution).
 
 Compose entrypoints:
 
@@ -249,7 +249,7 @@ Start the producer first, run backfill to completion second, and start the proce
 
 ## Repair Workflow
 
-The supported operational workflow stops the processor, runs an isolated dry run, reruns `data-backfill` to both replace the eligible trailing range and write a new cutover, then restarts the processor. Follow [Trailing Reconciliation and Repair](../docs/setup.md#trailing-reconciliation-and-repair) exactly; the live table is copied/swapped and must have one writer.
+The supported operational workflow stops the processor, runs an isolated dry run, reruns `data-backfill` to both replace the eligible trailing range and write a new cutover, then restarts the processor. Follow [Trailing Reconciliation and Repair](../docs/guides/setup.md#trailing-reconciliation-and-repair) exactly; the live table is copied/swapped and must have one writer.
 
 Useful developer-only reconciler flags are:
 
@@ -294,7 +294,7 @@ Tests use mocks/fakes and do not connect to Binance, Kafka, or QuestDB. Producer
 - **State checkpoint precedes offset commit.** Replayed records can be rejected using persisted trade IDs. The file and Kafka offset still lack a transaction boundary.
 - **Backfill uses validated replacement rather than blind inserts.** Staging, backup, and post-write comparison protect the selected range. Full-table copying is expensive and requires a maintenance window.
 
-See [Architecture Decisions and Trade-offs](../docs/architecture.md#architecture-decisions-and-trade-offs) for alternatives and revisit conditions.
+See [Architecture Decisions and Trade-offs](../docs/guides/architecture.md#architecture-decisions-and-trade-offs) for alternatives and revisit conditions.
 
 ## Current Pipeline Limitations
 

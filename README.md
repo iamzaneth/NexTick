@@ -48,7 +48,7 @@ flowchart LR
   Backend -->|"Socket.IO updates"| Frontend
 ```
 
-Docker Compose runs Kafka, Kafka UI, QuestDB, and the Python services. The NestJS backend and React frontend run as separate local processes. See [System Architecture](docs/architecture.md) for contracts, guarantees, failure behavior, and design trade-offs.
+Docker Compose runs Kafka, Kafka UI, QuestDB, and the Python services. The NestJS backend and React frontend run as separate local processes. See [System Architecture](docs/guides/architecture.md) for contracts, guarantees, failure behavior, and design trade-offs.
 
 ## Tech Stack
 
@@ -79,7 +79,7 @@ Dependency ranges are declared in the component package files; lockfiles contain
 
 ## Quick Start
 
-Prerequisites and complete environment values are in [Local Setup and Operations](docs/setup.md).
+Prerequisites and complete environment values are in [Local Setup and Operations](docs/guides/setup.md).
 
 ```powershell
 Copy-Item .env.example .env
@@ -113,8 +113,8 @@ Open `http://localhost:5173`. Startup backfill intentionally waits for the Binan
 
 | Document | Scope |
 | --- | --- |
-| [Architecture](docs/architecture.md) | Authoritative system design, contracts, reliability semantics, decisions, and limitations |
-| [Setup and operations](docs/setup.md) | Environment configuration, startup, verification, repair, migration, troubleshooting, and reset procedures |
+| [Architecture](docs/guides/architecture.md) | Authoritative system design, contracts, reliability semantics, decisions, and limitations |
+| [Setup and operations](docs/guides/setup.md) | Environment configuration, startup, verification, repair, migration, troubleshooting, and reset procedures |
 | [Backend](backend/README.md) | NestJS modules, REST, Kafka consumer, cache, Socket.IO, and current test status |
 | [Frontend](frontend/README.md) | React chart architecture, data synchronization, indicators, preferences, and build status |
 | [Data pipeline](data_pipeline/README.md) | Producer, aggregation, persistence, recovery, reconciliation, and tests |
@@ -127,7 +127,7 @@ cd ../frontend && npm run lint && npm run build
 cd .. && python -m unittest discover -s data_pipeline/tests -p "test_*.py"
 ```
 
-The backend currently has no committed TypeScript spec files, so its Jest scripts are not validation gates. Its lint script runs ESLint with `--fix`; use it deliberately because it can modify TypeScript files. The full command matrix and runtime checks are in the [setup guide](docs/setup.md#verification).
+The backend currently has no committed TypeScript spec files, so its Jest scripts are not validation gates. Its lint script runs ESLint with `--fix`; use it deliberately because it can modify TypeScript files. The full command matrix and runtime checks are in the [setup guide](docs/guides/setup.md#verification).
 
 ## Current Limitations
 

@@ -2,7 +2,7 @@
 
 The frontend is NexTick's browser client. It loads candle history from the NestJS REST API, receives realtime kline, raw-trade, and order-book updates through Socket.IO, and renders a chart, Market Trades, and Order Book workspace.
 
-It never connects directly to Kafka, QuestDB, or Binance. The Python pipeline owns exchange ingestion and the NestJS backend owns every browser-facing market-data contract. Backend contracts are described in the [backend guide](../backend/README.md); cross-system guarantees and trade-offs are in [System Architecture](../docs/architecture.md).
+It never connects directly to Kafka, QuestDB, or Binance. The Python pipeline owns exchange ingestion and the NestJS backend owns every browser-facing market-data contract. Backend contracts are described in the [backend guide](../backend/README.md); cross-system guarantees and trade-offs are in [System Architecture](../docs/guides/architecture.md).
 
 ## Technology Stack
 
@@ -189,11 +189,11 @@ The browser also caches public Market Trades and Order Book display data in `loc
 - **Session-scoped preferences.** Chart layout survives reloads in one tab without accounts or server storage, but does not follow a user between sessions/devices.
 - **Short-lived public market-data cache.** Recent Market Trades and Order Book values can appear immediately after reload while backend snapshots arrive. `localStorage` is validated and treated as stale after five minutes, but it is browser-local and not a durable or authoritative feed.
 
-The choice of Lightweight Charts and the REST/Socket.IO split is discussed in [Architecture Decisions and Trade-offs](../docs/architecture.md#architecture-decisions-and-trade-offs).
+The choice of Lightweight Charts and the REST/Socket.IO split is discussed in [Architecture Decisions and Trade-offs](../docs/guides/architecture.md#architecture-decisions-and-trade-offs).
 
 ## Environment Variables
 
-Vite derives these public values from the [root environment file](../docs/setup.md#frontend). No frontend environment file is required.
+Vite derives these public values from the [root environment file](../docs/guides/setup.md#frontend). No frontend environment file is required.
 
 | Variable | Use |
 | --- | --- |

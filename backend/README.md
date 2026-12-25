@@ -2,7 +2,7 @@
 
 The backend is NexTick's browser-facing boundary. It reads canonical candle history from QuestDB, consumes realtime kline, raw-trade, and market-depth updates from Kafka, maintains bounded recent caches, and exposes validated REST and Socket.IO contracts.
 
-It does not connect to Binance, aggregate raw trades, or write canonical candles. Those responsibilities belong to the [data pipeline](../data_pipeline/README.md). System-level rationale and reliability semantics are in [System Architecture](../docs/architecture.md).
+It does not connect to Binance, aggregate raw trades, or write canonical candles. Those responsibilities belong to the [data pipeline](../data_pipeline/README.md). System-level rationale and reliability semantics are in [System Architecture](../docs/guides/architecture.md).
 
 ## Technology Stack
 
@@ -85,11 +85,11 @@ GET /candles?symbol=BTCUSDT&interval=5m&limit=100
 | `interval` | No | Defaults to `1m`; must be in the backend interval allowlist |
 | `limit` | No | Defaults to `100`; integer from `1` through `2000` |
 
-The response envelope contains `success`, the requested `symbol` and `interval`, `count`, and an oldest-to-newest `data` array. The complete payload contract is documented once in [System Architecture](../docs/architecture.md#rest-and-realtime-architecture) and generated in Swagger from the DTOs.
+The response envelope contains `success`, the requested `symbol` and `interval`, `count`, and an oldest-to-newest `data` array. The complete payload contract is documented once in [System Architecture](../docs/guides/architecture.md#rest-and-realtime-architecture) and generated in Swagger from the DTOs.
 
 ### Validation behavior
 
-The global `ValidationPipe` enables transformation and strips properties not present in DTOs. REST and room intervals use the same allowlist; the exact identifiers are maintained with environment guidance in the [setup guide](../docs/setup.md#data_pipelineenv).
+The global `ValidationPipe` enables transformation and strips properties not present in DTOs. REST and room intervals use the same allowlist; the exact identifiers are maintained with environment guidance in the [setup guide](../docs/guides/setup.md#data_pipelineenv).
 
 Kafka updates do not pass through controller DTO decorators. `KafkaService` explicitly normalizes kline, raw-trade, and market-depth payloads before emitting internal events. It rejects missing identities, unsafe IDs/timestamps, invalid sides, non-positive levels, and non-finite or internally inconsistent OHLCV. `CandlesService` applies the candle OHLCV rules to database rows before returning them.
 
@@ -180,11 +180,11 @@ Historical requests fail normally if QuestDB is unavailable; the cache is a merg
 - **Recent cache at the API edge.** Merging the Kafka tail into REST avoids waiting for QuestDB WAL application. The trade-off is process-local state that does not scale across replicas.
 - **Allowlisted SQL intervals.** QuestDB requires the interval in `SAMPLE BY`; validation occurs before interpolation. Symbols and timestamps remain query parameters.
 
-Broader rationale and alternatives are in [Architecture Decisions and Trade-offs](../docs/architecture.md#architecture-decisions-and-trade-offs).
+Broader rationale and alternatives are in [Architecture Decisions and Trade-offs](../docs/guides/architecture.md#architecture-decisions-and-trade-offs).
 
 ## Environment Variables
 
-Copy the root and backend `.env.example` files to `.env` in their respective directories. See the [setup guide](../docs/setup.md#environment-configuration) for shared and module settings.
+Copy the root and backend `.env.example` files to `.env` in their respective directories. See the [setup guide](../docs/guides/setup.md#environment-configuration) for shared and module settings.
 
 | Variable | Use |
 | --- | --- |

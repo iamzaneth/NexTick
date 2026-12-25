@@ -1,6 +1,6 @@
 # NexTick System Architecture
 
-This document is the authoritative description of NexTick's runtime design, cross-component contracts, reliability semantics, and architectural trade-offs. Component implementation details live in the [pipeline](../data_pipeline/README.md), [backend](../backend/README.md), and [frontend](../frontend/README.md) guides.
+This document is the authoritative description of NexTick's runtime design, cross-component contracts, reliability semantics, and architectural trade-offs. Component implementation details live in the [pipeline](../../data_pipeline/README.md), [backend](../../backend/README.md), and [frontend](../../frontend/README.md) guides.
 
 NexTick is a realtime market-data and charting system. Trading execution, portfolio management, forecasting, and financial advice are outside the implemented system.
 

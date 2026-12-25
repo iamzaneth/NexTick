@@ -24,9 +24,9 @@ This keeps the browser away from Kafka, QuestDB, Binance internals, and streamin
 
 | Module | Role |
 | --- | --- |
-| [`data_pipeline/`](../data_pipeline/README.md) | Binance raw-trade/depth ingestion, Kafka market-data publishing, candle aggregation, QuestDB writes, and kline publishing. |
-| [`backend/`](../backend/README.md) | NestJS API gateway, DTO validation, QuestDB queries, recent candle/trade/depth caches, Kafka market-data consumer, Socket.IO fan-out, Swagger. |
-| [`frontend/`](../frontend/README.md) | React chart, Market Trades and Order Book UI, REST candle history, Socket.IO realtime updates, indicators, and preferences. |
+| [`data_pipeline/`](../../data_pipeline/README.md) | Binance raw-trade/depth ingestion, Kafka market-data publishing, candle aggregation, QuestDB writes, and kline publishing. |
+| [`backend/`](../../backend/README.md) | NestJS API gateway, DTO validation, QuestDB queries, recent candle/trade/depth caches, Kafka market-data consumer, Socket.IO fan-out, Swagger. |
+| [`frontend/`](../../frontend/README.md) | React chart, Market Trades and Order Book UI, REST candle history, Socket.IO realtime updates, indicators, and preferences. |
 | Infrastructure | Docker Compose services for Kafka, Kafka UI, QuestDB, producer, startup backfill, and processor. |
 
 ## End-to-End Data Flow
@@ -109,9 +109,9 @@ These are intentionally not implemented as current runtime features:
 
 | Document | Scope |
 | --- | --- |
-| [Root README](../README.md) | Main repository overview, quickstart, commands, and documentation index. |
+| [Root README](../../README.md) | Main repository overview, quickstart, commands, and documentation index. |
 | [Architecture](architecture.md) | Detailed runtime boundaries, contracts, storage, validation, and scaling notes. |
 | [Setup](setup.md) | Local setup, env values, verification commands, and troubleshooting. |
-| [Data pipeline README](../data_pipeline/README.md) | Python producer and processor details. |
-| [Backend README](../backend/README.md) | NestJS endpoints, modules, Kafka, QuestDB, recent realtime caches, Socket.IO, and current test status. |
-| [Frontend README](../frontend/README.md) | React UI, env config, REST and realtime chart flow, and indicators. |
+| [Data pipeline README](../../data_pipeline/README.md) | Python producer and processor details. |
+| [Backend README](../../backend/README.md) | NestJS endpoints, modules, Kafka, QuestDB, recent realtime caches, Socket.IO, and current test status. |
+| [Frontend README](../../frontend/README.md) | React UI, env config, REST and realtime chart flow, and indicators. |
