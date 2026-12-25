@@ -10,6 +10,7 @@ from kafka import KafkaProducer
 from kafka.errors import KafkaError
 
 from data_pipeline.common import config
+from data_pipeline.common.telemetry import producer as metrics
 from data_pipeline.common.logger import get_logger
 from data_pipeline.common.retry import retry_with_backoff
 from data_pipeline.producer.depth_normalization import normalize_binance_depth_record
@@ -80,6 +81,12 @@ class BinanceCombinedTradeProducer:
                 key=record["symbol"].encode("utf-8"),
             )
 
+        def delivery_failed(error):
+            metrics.count("errors")
+            logger.error(
+                f"Kafka delivery failed for {record_kind} {record['symbol']}#{record_id}: {error}"
+            )
+
         try:
             future = retry_with_backoff(
                 _send,
@@ -87,18 +94,18 @@ class BinanceCombinedTradeProducer:
                 base_delay=0.5,
                 operation_name=f"Kafka {record_kind} publish",
             )
-            future.add_errback(
-                lambda error: logger.error(
-                    f"Kafka delivery failed for {record_kind} "
-                    f"{record['symbol']}#{record_id}: {error}"
-                )
-            )
+            counter = "trades" if topic == config.KAFKA_TOPIC_MARKET_TRADES else "depth"
+            future.add_callback(lambda _: metrics.count(counter))
+            future.add_errback(delivery_failed)
         except KafkaError:
+            metrics.count("errors")
             logger.error(f"Kafka publish failed immediately for {record['symbol']}.", exc_info=True)
         except Exception:
+            metrics.count("errors")
             logger.error(f"Unexpected Kafka publish failure for {record['symbol']}.", exc_info=True)
 
     def on_message(self, ws, message) -> None:
+        metrics.count("frames")
         try:
             raw_message = json.loads(message)
             trade_record = self._normalize_trade_record(raw_message)
@@ -125,6 +132,7 @@ class BinanceCombinedTradeProducer:
             logger.error("Error processing Binance market-data message", exc_info=True)
 
     def on_open(self, ws) -> None:
+        metrics.update(socket="connected")
         self.reconnect_attempt = 0
         logger.info(
             "Connected to Binance combined market-data stream. "
@@ -133,9 +141,11 @@ class BinanceCombinedTradeProducer:
 
     @staticmethod
     def on_close(ws, close_status_code, close_msg) -> None:
+        metrics.update(socket="disconnected")
         logger.info("Disconnected from Binance market-data stream.")
 
     def on_error(self, ws, error) -> None:
+        metrics.count("socketErrors")
         message = str(error).lower()
         network_errors = (
             "connection to remote host was lost",
@@ -154,6 +164,7 @@ class BinanceCombinedTradeProducer:
         logger.error(f"WebSocket error ({type(error).__name__}): {error}", exc_info=True)
 
     def run(self) -> None:
+        metrics.update(state="running", socket="connecting")
         logger.info(
             f"Producer starting Binance trade/depth streams for {len(self.symbols)} symbol(s)"
         )
@@ -176,8 +187,11 @@ class BinanceCombinedTradeProducer:
         self.shutdown()
 
     def _handle_reconnect(self, reason: str) -> None:
+        metrics.update(socket="reconnecting")
+        metrics.count("reconnects")
         self.reconnect_attempt += 1
         if self.reconnect_attempt > self.max_reconnect_attempts:
+            metrics.update(state="failed")
             logger.error(
                 f"Max reconnection attempts ({self.max_reconnect_attempts}) reached. Giving up."
             )
@@ -205,7 +219,7 @@ class BinanceCombinedTradeProducer:
             self.ws = None
 
 
-if __name__ == "__main__":
+def main():
     app = BinanceCombinedTradeProducer(config.TRADING_SYMBOLS)
 
     def signal_handler(sig, frame):
@@ -222,3 +236,8 @@ if __name__ == "__main__":
         logger.error("Fatal error in main", exc_info=True)
         app.shutdown()
         sys.exit(1)
+
+
+if __name__ == "__main__":
+    with metrics:
+        main()

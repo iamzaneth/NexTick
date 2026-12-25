@@ -8,6 +8,7 @@ import time
 from pathlib import Path
 
 from data_pipeline.common.logger import get_logger
+from data_pipeline.common.telemetry import processor as metrics
 
 logger = get_logger(__name__)
 
@@ -66,7 +67,8 @@ def run_processor() -> None:
 def main() -> None:
     """CLI entrypoint for the realtime processor runner."""
 
-    run_processor()
+    with metrics:
+        run_processor()
 
 
 if __name__ == "__main__":

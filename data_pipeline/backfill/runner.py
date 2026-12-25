@@ -7,6 +7,7 @@ import time
 from data_pipeline.backfill.state import remove_backfill_state_file, write_backfill_state
 from data_pipeline.backfill import reconciler
 from data_pipeline.common.logger import get_logger
+from data_pipeline.common.telemetry import backfill as metrics
 
 logger = get_logger(__name__)
 
@@ -49,6 +50,7 @@ def run_startup_backfill() -> bool:
     remove_backfill_state_file()
 
     if not _env_bool("STARTUP_RECONCILE_ENABLED", True):
+        metrics.update(state="disabled")
         logger.info(
             "Startup backfill is disabled. Processor can start without a backfill write fence."
         )
@@ -78,17 +80,20 @@ def run_startup_backfill() -> bool:
 
     last_error = None
     for attempt in range(1, attempts + 1):
+        metrics.update(state="running", attempt=attempt, attempts=attempts)
         try:
             logger.info(f"Running startup candle backfill ({attempt}/{attempts}).")
             cutover = reconciler.resolve_startup_cutover(
                 base_url or reconciler.DEFAULT_BINANCE_REST_URL
             )
             if wait_for_open_close:
+                metrics.update(state="waiting")
                 reconciler.wait_for_open_candle_close(
                     base_url or reconciler.DEFAULT_BINANCE_REST_URL,
                     cutover,
                     close_grace_seconds,
                 )
+            metrics.update(state="running")
             result = reconciler.run_reconciliation(
                 symbols_arg=symbols,
                 binance_rest_url=base_url,
@@ -113,6 +118,12 @@ def run_startup_backfill() -> bool:
                 )
             else:
                 logger.info("Startup backfill dry run completed without writing a processor fence.")
+            metrics.update(
+                state="dry-run" if result.dry_run else "completed",
+                cutover=int(result.end.timestamp() * 1000),
+                expected=result.expected_count,
+                symbols=len(result.symbols),
+            )
             return True
         except KeyboardInterrupt:
             raise
@@ -123,18 +134,21 @@ def run_startup_backfill() -> bool:
                 exc_info=True,
             )
             if attempt < attempts:
+                metrics.update(state="retrying")
                 delay = min(base_delay * (2 ** (attempt - 1)), 60.0)
                 logger.info(f"Retrying startup candle backfill in {delay:.1f}s.")
                 time.sleep(delay)
 
     logger.error(f"Startup candle backfill failed after all attempts. Last error: {last_error}")
+    metrics.update(state="failed")
     return not required
 
 
 def main() -> None:
     """CLI entrypoint for the startup backfill service."""
 
-    sys.exit(0 if run_startup_backfill() else 1)
+    with metrics:
+        sys.exit(0 if run_startup_backfill() else 1)
 
 
 if __name__ == "__main__":

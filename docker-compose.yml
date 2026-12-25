@@ -6,6 +6,7 @@ x-kafka: &kafka-env
 
 x-pipeline: &pipeline-env
   <<: *kafka-env
+  PIPELINE_TELEMETRY_DIR: /tmp/telemetry
   QUESTDB_HOST: questdb
   QUESTDB_PORT: ${QUESTDB_PORT:?Set QUESTDB_PORT in the root .env}
   QUESTDB_USER: ${QUESTDB_USER:?Set QUESTDB_USER in the root .env}
@@ -153,6 +154,8 @@ services:
 
   data-producer:
     build: .
+    volumes:
+      - ./data/telemetry:/tmp/telemetry
     container_name: nextick-data-producer
     command: python -m data_pipeline.producer.binance_producer
     env_file:
@@ -179,7 +182,7 @@ services:
         sleep 2;
       done;
       echo 'QuestDB is ready! Running startup candle backfill...';
-      python -m data_pipeline.backfill.runner
+      exec python -m data_pipeline.backfill.runner
       "
     env_file:
       - data_pipeline/.env
@@ -190,6 +193,7 @@ services:
       - nextick_net
     volumes:
       - pipeline_state:/tmp/nextick
+      - ./data/telemetry:/tmp/telemetry
     depends_on:
       kafka-setup:
         condition: service_completed_successfully
@@ -207,7 +211,7 @@ services:
         sleep 2;
       done;
       echo 'QuestDB is ready! Starting realtime candle processor...';
-      python -m data_pipeline.processor.runner
+      exec python -m data_pipeline.processor.runner
       "
     env_file:
       - data_pipeline/.env
@@ -220,6 +224,7 @@ services:
       - nextick_net
     volumes:
       - pipeline_state:/tmp/nextick
+      - ./data/telemetry:/tmp/telemetry
     depends_on:
       kafka-setup:
         condition: service_completed_successfully

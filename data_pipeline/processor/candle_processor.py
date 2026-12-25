@@ -12,6 +12,7 @@ from data_pipeline.backfill.state import read_backfill_cutover
 from data_pipeline.common import config
 from data_pipeline.common.logger import get_logger
 from data_pipeline.common.retry import retry_with_backoff
+from data_pipeline.common.telemetry import now_ms, processor as metrics
 from data_pipeline.processor.candle_aggregator import CandleAggregator
 from data_pipeline.processor.state import read_processor_state, write_processor_state
 
@@ -299,6 +300,7 @@ class CandleProcessor:
 
         try:
             retry_with_backoff(_upsert, max_retries=3, operation_name="QuestDB candle upsert")
+            metrics.count("writes")
             return True
         except Exception:
             logger.error(
@@ -404,6 +406,7 @@ class CandleProcessor:
                     "is_final": candle["is_final"],
                 }
             )
+            metrics.count("published")
             return True
         except Exception:
             logger.error(
@@ -442,6 +445,7 @@ class CandleProcessor:
             return True
 
         candles = self.aggregator.process_trade(trade)
+        metrics.count("processed")
         for candle in candles:
             self._handle_candle(candle)
         return True
@@ -458,6 +462,9 @@ class CandleProcessor:
         try:
             while self.running:
                 raw_messages = self.consumer.poll(timeout_ms=1000)
+                metrics.update(
+                    state="running", pollAt=now_ms(), assigned=len(self.consumer.assignment())
+                )
                 for messages in raw_messages.values():
                     for message in messages:
                         self.process_trade(message.value)
@@ -467,9 +474,14 @@ class CandleProcessor:
                 self._retry_pending_candle_broadcasts()
                 self._retry_pending_db_writes()
                 self._checkpoint_state_and_offsets()
+                metrics.update(
+                    kafkaRetries=len(self.pending_candle_updates),
+                    dbRetries=len(self.pending_db_candles),
+                )
         except KeyboardInterrupt:
             logger.info("Shutdown signal received")
         except Exception:
+            metrics.update(state="failed")
             logger.error("Unexpected error in processor", exc_info=True)
         finally:
             self.shutdown()
