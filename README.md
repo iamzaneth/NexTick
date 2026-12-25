@@ -1,129 +1,78 @@
 # NexTick
 
-<p align="center">
-  <img src="frontend/public/logo.png" alt="NexTick logo" width="96">
-</p>
+NexTick displays live Binance trades, order book depth and candlesticks. Its pipeline monitor shows
+how market data reaches the browser. The application is read-only and cannot place orders.
 
-NexTick is a realtime cryptocurrency market-data pipeline and charting system. It ingests Binance trades and partial order-book depth, builds OHLCV candles, persists canonical one-minute history, and delivers historical and live data to a browser chart.
+[Quick start](#quick-start) · [Demos](#demos) · [Architecture](docs/guides/architecture.md) ·
+[Developer guide](docs/guides/conventions.md)
 
-NexTick is not a trading bot: it does not place orders, manage portfolios, or provide financial advice.
+![NexTick showing the BTCUSDT order book, three-minute chart, volume and recent trades](docs/media/screenshots/trading.png)
 
-## Preview
+## Quick start
 
-A current application screenshot is not committed to this repository. The UI is a dark three-column workspace with a 20-level Order Book, multi-pane candlestick chart, Market Trades feed, volume, configurable indicators, symbol and interval controls, OHLCV details, and visible-range high/low labels.
+Use Docker Compose v2, Node.js 22.18+ and npm. The Python services run in Docker. Run these commands
+from the repository root.
 
-<!-- Add a screenshot captured from the current UI here when one is available. -->
+### 1. Prepare the environment
 
-## Key Features
+Copy each template to the local path below, or use the
+[PowerShell setup commands](docs/guides/setup.md#configuration). Keep existing local settings.
 
-- Binance combined `@trade` and `@depth20` stream ingestion for configured symbols.
-- OHLCV aggregation for 15 configured intervals, with open updates and final candles.
-- Kafka boundaries between ingestion, candle processing, and browser delivery.
-- Startup reconciliation from Binance REST data, with a deterministic backfill/realtime cutover.
-- Final `1m` candle persistence in a QuestDB WAL/dedup table.
-- Historical aggregation through `GET /candles` and live delivery through Socket.IO rooms.
-- Backend-delivered Market Trades and 20-level Order Book views with no direct browser-to-Binance connection.
-- Bounded backend caches for recent candles, raw trades, and the latest depth snapshot, used by REST responses or new Socket.IO subscriptions as appropriate.
-- Client-side EMA, MA, volume MA, RSI, and MACD indicators with session-scoped preferences.
-- Persisted processor state and retry queues for restart recovery.
+| Template                                        | Local file           |
+| ----------------------------------------------- | -------------------- |
+| [Shared settings](.env.example)                 | `.env`               |
+| [NestJS settings](backend/.env.example)         | `backend/.env`       |
+| [Pipeline settings](data_pipeline/.env.example) | `data_pipeline/.env` |
 
-## Architecture
+### 2. Start Kafka, QuestDB and the pipeline
 
-![NexTick routes Binance data through Python, Kafka and QuestDB to NestJS and the React chart](docs/images/nextick-architecture.png)
-
-Docker Compose runs Kafka, Kafka UI, QuestDB, and the Python services. The NestJS backend and React frontend run as separate local processes. See [System Architecture](docs/guides/architecture.md) for contracts, guarantees, failure behavior, and design trade-offs.
-
-## Tech Stack
-
-| Layer | Primary technologies |
-| --- | --- |
-| Frontend | React 19, TypeScript 6, Vite 8, Tailwind CSS 4 |
-| Charting | Lightweight Charts 5, client-side indicator calculations |
-| Backend | NestJS 11, KafkaJS 2, `pg` 8, Swagger, Socket.IO |
-| Data pipeline | Python 3.10, `kafka-python` 2.0, `psycopg2` 2.9, `websocket-client` 1.6 |
-| Event streaming | Confluent Kafka 7.4 image, three three-partition topics |
-| Database | QuestDB through its PostgreSQL wire protocol |
-| Infrastructure | Docker Compose and named volumes |
-| Testing/tooling | Python `unittest`, Jest 30 tooling, ESLint 10, TypeScript build checks |
-
-Dependency ranges are declared in the component package files; lockfiles contain the resolved Node dependency versions. The QuestDB and Kafka UI images currently use the unpinned `latest` tag.
-
-## Engineering Highlights
-
-**Deterministic startup handoff.** The producer can buffer trades while the one-shot backfill reconciles closed Binance `1m` candles. Backfill records an exclusive cutover; the processor rejects trades, recovered candles, and retry entries before that boundary.
-
-**Explicit ordering boundaries.** Raw trades and market depth use `symbol` as their Kafka key, while candle updates use `symbol_interval`. This preserves Kafka partition order for a symbol or series without claiming global ordering across symbols or topics.
-
-**Replay-tolerant processing.** Processor state is written before consumer offsets are committed. Replayed trade IDs are filtered, failed Kafka and QuestDB side effects enter persisted retry maps, and QuestDB upserts repeated candle keys. These mechanisms reduce replay effects, but they are not an exactly-once transaction.
-
-**One historical source of truth.** Only final `1m` candles are durable. The backend derives larger historical intervals with QuestDB time-bucket queries while the processor emits configured higher-interval updates for the live chart.
-
-**History/live convergence.** The backend merges its recent in-memory Kafka tail into REST history. The frontend merges candles by timestamp, performs a full series resync for out-of-order inserts, and makes bounded history refetches when it detects a recent gap.
-
-## Quick Start
-
-Prerequisites and complete environment values are in [Local Setup and Operations](docs/guides/setup.md).
-
-```powershell
-Copy-Item .env.example .env
-Copy-Item backend/.env.example backend/.env
-Copy-Item data_pipeline/.env.example data_pipeline/.env
+```sh
+docker compose up -d --build
+docker compose ps -a
 ```
 
-The root `.env` supplies shared settings, including the public values used by Vite. Keep existing local credentials when updating. Start the pipeline and infrastructure from the repository root.
+The initial backfill waits for the current Binance minute to close. A successful `data-backfill`
+container exits with code 0.
 
-```bash
-docker compose up -d kafka kafka-ui kafka-setup questdb data-producer data-backfill data-processor
-```
+### 3. Start the API and web client in separate terminals
 
-Run the application processes in two terminals:
+| Terminal | Install once               | Start                                |
+| -------- | -------------------------- | ------------------------------------ |
+| Backend  | `npm --prefix backend ci`  | `npm --prefix backend run start:dev` |
+| Frontend | `npm --prefix frontend ci` | `npm --prefix frontend run dev`      |
 
-```bash
-cd backend
-npm ci
-npm run start:dev
-```
+Open [Trading](http://localhost:5173/) or [Pipeline](http://localhost:5173/pipeline). If either view
+is empty, check [API health](http://localhost:3000/health) and the
+[setup guide](docs/guides/setup.md#troubleshooting).
 
-```bash
-cd frontend
-npm ci
-npm run dev
-```
+## Demos
 
-Open `http://localhost:5173`. Startup backfill intentionally waits for the Binance minute that was open at startup to close, so first-run data is not immediate.
+Change the symbol to update all three panels. Change the interval to regroup the chart candles.
+
+![Switching from BTCUSDT to ETHUSDT, selecting three-minute candles and inspecting prices](docs/media/demos/switch-market.gif)
+
+<details>
+<summary>Watch the pipeline monitor trace a trade from Binance to the browser</summary>
+
+![Highlighting the trading, depth, candle and history routes in the pipeline monitor](docs/media/demos/pipeline-routes.gif)
+
+</details>
+
+| Explore                                         | Demo                                                                            |
+| ----------------------------------------------- | ------------------------------------------------------------------------------- |
+| [React frontend](frontend/README.md)            | [Add RSI to the chart](docs/media/demos/indicators.gif)                         |
+| [NestJS backend](backend/README.md)             | [Query a candle in Swagger](docs/media/demos/candles-api.gif)                   |
+| [Python data pipeline](data_pipeline/README.md) | [Inspect worker activity and a live event](docs/media/screenshots/pipeline.png) |
+
+The screenshots and GIFs show a local session with live market data. Prices and counters are
+snapshots from that session.
 
 ## Documentation
 
-| Document | Scope |
-| --- | --- |
-| [Architecture](docs/guides/architecture.md) | Authoritative system design, contracts, reliability semantics, decisions, and limitations |
-| [Setup and operations](docs/guides/setup.md) | Environment configuration, startup, verification, repair, migration, troubleshooting, and reset procedures |
-| [Backend](backend/README.md) | NestJS modules, REST, Kafka consumer, cache, Socket.IO, and current test status |
-| [Frontend](frontend/README.md) | React chart architecture, data synchronization, indicators, preferences, and build status |
-| [Data pipeline](data_pipeline/README.md) | Producer, aggregation, persistence, recovery, reconciliation, and tests |
-
-## Verification
-
-```bash
-cd backend && npm run build
-cd ../frontend && npm run lint && npm run build
-cd .. && python -m unittest discover -s data_pipeline/tests -p "test_*.py"
-```
-
-The backend currently has no committed TypeScript spec files, so its Jest scripts are not validation gates. Its lint script runs ESLint with `--fix`; use it deliberately because it can modify TypeScript files. The full command matrix and runtime checks are in the [setup guide](docs/guides/setup.md#verification).
-
-## Current Limitations
-
-- The Compose topology is local and single-node: Kafka uses plaintext listeners and replication factor `1`; QuestDB is one instance.
-- Binance WebSocket ingestion and Socket.IO delivery are best-effort. There is no end-to-end exactly-once guarantee or replayable browser session.
-- Startup reconciliation is capped at eight hours per symbol and starts after the newest valid watermark; it does not scan older history for gaps.
-- The backend cache and Socket.IO rooms are process-local. Multiple backend replicas would need a shared fan-out/cache strategy and Socket.IO scaling configuration.
-- The processor's local aggregation state is not designed for consumer-group rebalances across multiple processor replicas.
-- There is no authentication, authorization, rate limiting, TLS termination, metrics backend, alerting, or documented production deployment.
-- The backend has Jest tooling but no committed TypeScript spec files, and the frontend has no automated test command. The Python suite covers producer normalization and startup/cutover behavior but not real infrastructure integration.
-- QuestDB and Kafka UI use `latest` image tags, which makes rebuilds less reproducible.
-- The repository has no committed application screenshot, hosted demo, benchmark results, or project license.
-
-## Future Work
-
-The current boundaries support a focused next set of improvements: restore backend unit/e2e coverage, add Kafka/QuestDB/Socket.IO integration tests, add shared realtime fan-out for backend replicas, extend reconciliation beyond the trailing eight-hour window, and add production-oriented authentication, transport security, metrics, and deployment guidance.
+- [Workspace walkthrough](docs/guides/overview.md) covers the controls and monitor readings.
+- [Setup and operations](docs/guides/setup.md) covers configuration, verification, recovery and
+  shutdown.
+- [Architecture](docs/guides/architecture.md) describes Kafka messages, storage and delivery
+  guarantees.
+- [Code conventions](docs/guides/conventions.md) lists file locations, formatting rules and test
+  commands.

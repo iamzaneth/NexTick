@@ -50,7 +50,7 @@
 <path d="M532 473H551" stroke="#98dcff" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="2.6"/>
 <path transform="translate(560 473) rotate(0)" d="M0 0l-13 -6v12Z" fill="#98dcff"/>
 <g transform="translate(886 445)"><rect y="5" width="270" height="56" rx="11" fill="#1c3149"/><rect width="270" height="56" rx="11" fill="#364f6b" stroke="#d0bdff" stroke-width="1.7"/></g>
-<text x="1021" y="480" text-anchor="middle" font-size="20" font-weight="600" fill="#f6fbff">services/api.ts</text>
+<text x="1021" y="480" text-anchor="middle" font-size="20" font-weight="600" fill="#f6fbff">api.ts</text>
 <path d="M819 473H876" stroke="#d0bdff" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="2.6"/>
 <path transform="translate(885 473) rotate(0)" d="M0 0l-13 -6v12Z" fill="#d0bdff"/>
 <g transform="translate(561 582)"><rect y="5" width="258" height="56" rx="11" fill="#1c3149"/><rect width="258" height="56" rx="11" fill="#364f6b" stroke="#98dcff" stroke-width="1.7"/></g>
@@ -71,11 +71,11 @@
 <path transform="translate(560 716) rotate(0)" d="M0 0l-13 -6v12Z" fill="#98dcff"/>
 <path d="M505 320H532M532 202V473" stroke="#98dcff" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="2.6"/>
 <g transform="translate(886 370)"><rect y="5" width="270" height="56" rx="11" fill="#1c3149"/><rect width="270" height="56" rx="11" fill="#364f6b" stroke="#d0bdff" stroke-width="1.7"/></g>
-<text x="1021" y="405" text-anchor="middle" font-size="20" font-weight="600" fill="#f6fbff">utils/chartIndicators.ts</text>
+<text x="1021" y="405" text-anchor="middle" font-size="20" font-weight="600" fill="#f6fbff">chartIndicators.ts</text>
 <path d="M841 473V398H874" stroke="#d0bdff" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="2.6"/>
 <path transform="translate(885 398) rotate(0)" d="M0 0l-13 -6v12Z" fill="#d0bdff"/>
 <g transform="translate(886 527)"><rect y="5" width="270" height="166" rx="11" fill="#1c3149"/><rect width="270" height="166" rx="11" fill="#364f6b" stroke="#d0bdff" stroke-width="1.7"/></g>
-<text x="1021" y="606" text-anchor="middle" font-size="20" font-weight="600" fill="#f6fbff">services/socket.ts</text>
+<text x="1021" y="606" text-anchor="middle" font-size="20" font-weight="600" fill="#f6fbff">socket.ts</text>
 <text x="1021" y="632" text-anchor="middle" font-size="18" font-weight="500" fill="#d0bdff">Socket.IO client</text>
 <path d="M862 473V559H874" stroke="#d0bdff" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="2.6"/>
 <path transform="translate(885 559) rotate(0)" d="M0 0l-13 -6v12Z" fill="#d0bdff"/>
