@@ -184,7 +184,7 @@ Broader rationale and alternatives are in [Architecture Decisions and Trade-offs
 
 ## Environment Variables
 
-Create `.env` from `.env.example`. Exact local values are maintained in the [setup guide](../docs/setup.md#backendenv).
+Copy the root and backend `.env.example` files to `.env` in their respective directories. See the [setup guide](../docs/setup.md#environment-configuration) for shared and module settings.
 
 | Variable | Use |
 | --- | --- |

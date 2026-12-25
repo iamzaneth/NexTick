@@ -193,7 +193,7 @@ The choice of Lightweight Charts and the REST/Socket.IO split is discussed in [A
 
 ## Environment Variables
 
-Create `.env` from `.env.example`. Exact local values are in the [setup guide](../docs/setup.md#frontendenv).
+Vite derives these public values from the [root environment file](../docs/setup.md#frontend). No frontend environment file is required.
 
 | Variable | Use |
 | --- | --- |

@@ -14,29 +14,33 @@ Run repository-level Docker and Python commands from the repository root. There 
 
 ## Environment Configuration
 
-Create the three untracked environment files:
+For a fresh clone, run these commands from the repository root. Preserve existing local files when upgrading.
 
 ```powershell
-Copy-Item data_pipeline\.env.example data_pipeline\.env
-Copy-Item backend\.env.example backend\.env
-Copy-Item frontend\.env.example frontend\.env
+Copy-Item .env.example .env
+Copy-Item backend/.env.example backend/.env
+Copy-Item data_pipeline/.env.example data_pipeline/.env
 ```
 
-The pipeline example already contains usable local defaults. The backend and frontend examples deliberately contain blank values and must be filled.
+### Shared root `.env`
 
-### `data_pipeline/.env`
-
-The checked-in example is the canonical local template. Its default topics, symbols, intervals, Binance endpoints, and startup policy work with Compose. Keep these distinctions in mind:
+Move shared settings out of the module files. Keep each setting in one place. NestJS and Python prefer existing process variables, then the root file, then their module file. Compose injects internal network addresses into containers. Run `docker compose up -d` after environment changes and restart affected local processes.
 
 | Variables | Local behavior |
 | --- | --- |
 | `QUESTDB_HOST`, `QUESTDB_PORT`, `QUESTDB_USER`, `QUESTDB_PASSWORD`, `QUESTDB_DB_NAME` | Required at import time. Use `localhost:8812` on the host; Compose overrides the host to `questdb`. |
 | `KAFKA_BROKER`, `KAFKA_TOPIC_MARKET_TRADES`, `KAFKA_TOPIC_MARKET_DEPTH`, `KAFKA_TOPIC_KLINE_STREAM` | Required. Use `localhost:9092` on the host; Compose overrides the broker to `kafka:29092`. Topic values are also consumed by `kafka-setup`. |
+| `TRADING_SYMBOLS` | Comma-separated symbols. The pipeline and chart use the same non-empty list. |
+| `CANDLE_INTERVALS` | Comma-separated processor intervals. Invalid values stop pipeline configuration. |
+| `FRONTEND_URL`, `BACKEND_URL` | Browser and API origins for CORS. Use `http://localhost:5173` and `http://localhost:3000` for local development. |
+
+### `data_pipeline/.env`
+
+| Variables | Local behavior |
+| --- | --- |
 | `KAFKA_CONSUMER_GROUP_ID` | Processor group; defaults to `candle-processor-group` if missing or blank. |
 | `KAFKA_AUTO_OFFSET_RESET` | `earliest` or `latest`; invalid values fall back to `earliest`. |
 | `BINANCE_SOCKET_URL` | Required WebSocket base URL. The producer appends the combined `streams=` query. |
-| `TRADING_SYMBOLS` | Comma-separated symbols. Keep it non-empty and align it with frontend choices. |
-| `CANDLE_INTERVALS` | Comma-separated processor intervals. Invalid values stop pipeline configuration. |
 | `STARTUP_RECONCILE_ENABLED`, `STARTUP_RECONCILE_REQUIRED` | Both default to `true` when missing or blank. Required reconciliation failure blocks processor startup. |
 | `STARTUP_RECONCILE_MAX_ATTEMPTS`, `STARTUP_RECONCILE_RETRY_DELAY_SECONDS` | Retry count and initial exponential delay for the one-shot startup service. |
 | `STARTUP_RECONCILE_SYMBOLS` | Optional override; blank uses `TRADING_SYMBOLS`. |
@@ -52,43 +56,11 @@ The supported interval identifiers are `1m`, `3m`, `5m`, `15m`, `30m`, `1h`, `2h
 
 ### `backend/.env`
 
-Use these local values unless you changed ports, topic names, or credentials:
+Set the HTTP and Socket.IO listener `PORT` (default `3000`), Kafka client and group IDs, and QuestDB pool limits here. Keep the public `BACKEND_URL` in the root file aligned with the listener when connecting directly.
 
-```dotenv
-QUESTDB_HOST=localhost
-QUESTDB_PORT=8812
-QUESTDB_USER=admin
-QUESTDB_PASSWORD=quest
-QUESTDB_DB_NAME=qdb
-QUESTDB_POOL_MAX=10
-QUESTDB_POOL_TIMEOUT=5000
-QUESTDB_POOL_IDLE_TIMEOUT=30000
+### Frontend
 
-KAFKA_BROKER=localhost:9092
-KAFKA_TOPIC_MARKET_TRADES=market-trades
-KAFKA_TOPIC_MARKET_DEPTH=market-depth
-KAFKA_TOPIC_KLINE_STREAM=kline-stream
-KAFKA_CLIENT_ID=nextick-backend
-KAFKA_GROUP_ID=nextick-backend-group
-
-PORT=3000
-FRONTEND_URL=http://localhost:5173
-BACKEND_URL=http://localhost:3000
-```
-
-`FRONTEND_URL` is the REST and Socket.IO browser origin. `BACKEND_URL` is used for startup messages and is also allowed by Socket.IO CORS. All three Kafka topic values must match the pipeline values.
-
-### `frontend/.env`
-
-```dotenv
-VITE_API_URL=http://localhost:3000
-VITE_API_HEALTH_URL=http://localhost:3000/health
-VITE_SOCKET_URL=http://localhost:3000
-VITE_TRADING_SYMBOLS=BTCUSDT,ETHUSDT
-VITE_CANDLE_INTERVALS=1m,3m,5m,15m,30m,1h,2h,4h,6h,8h,12h,1d,3d,1w,1M
-```
-
-Vite reads these variables when the development server or build starts. Restart Vite after changing them. Market Trades and Order Book depth both come from backend Socket.IO rooms; the frontend has no Binance endpoint configuration. Keep frontend symbols within `TRADING_SYMBOLS`; keep intervals within both the backend allowlist and pipeline `CANDLE_INTERVALS` if live updates are expected.
+Vite reads the root file at dev server or build startup. It maps `BACKEND_URL` to `VITE_API_URL` and `VITE_SOCKET_URL`, appends `/health` for `VITE_API_HEALTH_URL`, and maps `TRADING_SYMBOLS` and `CANDLE_INTERVALS` to the corresponding `VITE_` names. Remove the old `frontend/.env` after migrating custom values. Restart Vite or rebuild after changes.
 
 ## Docker Services
 
@@ -409,7 +381,7 @@ Do not delete `data/questdb` until the named-volume database has been started an
 
 ### Compose reports a missing environment file
 
-Create `data_pipeline/.env` before any command that includes `kafka-setup` or a Python service. Compose reads this file even though most values have defaults in the checked-in example.
+Create the root `.env` and `data_pipeline/.env` from their respective examples.
 
 ### `data-backfill` exits with code `1`
 
@@ -452,13 +424,13 @@ The frontend re-emits every active kline, Market Trades, and Order Book room joi
 
 ### Kafka topics are missing or mismatched
 
-Check `data_pipeline/.env`, rerun the idempotent setup service, and inspect Kafka UI:
+Check the root `.env`, rerun the idempotent setup service, and inspect Kafka UI:
 
 ```bash
 docker compose up kafka-setup
 ```
 
-The backend and pipeline environment files must agree on `KAFKA_TOPIC_KLINE_STREAM`, `KAFKA_TOPIC_MARKET_TRADES`, and `KAFKA_TOPIC_MARKET_DEPTH`; `kafka-setup` must use the same names.
+The backend, pipeline and `kafka-setup` read all three topic names from the root `.env`.
 
 ### QuestDB fails on a Windows bind mount
 

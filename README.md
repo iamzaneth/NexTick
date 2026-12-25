@@ -82,12 +82,12 @@ Dependency ranges are declared in the component package files; lockfiles contain
 Prerequisites and complete environment values are in [Local Setup and Operations](docs/setup.md).
 
 ```powershell
-Copy-Item data_pipeline\.env.example data_pipeline\.env
-Copy-Item backend\.env.example backend\.env
-Copy-Item frontend\.env.example frontend\.env
+Copy-Item .env.example .env
+Copy-Item backend/.env.example backend/.env
+Copy-Item data_pipeline/.env.example data_pipeline/.env
 ```
 
-Fill the blank backend and frontend files as documented, then start the pipeline and infrastructure:
+The root `.env` supplies shared settings, including the public values used by Vite. Keep existing local credentials when updating. Start the pipeline and infrastructure from the repository root.
 
 ```bash
 docker compose up -d kafka kafka-ui kafka-setup questdb data-producer data-backfill data-processor

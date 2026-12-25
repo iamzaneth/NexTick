@@ -212,7 +212,7 @@ The producer cannot replay trades missed during a Binance WebSocket outage, and 
 
 ## Environment Configuration
 
-Create `data_pipeline/.env` from `.env.example`. Exact local defaults and operational explanations are maintained in [Local Setup and Operations](../docs/setup.md#data_pipelineenv).
+Copy the root and data_pipeline `.env.example` files to `.env` in their respective directories. See the [setup guide](../docs/setup.md#environment-configuration) for shared and module settings.
 
 | Group | Variables |
 | --- | --- |
