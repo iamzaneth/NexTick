@@ -21,51 +21,7 @@ These are design goals, not quantified guarantees.
 
 ## System Architecture
 
-```mermaid
-flowchart LR
-  subgraph Exchange["Binance"]
-    Trades["Combined @trade WebSocket"]
-    Depth["Partial @depth20 snapshots"]
-    RestKlines["REST time and 1m klines"]
-  end
-
-  subgraph Pipeline["Python data pipeline"]
-    Producer["Market-data producer"]
-    Backfill["Startup backfill / reconciler"]
-    Processor["Candle processor"]
-    State[("Cutover and processor state")]
-  end
-
-  subgraph Infrastructure["Docker infrastructure"]
-    MarketTrades[("Kafka: market-trades")]
-    MarketDepth[("Kafka: market-depth")]
-    KlineStream[("Kafka: kline-stream")]
-    QuestDB[("QuestDB: market_candles")]
-  end
-
-  subgraph API["NestJS backend"]
-    KafkaConsumer["Kafka consumer"]
-    Cache[("Recent in-memory cache")]
-    RestApi["REST API"]
-    Gateway["Socket.IO gateway"]
-  end
-
-  Browser["React + Lightweight Charts"]
-
-  Trades --> Producer --> MarketTrades --> Processor
-  Depth --> Producer --> MarketDepth --> KafkaConsumer
-  MarketTrades --> KafkaConsumer
-  RestKlines --> Backfill --> QuestDB
-  Backfill --> State --> Processor
-  Processor --> State
-  Processor --> QuestDB
-  Processor --> KlineStream --> KafkaConsumer
-  KafkaConsumer --> Cache
-  KafkaConsumer --> Gateway --> Browser
-  QuestDB --> RestApi
-  Cache --> RestApi --> Browser
-  Cache --> Gateway
-```
+![NexTick routes Binance data through Python, Kafka and QuestDB to NestJS and the React chart](../images/nextick-architecture.png)
 
 Docker Compose starts the infrastructure and Python services. The backend and frontend are intentionally not Compose services in the current repository; they run from their own directories.
 
@@ -97,28 +53,7 @@ Docker Compose starts the infrastructure and Python services. The backend and fr
 
 Let `C` be the next UTC minute boundary according to Binance server time when startup reconciliation begins.
 
-```mermaid
-sequenceDiagram
-  participant Producer as Market-data producer
-  participant Kafka as market-trades
-  participant Backfill as Startup backfill
-  participant Binance as Binance REST
-  participant DB as QuestDB
-  participant State as Shared state
-  participant Processor as Candle processor
-
-  Producer->>Kafka: Buffer trades while backfill runs
-  Backfill->>Binance: Read server time and choose C
-  Backfill->>Backfill: Wait until C plus close grace
-  Backfill->>DB: Read each symbol's newest valid 1m watermark W
-  Backfill->>Binance: Fetch and validate [max(W + 1m, C - 480m), C)
-  Backfill->>DB: Stage, replace, and verify each selected range
-  Backfill->>State: Atomically write cutover C after all symbols succeed
-  Processor->>State: Restore C and processor state
-  Processor->>Kafka: Consume buffered trades
-  Processor->>Processor: Drop trade/candle timestamps before C
-  Processor->>Processor: Aggregate timestamps at or after C
-```
+![Startup backfill verifies closed candles before the processor takes over at cutover C](../images/startup-handoff.svg)
 
 For a symbol without a valid watermark, the start is `C - min(STARTUP_RECONCILE_BOOTSTRAP_CANDLES, 480 minutes)`. A valid but old watermark is also capped to the trailing 480 minutes. Backfill fetches a continuous, closed, minute-aligned Binance range and verifies OHLCV before replacing data.
 

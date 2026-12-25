@@ -29,24 +29,7 @@ A current application screenshot is not committed to this repository. The UI is 
 
 ## Architecture
 
-```mermaid
-flowchart LR
-  Binance["Binance trades + depth"] --> Producer["Python producer"]
-  Producer --> Trades[("Kafka: market-trades")]
-  Producer --> Depth[("Kafka: market-depth")]
-  Trades --> Processor["Python candle processor"]
-  Trades --> Backend
-  Depth --> Backend
-  Backfill["Startup backfill"] --> QuestDB[("QuestDB: final 1m candles")]
-  Backfill --> Cutover["Cutover state"]
-  Cutover --> Processor
-  Processor --> QuestDB
-  Processor --> Klines[("Kafka: kline-stream")]
-  QuestDB --> Backend["NestJS backend"]
-  Klines --> Backend
-  Backend -->|"REST history"| Frontend["React chart"]
-  Backend -->|"Socket.IO updates"| Frontend
-```
+![NexTick routes Binance data through Python, Kafka and QuestDB to NestJS and the React chart](docs/images/nextick-architecture.png)
 
 Docker Compose runs Kafka, Kafka UI, QuestDB, and the Python services. The NestJS backend and React frontend run as separate local processes. See [System Architecture](docs/guides/architecture.md) for contracts, guarantees, failure behavior, and design trade-offs.
 

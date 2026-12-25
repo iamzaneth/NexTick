@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="930" viewBox="0 0 1200 930" font-family="Segoe UI, Arial, sans-serif" role="img" aria-labelledby="heading">
+<title id="heading">NexTick — Backfill and live handoff</title>
+<defs>
+<linearGradient id="bg" x2=".7" y2="1"><stop stop-color="#344f6a"/><stop offset="1" stop-color="#23354f"/></linearGradient>
+<pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="12" cy="12" r="1" fill="#bbd1ef" opacity=".15"/></pattern>
+</defs>
+<rect width="1200" height="930" fill="url(#bg)"/><rect width="1200" height="930" fill="url(#grid)"/>
+<path d="M34 57l22 -10 22 10 -22 10Z" stroke="#75f4d1" fill="#395976" stroke-width="2"/><path d="M34 48l22 -10 22 10 -22 10Z" stroke="#75f4d1" fill="#395976" stroke-width="2"/><path d="M34 39l22 -10 22 10 -22 10Z" stroke="#75f4d1" fill="#395976" stroke-width="2"/><text x="97" y="60" text-anchor="start" font-size="30" font-weight="700" fill="#f6fbff">NexTick</text>
+<text x="247" y="60" text-anchor="start" font-size="30" font-weight="600" fill="#f6fbff">Backfill and live handoff</text>
+<text x="1160" y="58" text-anchor="end" font-size="18" font-weight="600" fill="#75f4d1">STARTUP</text>
+<path d="M40 91H1160" stroke="#7893ad" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="1"/>
+<path d="M61 151v79" stroke="#93aec6" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="2"/>
+<circle cx="61" cy="151" r="19" fill="#75f4d1"/><text x="61" y="157" text-anchor="middle" font-size="17" font-weight="700" fill="#21344b">01</text>
+<text x="104" y="158" text-anchor="start" font-size="20" font-weight="650" fill="#75f4d1">Producer → Kafka</text>
+<text x="360" y="158" text-anchor="start" font-size="20" font-weight="500" fill="#f6fbff">Buffer incoming trades in market-trades while backfill runs.</text>
+<path d="M104 191H1160" stroke="#55728d" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="1"/>
+<path d="M61 230v79" stroke="#93aec6" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="2"/>
+<circle cx="61" cy="230" r="19" fill="#ffda91"/><text x="61" y="236" text-anchor="middle" font-size="17" font-weight="700" fill="#21344b">02</text>
+<text x="104" y="237" text-anchor="start" font-size="20" font-weight="650" fill="#ffda91">Backfill → Binance</text>
+<text x="360" y="237" text-anchor="start" font-size="20" font-weight="500" fill="#f6fbff">Read server time and choose the next UTC minute boundary C.</text>
+<path d="M104 270H1160" stroke="#55728d" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="1"/>
+<path d="M61 309v79" stroke="#93aec6" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="2"/>
+<circle cx="61" cy="309" r="19" fill="#ffda91"/><text x="61" y="315" text-anchor="middle" font-size="17" font-weight="700" fill="#21344b">03</text>
+<text x="104" y="316" text-anchor="start" font-size="20" font-weight="650" fill="#ffda91">Backfill</text>
+<text x="360" y="316" text-anchor="start" font-size="20" font-weight="500" fill="#f6fbff">Wait for C plus the candle close grace period.</text>
+<path d="M104 349H1160" stroke="#55728d" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="1"/>
+<path d="M61 388v79" stroke="#93aec6" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="2"/>
+<circle cx="61" cy="388" r="19" fill="#98dcff"/><text x="61" y="394" text-anchor="middle" font-size="17" font-weight="700" fill="#21344b">04</text>
+<text x="104" y="395" text-anchor="start" font-size="20" font-weight="650" fill="#98dcff">Backfill → QuestDB</text>
+<text x="360" y="395" text-anchor="start" font-size="20" font-weight="500" fill="#f6fbff">Read the newest valid 1m watermark W for each symbol.</text>
+<path d="M104 428H1160" stroke="#55728d" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="1"/>
+<path d="M61 467v79" stroke="#93aec6" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="2"/>
+<circle cx="61" cy="467" r="19" fill="#ffda91"/><text x="61" y="473" text-anchor="middle" font-size="17" font-weight="700" fill="#21344b">05</text>
+<text x="104" y="474" text-anchor="start" font-size="20" font-weight="650" fill="#ffda91">Backfill → Binance</text>
+<text x="360" y="474" text-anchor="start" font-size="20" font-weight="500" fill="#f6fbff">Fetch and validate closed candles in [max(W + 1m, C − 480m), C).</text>
+<path d="M104 507H1160" stroke="#55728d" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="1"/>
+<path d="M61 546v79" stroke="#93aec6" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="2"/>
+<circle cx="61" cy="546" r="19" fill="#98dcff"/><text x="61" y="552" text-anchor="middle" font-size="17" font-weight="700" fill="#21344b">06</text>
+<text x="104" y="553" text-anchor="start" font-size="20" font-weight="650" fill="#98dcff">Backfill → QuestDB</text>
+<text x="360" y="553" text-anchor="start" font-size="20" font-weight="500" fill="#f6fbff">Stage, replace and verify each selected range.</text>
+<path d="M104 586H1160" stroke="#55728d" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="1"/>
+<path d="M61 625v79" stroke="#93aec6" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="2"/>
+<circle cx="61" cy="625" r="19" fill="#ffda91"/><text x="61" y="631" text-anchor="middle" font-size="17" font-weight="700" fill="#21344b">07</text>
+<text x="104" y="632" text-anchor="start" font-size="20" font-weight="650" fill="#ffda91">Backfill → Shared state</text>
+<text x="360" y="632" text-anchor="start" font-size="20" font-weight="500" fill="#f6fbff">Write C atomically only after every symbol succeeds.</text>
+<path d="M104 665H1160" stroke="#55728d" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="1"/>
+<path d="M61 704v79" stroke="#93aec6" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="2"/>
+<circle cx="61" cy="704" r="19" fill="#75f4d1"/><text x="61" y="710" text-anchor="middle" font-size="17" font-weight="700" fill="#21344b">08</text>
+<text x="104" y="711" text-anchor="start" font-size="20" font-weight="650" fill="#75f4d1">Candle processor</text>
+<text x="360" y="711" text-anchor="start" font-size="20" font-weight="500" fill="#f6fbff">Restore C and the saved processor state.</text>
+<path d="M104 744H1160" stroke="#55728d" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="1"/>
+<path d="M61 783v79" stroke="#93aec6" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="2"/>
+<circle cx="61" cy="783" r="19" fill="#75f4d1"/><text x="61" y="789" text-anchor="middle" font-size="17" font-weight="700" fill="#21344b">09</text>
+<text x="104" y="790" text-anchor="start" font-size="20" font-weight="650" fill="#75f4d1">Kafka → Processor</text>
+<text x="360" y="790" text-anchor="start" font-size="20" font-weight="500" fill="#f6fbff">Consume buffered trades from market-trades.</text>
+<path d="M104 823H1160" stroke="#55728d" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="1"/>
+<circle cx="61" cy="862" r="19" fill="#75f4d1"/><text x="61" y="868" text-anchor="middle" font-size="17" font-weight="700" fill="#21344b">10</text>
+<text x="104" y="869" text-anchor="start" font-size="20" font-weight="650" fill="#75f4d1">Candle processor</text>
+<text x="360" y="869" text-anchor="start" font-size="20" font-weight="500" fill="#f6fbff">Reject trades and candles before C. Aggregate timestamps at or after C.</text>
+</svg>

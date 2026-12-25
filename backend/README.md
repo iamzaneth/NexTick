@@ -18,22 +18,7 @@ It does not connect to Binance, aggregate raw trades, or write canonical candles
 
 ## Responsibilities and Boundaries
 
-```mermaid
-flowchart LR
-  QuestDB[("QuestDB: final 1m candles")] --> CandlesService
-  Kline[("Kafka kline topic")] --> KafkaService
-  Trades[("Kafka raw trades")] --> KafkaService
-  Depth[("Kafka market depth")] --> KafkaService
-  KafkaService -->|"candle.update"| Gateway["CandlesGateway"]
-  KafkaService -->|"market-trade.update"| TradeGateway["MarketTradesGateway"]
-  KafkaService -->|"market-depth.update"| OrderBookGateway["OrderBookGateway"]
-  Gateway --> Cache[("Recent candle cache")]
-  Cache --> CandlesService
-  CandlesService -->|"GET /candles"| Browser
-  Gateway -->|"kline_update"| Browser
-  TradeGateway -->|"market_trade"| Browser
-  OrderBookGateway -->|"order_book_update"| Browser
-```
+![NestJS delivers QuestDB history and cached candles over REST and Kafka updates over Socket.IO](../docs/images/backend-flow.svg)
 
 - `CandlesService` owns historical query construction and cache/history merging.
 - `KafkaService` owns the market-data consumer and converts kline, raw-trade, and market-depth Kafka JSON into normalized internal updates.

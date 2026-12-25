@@ -34,23 +34,7 @@ It does not expose REST, Socket.IO, or browser UI. Those boundaries belong to th
 
 ## Pipeline Flow
 
-```mermaid
-flowchart LR
-  BinanceWS["Binance @trade + @depth20"] --> Producer
-  Producer -->|"key: symbol"| Trades[("Kafka raw trades")]
-  Producer -->|"key: symbol"| Depth[("Kafka market depth")]
-  Trades --> Processor
-  Trades --> Backend["NestJS backend"]
-  Depth --> Backend
-  BinanceREST["Binance REST 1m klines"] --> Backfill
-  Backfill --> QuestDB[("market_candles")]
-  Backfill --> Cutover[("cutover state")]
-  Cutover --> Processor
-  Processor -->|"final 1m"| QuestDB
-  Processor -->|"key: symbol_interval"| Klines[("Kafka klines")]
-  Klines --> Backend
-  Processor --> Recovery[("processor state")]
-```
+![Python ingestion, Kafka topic keys, startup backfill, candle processing and QuestDB writes](../docs/images/pipeline-flow.svg)
 
 ## Producer
 

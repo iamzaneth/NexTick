@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="680" viewBox="0 0 1200 680" font-family="Segoe UI, Arial, sans-serif" role="img" aria-labelledby="heading">
+<title id="heading">NexTick — Backend delivery paths</title>
+<defs>
+<linearGradient id="bg" x2=".7" y2="1"><stop stop-color="#344f6a"/><stop offset="1" stop-color="#23354f"/></linearGradient>
+<pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="12" cy="12" r="1" fill="#bbd1ef" opacity=".15"/></pattern>
+</defs>
+<rect width="1200" height="680" fill="url(#bg)"/><rect width="1200" height="680" fill="url(#grid)"/>
+<path d="M34 57l22 -10 22 10 -22 10Z" stroke="#75f4d1" fill="#395976" stroke-width="2"/><path d="M34 48l22 -10 22 10 -22 10Z" stroke="#75f4d1" fill="#395976" stroke-width="2"/><path d="M34 39l22 -10 22 10 -22 10Z" stroke="#75f4d1" fill="#395976" stroke-width="2"/><text x="97" y="60" text-anchor="start" font-size="30" font-weight="700" fill="#f6fbff">NexTick</text>
+<text x="247" y="60" text-anchor="start" font-size="30" font-weight="600" fill="#f6fbff">Backend delivery paths</text>
+<text x="1160" y="58" text-anchor="end" font-size="18" font-weight="600" fill="#75f4d1">NESTJS</text>
+<path d="M40 91H1160" stroke="#7893ad" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="1"/>
+<text x="142" y="138" text-anchor="middle" font-size="17" font-weight="600" fill="#d1e2f3">SOURCE</text>
+<text x="416" y="138" text-anchor="middle" font-size="17" font-weight="600" fill="#d1e2f3">CONSUMER</text>
+<text x="730" y="138" text-anchor="middle" font-size="17" font-weight="600" fill="#d1e2f3">SERVICE / GATEWAY</text>
+<text x="1041" y="138" text-anchor="middle" font-size="17" font-weight="600" fill="#d1e2f3">BROWSER</text>
+<g transform="translate(33 170)"><rect y="5" width="218" height="78" rx="11" fill="#1c3149"/><rect width="218" height="78" rx="11" fill="#364f6b" stroke="#98dcff" stroke-width="1.7"/></g>
+<text x="142" y="205" text-anchor="middle" font-size="20" font-weight="600" fill="#f6fbff">QuestDB</text>
+<text x="142" y="231" text-anchor="middle" font-size="18" font-weight="500" fill="#98dcff">Final 1m candles</text>
+<g transform="translate(299 170)"><rect y="5" width="234" height="78" rx="11" fill="#1c3149"/><rect width="234" height="78" rx="11" fill="#364f6b" stroke="#ffda91" stroke-width="1.7"/></g>
+<text x="416" y="205" text-anchor="middle" font-size="20" font-weight="600" fill="#f6fbff">Recent candle cache</text>
+<text x="416" y="231" text-anchor="middle" font-size="18" font-weight="500" fill="#ffda91">In memory</text>
+<g transform="translate(597 170)"><rect y="5" width="266" height="78" rx="11" fill="#1c3149"/><rect width="266" height="78" rx="11" fill="#364f6b" stroke="#98dcff" stroke-width="1.7"/></g>
+<text x="730" y="205" text-anchor="middle" font-size="20" font-weight="600" fill="#f6fbff">CandlesService</text>
+<text x="730" y="231" text-anchor="middle" font-size="18" font-weight="500" fill="#98dcff">Merge history + tail</text>
+<path d="M251 193H267V159H572V193H585" stroke="#98dcff" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="2.6"/>
+<path transform="translate(596 193) rotate(0)" d="M0 0l-13 -6v12Z" fill="#98dcff"/>
+<path d="M533 226H587" stroke="#ffda91" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="2.6"/>
+<path transform="translate(596 226) rotate(0)" d="M0 0l-13 -6v12Z" fill="#ffda91"/>
+<path d="M596 332H416V260" stroke="#ffda91" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="2.6"/>
+<path transform="translate(416 250) rotate(-90)" d="M0 0l-13 -6v12Z" fill="#ffda91"/>
+<g transform="translate(308.5 347)"><rect y="5" width="215" height="280" rx="11" fill="#1c3149"/><rect width="215" height="280" rx="11" fill="#364f6b" stroke="#d0bdff" stroke-width="1.7"/></g>
+<text x="416" y="483" text-anchor="middle" font-size="20" font-weight="600" fill="#f6fbff">KafkaService</text>
+<text x="416" y="509" text-anchor="middle" font-size="18" font-weight="500" fill="#d0bdff">Normalize events</text>
+<g transform="translate(33 326)"><rect y="5" width="218" height="78" rx="11" fill="#1c3149"/><rect width="218" height="78" rx="11" fill="#364f6b" stroke="#d0bdff" stroke-width="1.7"/></g>
+<text x="142" y="361" text-anchor="middle" font-size="20" font-weight="600" fill="#f6fbff">Kafka</text>
+<text x="142" y="387" text-anchor="middle" font-size="18" font-weight="500" fill="#d0bdff">kline-stream</text>
+<path d="M251 365H299" stroke="#d0bdff" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="2.6"/>
+<path transform="translate(308 365) rotate(0)" d="M0 0l-13 -6v12Z" fill="#d0bdff"/>
+<path d="M524 365H587" stroke="#75f4d1" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="2.6"/>
+<path transform="translate(596 365) rotate(0)" d="M0 0l-13 -6v12Z" fill="#75f4d1"/>
+<g transform="translate(597 326)"><rect y="5" width="266" height="78" rx="11" fill="#1c3149"/><rect width="266" height="78" rx="11" fill="#364f6b" stroke="#75f4d1" stroke-width="1.7"/></g>
+<text x="730" y="361" text-anchor="middle" font-size="20" font-weight="600" fill="#f6fbff">CandlesGateway</text>
+<text x="730" y="387" text-anchor="middle" font-size="18" font-weight="500" fill="#75f4d1">candle.update</text>
+<path d="M863 365H913" stroke="#75f4d1" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="2.6"/>
+<path transform="translate(922 365) rotate(0)" d="M0 0l-13 -6v12Z" fill="#75f4d1"/>
+<g transform="translate(923.5 326)"><rect y="5" width="235" height="78" rx="11" fill="#1c3149"/><rect width="235" height="78" rx="11" fill="#364f6b" stroke="#75f4d1" stroke-width="1.7"/></g>
+<text x="1041" y="361" text-anchor="middle" font-size="20" font-weight="600" fill="#f6fbff">kline_update</text>
+<text x="1041" y="387" text-anchor="middle" font-size="18" font-weight="500" fill="#75f4d1">Socket.IO</text>
+<g transform="translate(33 437)"><rect y="5" width="218" height="78" rx="11" fill="#1c3149"/><rect width="218" height="78" rx="11" fill="#364f6b" stroke="#d0bdff" stroke-width="1.7"/></g>
+<text x="142" y="472" text-anchor="middle" font-size="20" font-weight="600" fill="#f6fbff">Kafka</text>
+<text x="142" y="498" text-anchor="middle" font-size="18" font-weight="500" fill="#d0bdff">market-trades</text>
+<path d="M251 476H299" stroke="#d0bdff" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="2.6"/>
+<path transform="translate(308 476) rotate(0)" d="M0 0l-13 -6v12Z" fill="#d0bdff"/>
+<path d="M524 476H587" stroke="#75f4d1" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="2.6"/>
+<path transform="translate(596 476) rotate(0)" d="M0 0l-13 -6v12Z" fill="#75f4d1"/>
+<g transform="translate(597 437)"><rect y="5" width="266" height="78" rx="11" fill="#1c3149"/><rect width="266" height="78" rx="11" fill="#364f6b" stroke="#75f4d1" stroke-width="1.7"/></g>
+<text x="730" y="472" text-anchor="middle" font-size="20" font-weight="600" fill="#f6fbff">MarketTradesGateway</text>
+<text x="730" y="498" text-anchor="middle" font-size="18" font-weight="500" fill="#75f4d1">market-trade.update</text>
+<path d="M863 476H913" stroke="#75f4d1" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="2.6"/>
+<path transform="translate(922 476) rotate(0)" d="M0 0l-13 -6v12Z" fill="#75f4d1"/>
+<g transform="translate(923.5 437)"><rect y="5" width="235" height="78" rx="11" fill="#1c3149"/><rect width="235" height="78" rx="11" fill="#364f6b" stroke="#75f4d1" stroke-width="1.7"/></g>
+<text x="1041" y="472" text-anchor="middle" font-size="20" font-weight="600" fill="#f6fbff">market_trade</text>
+<text x="1041" y="498" text-anchor="middle" font-size="18" font-weight="500" fill="#75f4d1">Socket.IO</text>
+<g transform="translate(33 548)"><rect y="5" width="218" height="78" rx="11" fill="#1c3149"/><rect width="218" height="78" rx="11" fill="#364f6b" stroke="#d0bdff" stroke-width="1.7"/></g>
+<text x="142" y="583" text-anchor="middle" font-size="20" font-weight="600" fill="#f6fbff">Kafka</text>
+<text x="142" y="609" text-anchor="middle" font-size="18" font-weight="500" fill="#d0bdff">market-depth</text>
+<path d="M251 587H299" stroke="#d0bdff" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="2.6"/>
+<path transform="translate(308 587) rotate(0)" d="M0 0l-13 -6v12Z" fill="#d0bdff"/>
+<path d="M524 587H587" stroke="#75f4d1" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="2.6"/>
+<path transform="translate(596 587) rotate(0)" d="M0 0l-13 -6v12Z" fill="#75f4d1"/>
+<g transform="translate(597 548)"><rect y="5" width="266" height="78" rx="11" fill="#1c3149"/><rect width="266" height="78" rx="11" fill="#364f6b" stroke="#75f4d1" stroke-width="1.7"/></g>
+<text x="730" y="583" text-anchor="middle" font-size="20" font-weight="600" fill="#f6fbff">OrderBookGateway</text>
+<text x="730" y="609" text-anchor="middle" font-size="18" font-weight="500" fill="#75f4d1">market-depth.update</text>
+<path d="M863 587H913" stroke="#75f4d1" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="2.6"/>
+<path transform="translate(922 587) rotate(0)" d="M0 0l-13 -6v12Z" fill="#75f4d1"/>
+<g transform="translate(923.5 548)"><rect y="5" width="235" height="78" rx="11" fill="#1c3149"/><rect width="235" height="78" rx="11" fill="#364f6b" stroke="#75f4d1" stroke-width="1.7"/></g>
+<text x="1041" y="583" text-anchor="middle" font-size="20" font-weight="600" fill="#f6fbff">order_book_update</text>
+<text x="1041" y="609" text-anchor="middle" font-size="18" font-weight="500" fill="#75f4d1">Socket.IO</text>
+<path d="M863 209H913" stroke="#98dcff" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="2.6"/>
+<path transform="translate(922 209) rotate(0)" d="M0 0l-13 -6v12Z" fill="#98dcff"/>
+<g transform="translate(923.5 170)"><rect y="5" width="235" height="78" rx="11" fill="#1c3149"/><rect width="235" height="78" rx="11" fill="#364f6b" stroke="#98dcff" stroke-width="1.7"/></g>
+<text x="1041" y="205" text-anchor="middle" font-size="20" font-weight="600" fill="#f6fbff">GET /candles</text>
+<text x="1041" y="231" text-anchor="middle" font-size="18" font-weight="500" fill="#98dcff">REST</text>
+</svg>

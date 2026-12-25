@@ -18,24 +18,7 @@ It never connects directly to Kafka, QuestDB, or Binance. The Python pipeline ow
 
 ## Frontend Architecture
 
-```mermaid
-flowchart TD
-  App["App.tsx"] --> Layout["MainLayout"]
-  App --> Workspace["TradingWorkspace"]
-  Workspace --> Chart["TradingChart"]
-  Workspace --> Trades["MarketTrades"]
-  Workspace --> Book["OrderBook"]
-  Chart --> State["useTradingChartState"]
-  Chart --> Setup["useTradingChartSetup"]
-  Chart --> MarketData["useMarketData"]
-  MarketData --> Api["services/api.ts"]
-  MarketData --> Socket["services/socket.ts"]
-  Trades --> TradesHook["useMarketTrades"] --> Socket
-  Book --> BookHook["useOrderBook"] --> Socket
-  MarketData --> Indicators["utils/chartIndicators.ts"]
-  State --> Preferences["chartPreferences.ts"]
-  Setup --> Library["Lightweight Charts"]
-```
+![React workspace components, chart hooks and their API, Socket.IO and indicator dependencies](../docs/images/frontend-tree.svg)
 
 | Path | Responsibility |
 | --- | --- |
@@ -57,27 +40,7 @@ flowchart TD
 
 ## Historical and Realtime Data Flow
 
-```mermaid
-sequenceDiagram
-  participant UI as useMarketData
-  participant REST as GET /candles
-  participant Chart as Lightweight Charts
-  participant Socket as Socket.IO gateway
-
-  UI->>Chart: Clear old candle, volume, and indicator series
-  UI->>REST: Request symbol, interval, limit=2000
-  REST-->>UI: Oldest-to-newest candles plus backend cache tail
-  UI->>UI: Validate and convert timestamps to Unix seconds
-  UI->>Chart: setData for candle and volume history
-  UI->>Socket: join_kline_room
-  Socket-->>UI: Replay cached room tail, then live kline_update
-  UI->>UI: Merge each update by timestamp
-  alt Update is current tail
-    UI->>Chart: series.update
-  else Insert/replace is behind tail
-    UI->>Chart: setData and preserve visible range
-  end
-```
+![Initial REST history, Socket.IO room replay and chart updates for latest or earlier candles](../docs/images/chart-sync.svg)
 
 The Socket.IO listener is registered while the REST request is in flight, but the room is joined only after valid history loads. The backend's cache merge and room-tail replay reduce the normal gap between the REST response and room join.
 

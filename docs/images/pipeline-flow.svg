@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="710" viewBox="0 0 1200 710" font-family="Segoe UI, Arial, sans-serif" role="img" aria-labelledby="heading">
+<title id="heading">NexTick — Market data pipeline</title>
+<defs>
+<linearGradient id="bg" x2=".7" y2="1"><stop stop-color="#344f6a"/><stop offset="1" stop-color="#23354f"/></linearGradient>
+<pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="12" cy="12" r="1" fill="#bbd1ef" opacity=".15"/></pattern>
+</defs>
+<rect width="1200" height="710" fill="url(#bg)"/><rect width="1200" height="710" fill="url(#grid)"/>
+<path d="M34 57l22 -10 22 10 -22 10Z" stroke="#75f4d1" fill="#395976" stroke-width="2"/><path d="M34 48l22 -10 22 10 -22 10Z" stroke="#75f4d1" fill="#395976" stroke-width="2"/><path d="M34 39l22 -10 22 10 -22 10Z" stroke="#75f4d1" fill="#395976" stroke-width="2"/><text x="97" y="60" text-anchor="start" font-size="30" font-weight="700" fill="#f6fbff">NexTick</text>
+<text x="247" y="60" text-anchor="start" font-size="30" font-weight="600" fill="#f6fbff">Market data pipeline</text>
+<text x="1160" y="58" text-anchor="end" font-size="18" font-weight="600" fill="#75f4d1">PYTHON</text>
+<path d="M40 91H1160" stroke="#7893ad" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="1"/>
+<text x="137" y="138" text-anchor="middle" font-size="17" font-weight="600" fill="#d1e2f3">BINANCE</text>
+<text x="401" y="138" text-anchor="middle" font-size="17" font-weight="600" fill="#d1e2f3">INGESTION</text>
+<text x="691" y="138" text-anchor="middle" font-size="17" font-weight="600" fill="#d1e2f3">KAFKA / PROCESSOR</text>
+<text x="1043" y="138" text-anchor="middle" font-size="17" font-weight="600" fill="#d1e2f3">DELIVERY</text>
+<g transform="translate(26 186)"><rect y="5" width="222" height="78" rx="11" fill="#1c3149"/><rect width="222" height="78" rx="11" fill="#364f6b" stroke="#75f4d1" stroke-width="1.7"/></g>
+<text x="137" y="221" text-anchor="middle" font-size="20" font-weight="600" fill="#f6fbff">WebSocket</text>
+<text x="137" y="247" text-anchor="middle" font-size="18" font-weight="500" fill="#75f4d1">@trade + @depth20</text>
+<g transform="translate(299 186)"><rect y="5" width="204" height="78" rx="11" fill="#1c3149"/><rect width="204" height="78" rx="11" fill="#364f6b" stroke="#75f4d1" stroke-width="1.7"/></g>
+<text x="401" y="221" text-anchor="middle" font-size="20" font-weight="600" fill="#f6fbff">Producer</text>
+<text x="401" y="247" text-anchor="middle" font-size="18" font-weight="500" fill="#75f4d1">Key by symbol</text>
+<path d="M248 225H289" stroke="#75f4d1" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="2.6"/>
+<path transform="translate(298 225) rotate(0)" d="M0 0l-13 -6v12Z" fill="#75f4d1"/>
+<path d="M503 225H536V318" stroke="#75f4d1" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="2.6"/>
+<path d="M536 225H554" stroke="#75f4d1" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="2.6"/>
+<path transform="translate(563 225) rotate(0)" d="M0 0l-13 -6v12Z" fill="#75f4d1"/>
+<path d="M536 318H554" stroke="#75f4d1" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="2.6"/>
+<path transform="translate(563 318) rotate(0)" d="M0 0l-13 -6v12Z" fill="#75f4d1"/>
+<g transform="translate(564 197)"><rect y="5" width="254" height="56" rx="11" fill="#1c3149"/><rect width="254" height="56" rx="11" fill="#364f6b" stroke="#d0bdff" stroke-width="1.7"/></g>
+<text x="691" y="232" text-anchor="middle" font-size="20" font-weight="600" fill="#f6fbff">market-depth</text>
+<g transform="translate(564 290)"><rect y="5" width="254" height="56" rx="11" fill="#1c3149"/><rect width="254" height="56" rx="11" fill="#364f6b" stroke="#d0bdff" stroke-width="1.7"/></g>
+<text x="691" y="325" text-anchor="middle" font-size="20" font-weight="600" fill="#f6fbff">market-trades</text>
+<g transform="translate(928 185)"><rect y="5" width="230" height="266" rx="11" fill="#1c3149"/><rect width="230" height="266" rx="11" fill="#364f6b" stroke="#75f4d1" stroke-width="1.7"/></g>
+<text x="1043" y="314" text-anchor="middle" font-size="20" font-weight="600" fill="#f6fbff">NestJS backend</text>
+<text x="1043" y="340" text-anchor="middle" font-size="18" font-weight="500" fill="#75f4d1">Kafka consumer</text>
+<path d="M818 225H918" stroke="#75f4d1" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="2.6"/>
+<path transform="translate(927 225) rotate(0)" d="M0 0l-13 -6v12Z" fill="#75f4d1"/>
+<path d="M818 318H918" stroke="#75f4d1" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="2.6"/>
+<path transform="translate(927 318) rotate(0)" d="M0 0l-13 -6v12Z" fill="#75f4d1"/>
+<path d="M691 352V395" stroke="#75f4d1" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="2.6"/>
+<path transform="translate(691 404) rotate(90)" d="M0 0l-13 -6v12Z" fill="#75f4d1"/>
+<g transform="translate(564 407)"><rect y="5" width="254" height="78" rx="11" fill="#1c3149"/><rect width="254" height="78" rx="11" fill="#364f6b" stroke="#75f4d1" stroke-width="1.7"/></g>
+<text x="691" y="442" text-anchor="middle" font-size="20" font-weight="600" fill="#f6fbff">Candle processor</text>
+<text x="691" y="468" text-anchor="middle" font-size="18" font-weight="500" fill="#75f4d1">15 OHLCV intervals</text>
+<path d="M818 446H861V525H918" stroke="#d0bdff" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="2.6"/>
+<path transform="translate(927 525) rotate(0)" d="M0 0l-13 -6v12Z" fill="#d0bdff"/>
+<g transform="translate(928 486)"><rect y="5" width="230" height="78" rx="11" fill="#1c3149"/><rect width="230" height="78" rx="11" fill="#364f6b" stroke="#d0bdff" stroke-width="1.7"/></g>
+<text x="1043" y="521" text-anchor="middle" font-size="20" font-weight="600" fill="#f6fbff">kline-stream</text>
+<text x="1043" y="547" text-anchor="middle" font-size="18" font-weight="500" fill="#d0bdff">Key by symbol_interval</text>
+<path d="M1043 486V467" stroke="#d0bdff" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="2.6"/>
+<path transform="translate(1043 458) rotate(-90)" d="M0 0l-13 -6v12Z" fill="#d0bdff"/>
+<g transform="translate(26 586)"><rect y="5" width="222" height="78" rx="11" fill="#1c3149"/><rect width="222" height="78" rx="11" fill="#364f6b" stroke="#ffda91" stroke-width="1.7"/></g>
+<text x="137" y="621" text-anchor="middle" font-size="20" font-weight="600" fill="#f6fbff">REST</text>
+<text x="137" y="647" text-anchor="middle" font-size="18" font-weight="500" fill="#ffda91">Closed 1m klines</text>
+<path d="M248 625H289" stroke="#ffda91" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="2.6"/>
+<path transform="translate(298 625) rotate(0)" d="M0 0l-13 -6v12Z" fill="#ffda91"/>
+<g transform="translate(299 586)"><rect y="5" width="204" height="78" rx="11" fill="#1c3149"/><rect width="204" height="78" rx="11" fill="#364f6b" stroke="#ffda91" stroke-width="1.7"/></g>
+<text x="401" y="621" text-anchor="middle" font-size="20" font-weight="600" fill="#f6fbff">Startup backfill</text>
+<text x="401" y="647" text-anchor="middle" font-size="18" font-weight="500" fill="#ffda91">Validate + replace</text>
+<g transform="translate(299 407)"><rect y="5" width="204" height="78" rx="11" fill="#1c3149"/><rect width="204" height="78" rx="11" fill="#364f6b" stroke="#ffda91" stroke-width="1.7"/></g>
+<text x="401" y="442" text-anchor="middle" font-size="20" font-weight="600" fill="#f6fbff">Cutover state</text>
+<text x="401" y="468" text-anchor="middle" font-size="18" font-weight="500" fill="#ffda91">Exclusive boundary</text>
+<path d="M401 586V499" stroke="#ffda91" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="2.6"/>
+<path transform="translate(401 490) rotate(-90)" d="M0 0l-13 -6v12Z" fill="#ffda91"/>
+<path d="M503 446H554" stroke="#ffda91" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="2.6"/>
+<path transform="translate(563 446) rotate(0)" d="M0 0l-13 -6v12Z" fill="#ffda91"/>
+<g transform="translate(564 586)"><rect y="5" width="254" height="78" rx="11" fill="#1c3149"/><rect width="254" height="78" rx="11" fill="#364f6b" stroke="#98dcff" stroke-width="1.7"/></g>
+<text x="691" y="621" text-anchor="middle" font-size="20" font-weight="600" fill="#f6fbff">QuestDB</text>
+<text x="691" y="647" text-anchor="middle" font-size="18" font-weight="500" fill="#98dcff">market_candles</text>
+<path d="M503 625H554" stroke="#98dcff" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="2.6"/>
+<path transform="translate(563 625) rotate(0)" d="M0 0l-13 -6v12Z" fill="#98dcff"/>
+<path d="M691 491V574" stroke="#98dcff" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="2.6"/>
+<path transform="translate(691 583) rotate(90)" d="M0 0l-13 -6v12Z" fill="#98dcff"/>
+<text x="709" y="544" text-anchor="start" font-size="18" font-weight="500" fill="#98dcff">Final 1m</text>
+<g transform="translate(928 586)"><rect y="5" width="230" height="78" rx="11" fill="#1c3149"/><rect width="230" height="78" rx="11" fill="#364f6b" stroke="#ffda91" stroke-width="1.7"/></g>
+<text x="1043" y="621" text-anchor="middle" font-size="20" font-weight="600" fill="#f6fbff">Processor state</text>
+<text x="1043" y="647" text-anchor="middle" font-size="18" font-weight="500" fill="#ffda91">Recovery + retries</text>
+<path d="M798 488V554H845V625H916" stroke="#ffda91" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="2.6"/>
+<path transform="translate(927 625) rotate(0)" d="M0 0l-13 -6v12Z" fill="#ffda91"/>
+</svg>
