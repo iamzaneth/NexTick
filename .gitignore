@@ -8,6 +8,8 @@ data/
 # ==========================================
 __pycache__/
 *.pyc
+.venv/
+.ruff_cache/
 
 # ==========================================
 # 3. NODE.JS / TYPESCRIPT (BACKEND & FRONTEND)
