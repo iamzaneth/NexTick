@@ -10,6 +10,11 @@ export class AppController {
     return this.appService.getHello();
   }
 
+  @Get('pipeline')
+  getPipeline() {
+    return this.appService.getPipeline();
+  }
+
   @Get('health')
   getHealth() {
     const health = this.appService.getHealth();

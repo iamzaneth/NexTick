@@ -24,6 +24,33 @@ export class KafkaService implements OnModuleInit, OnModuleDestroy {
   private kafka: Kafka;
   private marketDataConsumer: Consumer;
   private isKafkaAvailable = false;
+  private readonly topics = {
+    trades: { count: 0, lastAt: null as number | null },
+    depth: { count: 0, lastAt: null as number | null },
+    candles: { count: 0, lastAt: null as number | null },
+  };
+
+  getTraffic() {
+    return {
+      trades: {
+        ...this.topics.trades,
+        name: this.configService.get<string>('KAFKA_TOPIC_MARKET_TRADES'),
+      },
+      depth: {
+        ...this.topics.depth,
+        name: this.configService.get<string>('KAFKA_TOPIC_MARKET_DEPTH'),
+      },
+      candles: {
+        ...this.topics.candles,
+        name: this.configService.get<string>('KAFKA_TOPIC_KLINE_STREAM'),
+      },
+    };
+  }
+
+  private record(stream: keyof KafkaService['topics']) {
+    this.topics[stream].count++;
+    this.topics[stream].lastAt = Date.now();
+  }
   private isShuttingDown = false;
   private reconnectPromise?: Promise<void>;
 
@@ -91,6 +118,7 @@ export class KafkaService implements OnModuleInit, OnModuleDestroy {
       }
 
       // Emit unified event with all candle data (both final and updating)
+      this.record('candles');
       this.eventEmitter.emit('candle.update', normalizedCandle);
     } catch (error) {
       this.logger.error('Failed to parse message value.', error, {
@@ -120,6 +148,7 @@ export class KafkaService implements OnModuleInit, OnModuleDestroy {
         return Promise.resolve();
       }
 
+      this.record('trades');
       this.eventEmitter.emit('market-trade.update', normalizedTrade);
     } catch (error) {
       this.logger.error('Failed to parse raw trade message value.', error, {
@@ -148,6 +177,7 @@ export class KafkaService implements OnModuleInit, OnModuleDestroy {
         return Promise.resolve();
       }
 
+      this.record('depth');
       this.eventEmitter.emit('market-depth.update', normalizedDepth);
     } catch (error) {
       this.logger.error('Failed to parse market depth message value.', error, {

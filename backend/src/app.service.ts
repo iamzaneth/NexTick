@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { readTelemetry } from './infrastructure/telemetry/pipeline-telemetry';
 import { DatabaseService } from './infrastructure/database/database.service';
 import { KafkaService } from './infrastructure/kafka/kafka.service';
 
@@ -11,6 +12,15 @@ export class AppService {
 
   getHello(): string {
     return 'Hello World!';
+  }
+
+  async getPipeline() {
+    const services = await readTelemetry();
+    return {
+      ...this.getHealth(),
+      topics: this.kafkaService.getTraffic(),
+      services,
+    };
   }
 
   getHealth() {
