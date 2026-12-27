@@ -18,6 +18,7 @@ export const getHistoricalCandles = async (
   symbol: string = 'BTCUSDT',
   interval: string = '1m',
   limit: number = 2000,
+  signal?: AbortSignal,
 ): Promise<MarketCandle[]> => {
   if (!API_URL) {
     throw new Error('VITE_API_URL is not configured');
@@ -26,13 +27,16 @@ export const getHistoricalCandles = async (
   try {
     const { data } = await axios.get<CandlesResponse>(`${API_URL}/candles`, {
       params: { symbol, interval, limit },
+      signal,
     });
     return data.data;
   } catch (error) {
-    logger.error(
-      `Failed to fetch historical candles for symbol: ${symbol}, interval: ${interval}`,
-      error,
-    );
+    if (!signal?.aborted) {
+      logger.error(
+        `Failed to fetch historical candles for symbol: ${symbol}, interval: ${interval}`,
+        error,
+      );
+    }
     throw error;
   }
 };

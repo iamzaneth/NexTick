@@ -1,17 +1,11 @@
 import Header from './Header';
 import Footer from './Footer';
 
-interface MainLayoutProps {
-  children: React.ReactNode;
-}
-
-export default function MainLayout({ children }: MainLayoutProps) {
+export default function MainLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="flex h-screen h-dvh flex-col overflow-hidden bg-[#0f1117] pt-20">
+    <div className="app-shell">
       <Header />
-
-      <main className="flex-1 flex flex-col overflow-hidden">{children}</main>
-
+      <main className="flex min-h-0 flex-1 flex-col overflow-hidden">{children}</main>
       <Footer />
     </div>
   );

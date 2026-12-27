@@ -1,86 +1,128 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800" font-family="Segoe UI, Arial, sans-serif" role="img" aria-labelledby="heading">
 <title id="heading">NexTick — Frontend component tree</title>
 <defs>
-<linearGradient id="bg" x2=".7" y2="1"><stop stop-color="#344f6a"/><stop offset="1" stop-color="#23354f"/></linearGradient>
-<pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="12" cy="12" r="1" fill="#bbd1ef" opacity=".15"/></pattern>
+<linearGradient id="bg" x2=".7" y2="1"><stop stop-color="#101620"/><stop offset="1" stop-color="#090d14"/></linearGradient>
+<pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="12" cy="12" r="1" fill="#64748b" opacity=".13"/></pattern>
 </defs>
 <rect width="1200" height="800" fill="url(#bg)"/><rect width="1200" height="800" fill="url(#grid)"/>
-<path d="M34 57l22 -10 22 10 -22 10Z" stroke="#75f4d1" fill="#395976" stroke-width="2"/><path d="M34 48l22 -10 22 10 -22 10Z" stroke="#75f4d1" fill="#395976" stroke-width="2"/><path d="M34 39l22 -10 22 10 -22 10Z" stroke="#75f4d1" fill="#395976" stroke-width="2"/><text x="97" y="60" text-anchor="start" font-size="30" font-weight="700" fill="#f6fbff">NexTick</text>
-<text x="247" y="60" text-anchor="start" font-size="30" font-weight="600" fill="#f6fbff">Frontend component tree</text>
-<text x="1160" y="58" text-anchor="end" font-size="18" font-weight="600" fill="#75f4d1">REACT</text>
-<path d="M40 91H1160" stroke="#7893ad" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="1"/>
-<text x="134" y="138" text-anchor="middle" font-size="17" font-weight="600" fill="#d1e2f3">APP</text>
-<text x="402" y="138" text-anchor="middle" font-size="17" font-weight="600" fill="#d1e2f3">COMPONENTS</text>
-<text x="690" y="138" text-anchor="middle" font-size="17" font-weight="600" fill="#d1e2f3">HOOKS</text>
-<text x="1021" y="138" text-anchor="middle" font-size="17" font-weight="600" fill="#d1e2f3">DEPENDENCIES</text>
-<g transform="translate(36 174)"><rect y="5" width="196" height="56" rx="11" fill="#1c3149"/><rect width="196" height="56" rx="11" fill="#364f6b" stroke="#75f4d1" stroke-width="1.7"/></g>
-<text x="134" y="209" text-anchor="middle" font-size="20" font-weight="600" fill="#f6fbff">App.tsx</text>
-<g transform="translate(36 292)"><rect y="5" width="196" height="56" rx="11" fill="#1c3149"/><rect width="196" height="56" rx="11" fill="#364f6b" stroke="#75f4d1" stroke-width="1.7"/></g>
-<text x="134" y="327" text-anchor="middle" font-size="20" font-weight="600" fill="#f6fbff">MainLayout</text>
-<g transform="translate(19 445)"><rect y="5" width="230" height="56" rx="11" fill="#1c3149"/><rect width="230" height="56" rx="11" fill="#364f6b" stroke="#75f4d1" stroke-width="1.7"/></g>
-<text x="134" y="480" text-anchor="middle" font-size="20" font-weight="600" fill="#f6fbff">TradingWorkspace</text>
-<path d="M134 236V281" stroke="#75f4d1" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="2.6"/>
-<path transform="translate(134 290) rotate(90)" d="M0 0l-13 -6v12Z" fill="#75f4d1"/>
-<path d="M36 202H12V402H134V434" stroke="#75f4d1" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="2.6"/>
-<path transform="translate(134 444) rotate(90)" d="M0 0l-13 -6v12Z" fill="#75f4d1"/>
-<g transform="translate(299 292)"><rect y="5" width="206" height="56" rx="11" fill="#1c3149"/><rect width="206" height="56" rx="11" fill="#364f6b" stroke="#75f4d1" stroke-width="1.7"/></g>
-<text x="402" y="327" text-anchor="middle" font-size="20" font-weight="600" fill="#f6fbff">TradingChart</text>
-<path d="M249 473H271V320" stroke="#75f4d1" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="2.6"/>
-<path d="M271 473V716" stroke="#75f4d1" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="2.6"/>
-<path d="M271 320H289" stroke="#75f4d1" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="2.6"/>
-<path transform="translate(298 320) rotate(0)" d="M0 0l-13 -6v12Z" fill="#75f4d1"/>
-<g transform="translate(561 174)"><rect y="5" width="258" height="56" rx="11" fill="#1c3149"/><rect width="258" height="56" rx="11" fill="#364f6b" stroke="#98dcff" stroke-width="1.7"/></g>
-<text x="690" y="209" text-anchor="middle" font-size="20" font-weight="600" fill="#f6fbff">useTradingChartState</text>
-<path d="M532 202H551" stroke="#98dcff" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="2.6"/>
-<path transform="translate(560 202) rotate(0)" d="M0 0l-13 -6v12Z" fill="#98dcff"/>
-<g transform="translate(886 174)"><rect y="5" width="270" height="56" rx="11" fill="#1c3149"/><rect width="270" height="56" rx="11" fill="#364f6b" stroke="#d0bdff" stroke-width="1.7"/></g>
-<text x="1021" y="209" text-anchor="middle" font-size="20" font-weight="600" fill="#f6fbff">chartPreferences.ts</text>
-<path d="M819 202H876" stroke="#d0bdff" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="2.6"/>
-<path transform="translate(885 202) rotate(0)" d="M0 0l-13 -6v12Z" fill="#d0bdff"/>
-<g transform="translate(561 292)"><rect y="5" width="258" height="56" rx="11" fill="#1c3149"/><rect width="258" height="56" rx="11" fill="#364f6b" stroke="#98dcff" stroke-width="1.7"/></g>
-<text x="690" y="327" text-anchor="middle" font-size="20" font-weight="600" fill="#f6fbff">useTradingChartSetup</text>
-<path d="M532 320H551" stroke="#98dcff" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="2.6"/>
-<path transform="translate(560 320) rotate(0)" d="M0 0l-13 -6v12Z" fill="#98dcff"/>
-<g transform="translate(886 292)"><rect y="5" width="270" height="56" rx="11" fill="#1c3149"/><rect width="270" height="56" rx="11" fill="#364f6b" stroke="#d0bdff" stroke-width="1.7"/></g>
-<text x="1021" y="327" text-anchor="middle" font-size="20" font-weight="600" fill="#f6fbff">Lightweight Charts</text>
-<path d="M819 320H876" stroke="#d0bdff" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="2.6"/>
-<path transform="translate(885 320) rotate(0)" d="M0 0l-13 -6v12Z" fill="#d0bdff"/>
-<g transform="translate(561 445)"><rect y="5" width="258" height="56" rx="11" fill="#1c3149"/><rect width="258" height="56" rx="11" fill="#364f6b" stroke="#98dcff" stroke-width="1.7"/></g>
-<text x="690" y="480" text-anchor="middle" font-size="20" font-weight="600" fill="#f6fbff">useMarketData</text>
-<path d="M532 473H551" stroke="#98dcff" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="2.6"/>
-<path transform="translate(560 473) rotate(0)" d="M0 0l-13 -6v12Z" fill="#98dcff"/>
-<g transform="translate(886 445)"><rect y="5" width="270" height="56" rx="11" fill="#1c3149"/><rect width="270" height="56" rx="11" fill="#364f6b" stroke="#d0bdff" stroke-width="1.7"/></g>
-<text x="1021" y="480" text-anchor="middle" font-size="20" font-weight="600" fill="#f6fbff">api.ts</text>
-<path d="M819 473H876" stroke="#d0bdff" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="2.6"/>
-<path transform="translate(885 473) rotate(0)" d="M0 0l-13 -6v12Z" fill="#d0bdff"/>
-<g transform="translate(561 582)"><rect y="5" width="258" height="56" rx="11" fill="#1c3149"/><rect width="258" height="56" rx="11" fill="#364f6b" stroke="#98dcff" stroke-width="1.7"/></g>
-<text x="690" y="617" text-anchor="middle" font-size="20" font-weight="600" fill="#f6fbff">useMarketTrades</text>
-<path d="M271 610H289" stroke="#75f4d1" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="2.6"/>
-<path transform="translate(298 610) rotate(0)" d="M0 0l-13 -6v12Z" fill="#75f4d1"/>
-<g transform="translate(299 582)"><rect y="5" width="206" height="56" rx="11" fill="#1c3149"/><rect width="206" height="56" rx="11" fill="#364f6b" stroke="#75f4d1" stroke-width="1.7"/></g>
-<text x="402" y="617" text-anchor="middle" font-size="20" font-weight="600" fill="#f6fbff">MarketTrades</text>
-<path d="M505 610H551" stroke="#98dcff" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="2.6"/>
-<path transform="translate(560 610) rotate(0)" d="M0 0l-13 -6v12Z" fill="#98dcff"/>
-<g transform="translate(561 688)"><rect y="5" width="258" height="56" rx="11" fill="#1c3149"/><rect width="258" height="56" rx="11" fill="#364f6b" stroke="#98dcff" stroke-width="1.7"/></g>
-<text x="690" y="723" text-anchor="middle" font-size="20" font-weight="600" fill="#f6fbff">useOrderBook</text>
-<path d="M271 716H289" stroke="#75f4d1" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="2.6"/>
-<path transform="translate(298 716) rotate(0)" d="M0 0l-13 -6v12Z" fill="#75f4d1"/>
-<g transform="translate(299 688)"><rect y="5" width="206" height="56" rx="11" fill="#1c3149"/><rect width="206" height="56" rx="11" fill="#364f6b" stroke="#75f4d1" stroke-width="1.7"/></g>
-<text x="402" y="723" text-anchor="middle" font-size="20" font-weight="600" fill="#f6fbff">OrderBook</text>
-<path d="M505 716H551" stroke="#98dcff" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="2.6"/>
-<path transform="translate(560 716) rotate(0)" d="M0 0l-13 -6v12Z" fill="#98dcff"/>
-<path d="M505 320H532M532 202V473" stroke="#98dcff" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="2.6"/>
-<g transform="translate(886 370)"><rect y="5" width="270" height="56" rx="11" fill="#1c3149"/><rect width="270" height="56" rx="11" fill="#364f6b" stroke="#d0bdff" stroke-width="1.7"/></g>
-<text x="1021" y="405" text-anchor="middle" font-size="20" font-weight="600" fill="#f6fbff">chartIndicators.ts</text>
-<path d="M841 473V398H874" stroke="#d0bdff" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="2.6"/>
-<path transform="translate(885 398) rotate(0)" d="M0 0l-13 -6v12Z" fill="#d0bdff"/>
-<g transform="translate(886 527)"><rect y="5" width="270" height="166" rx="11" fill="#1c3149"/><rect width="270" height="166" rx="11" fill="#364f6b" stroke="#d0bdff" stroke-width="1.7"/></g>
-<text x="1021" y="606" text-anchor="middle" font-size="20" font-weight="600" fill="#f6fbff">socket.ts</text>
-<text x="1021" y="632" text-anchor="middle" font-size="18" font-weight="500" fill="#d0bdff">Socket.IO client</text>
-<path d="M862 473V559H874" stroke="#d0bdff" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="2.6"/>
-<path transform="translate(885 559) rotate(0)" d="M0 0l-13 -6v12Z" fill="#d0bdff"/>
-<path d="M819 610H876" stroke="#d0bdff" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="2.6"/>
-<path transform="translate(885 610) rotate(0)" d="M0 0l-13 -6v12Z" fill="#d0bdff"/>
-<path d="M819 716H854V661H874" stroke="#d0bdff" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="2.6"/>
-<path transform="translate(885 661) rotate(0)" d="M0 0l-13 -6v12Z" fill="#d0bdff"/>
+<g transform="translate(36 20) scale(.78)" fill="none">
+<defs>
+    <linearGradient id="sky" x1="4" y1="33" x2="35" y2="2" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#285DF0"/>
+      <stop offset="1" stop-color="#79ABFF"/>
+    </linearGradient>
+    <linearGradient id="blue" x1="27" y1="59" x2="57" y2="12" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#1B48D9"/>
+      <stop offset="0.5" stop-color="#3987FF"/>
+      <stop offset="1" stop-color="#A4D8FF"/>
+    </linearGradient>
+    <linearGradient id="fold" x1="10" y1="51" x2="24" y2="26" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#1130A3"/>
+      <stop offset="1" stop-color="#3162D5"/>
+    </linearGradient>
+    <linearGradient id="fin" x1="38" y1="59" x2="60" y2="36" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#2661EC"/>
+      <stop offset="1" stop-color="#79ABFF"/>
+    </linearGradient>
+    <linearGradient id="glint" x1="42" y1="41" x2="61" y2="11" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#163EBD"/>
+      <stop offset="1" stop-color="#5BA3FF"/>
+    </linearGradient>
+    <linearGradient id="top" x1="32" y1="2" x2="34" y2="26" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#B2DDFF"/>
+      <stop offset="1" stop-color="#79ABFF"/>
+    </linearGradient>
+  </defs>
+  <path fill="#090D14" d="M4 18 32 2 56.5 16 60 22V46L32 62 4 46Z"/>
+  <path fill="url(#sky)" d="M4 18 32 2 48.55 11.45 34 26 24 16 4 36Z"/>
+  <path fill="url(#blue)" d="M4 46 24 26 34 36 63 7 54 32 26.91 59.09Z"/>
+  <path fill="url(#fold)" d="M4 46 24 26 26.91 59.09Z"/>
+  <path fill="url(#fin)" d="M36.67 59.33 60 36V46Z"/>
+  <path fill="url(#glint)" d="M26.91 59.09 63 7 54 32Z"/>
+  <path fill="url(#top)" d="M24 16 32 2 48.55 11.45 34 26Z"/>
+</g>
+<text x="96" y="56" font-size="32" font-weight="700" letter-spacing="-.8" fill="#edf2fa">Nex<tspan fill="#79abff">Tick</tspan></text>
+<path d="M225 30V62" stroke="#414854" stroke-width="1.5"/>
+<text x="246" y="55" text-anchor="start" font-size="27" font-weight="600" fill="#edf2fa">Frontend component tree</text>
+<text x="1160" y="53" letter-spacing="1.5" text-anchor="end" font-size="18" font-weight="600" fill="#79abff">REACT</text>
+<path d="M40 91H1160" stroke="#344154" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="1"/>
+<text x="134" y="138" text-anchor="middle" font-size="17" font-weight="600" fill="#aab9cc">APP</text>
+<text x="402" y="138" text-anchor="middle" font-size="17" font-weight="600" fill="#aab9cc">COMPONENTS</text>
+<text x="690" y="138" text-anchor="middle" font-size="17" font-weight="600" fill="#aab9cc">HOOKS</text>
+<text x="1021" y="138" text-anchor="middle" font-size="17" font-weight="600" fill="#aab9cc">DEPENDENCIES</text>
+<g transform="translate(36 174)"><rect y="5" width="196" height="56" rx="9" fill="#070b11"/><rect width="196" height="56" rx="9" fill="#162132" stroke="#39d5ac" stroke-width="1.5"/></g>
+<text x="134" y="209" text-anchor="middle" font-size="20" font-weight="600" fill="#edf2fa">App.tsx</text>
+<g transform="translate(36 292)"><rect y="5" width="196" height="56" rx="9" fill="#070b11"/><rect width="196" height="56" rx="9" fill="#162132" stroke="#39d5ac" stroke-width="1.5"/></g>
+<text x="134" y="327" text-anchor="middle" font-size="20" font-weight="600" fill="#edf2fa">MainLayout</text>
+<g transform="translate(19 445)"><rect y="5" width="230" height="56" rx="9" fill="#070b11"/><rect width="230" height="56" rx="9" fill="#162132" stroke="#39d5ac" stroke-width="1.5"/></g>
+<text x="134" y="480" text-anchor="middle" font-size="20" font-weight="600" fill="#edf2fa">TradingWorkspace</text>
+<path d="M134 236V281" stroke="#39d5ac" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="2.6"/>
+<path transform="translate(134 290) rotate(90)" d="M0 0l-13 -6v12Z" fill="#39d5ac"/>
+<path d="M36 202H12V402H134V434" stroke="#39d5ac" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="2.6"/>
+<path transform="translate(134 444) rotate(90)" d="M0 0l-13 -6v12Z" fill="#39d5ac"/>
+<g transform="translate(299 292)"><rect y="5" width="206" height="56" rx="9" fill="#070b11"/><rect width="206" height="56" rx="9" fill="#162132" stroke="#39d5ac" stroke-width="1.5"/></g>
+<text x="402" y="327" text-anchor="middle" font-size="20" font-weight="600" fill="#edf2fa">TradingChart</text>
+<path d="M249 473H271V320" stroke="#39d5ac" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="2.6"/>
+<path d="M271 473V716" stroke="#39d5ac" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="2.6"/>
+<path d="M271 320H289" stroke="#39d5ac" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="2.6"/>
+<path transform="translate(298 320) rotate(0)" d="M0 0l-13 -6v12Z" fill="#39d5ac"/>
+<g transform="translate(561 174)"><rect y="5" width="258" height="56" rx="9" fill="#070b11"/><rect width="258" height="56" rx="9" fill="#162132" stroke="#79abff" stroke-width="1.5"/></g>
+<text x="690" y="209" text-anchor="middle" font-size="20" font-weight="600" fill="#edf2fa">useTradingChartState</text>
+<path d="M532 202H551" stroke="#79abff" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="2.6"/>
+<path transform="translate(560 202) rotate(0)" d="M0 0l-13 -6v12Z" fill="#79abff"/>
+<g transform="translate(886 174)"><rect y="5" width="270" height="56" rx="9" fill="#070b11"/><rect width="270" height="56" rx="9" fill="#162132" stroke="#be9aff" stroke-width="1.5"/></g>
+<text x="1021" y="209" text-anchor="middle" font-size="20" font-weight="600" fill="#edf2fa">chartPreferences.ts</text>
+<path d="M819 202H876" stroke="#be9aff" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="2.6"/>
+<path transform="translate(885 202) rotate(0)" d="M0 0l-13 -6v12Z" fill="#be9aff"/>
+<g transform="translate(561 292)"><rect y="5" width="258" height="56" rx="9" fill="#070b11"/><rect width="258" height="56" rx="9" fill="#162132" stroke="#79abff" stroke-width="1.5"/></g>
+<text x="690" y="327" text-anchor="middle" font-size="20" font-weight="600" fill="#edf2fa">useTradingChartSetup</text>
+<path d="M532 320H551" stroke="#79abff" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="2.6"/>
+<path transform="translate(560 320) rotate(0)" d="M0 0l-13 -6v12Z" fill="#79abff"/>
+<g transform="translate(886 292)"><rect y="5" width="270" height="56" rx="9" fill="#070b11"/><rect width="270" height="56" rx="9" fill="#162132" stroke="#be9aff" stroke-width="1.5"/></g>
+<text x="1021" y="327" text-anchor="middle" font-size="20" font-weight="600" fill="#edf2fa">Lightweight Charts</text>
+<path d="M819 320H876" stroke="#be9aff" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="2.6"/>
+<path transform="translate(885 320) rotate(0)" d="M0 0l-13 -6v12Z" fill="#be9aff"/>
+<g transform="translate(561 445)"><rect y="5" width="258" height="56" rx="9" fill="#070b11"/><rect width="258" height="56" rx="9" fill="#162132" stroke="#79abff" stroke-width="1.5"/></g>
+<text x="690" y="480" text-anchor="middle" font-size="20" font-weight="600" fill="#edf2fa">useMarketData</text>
+<path d="M532 473H551" stroke="#79abff" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="2.6"/>
+<path transform="translate(560 473) rotate(0)" d="M0 0l-13 -6v12Z" fill="#79abff"/>
+<g transform="translate(886 445)"><rect y="5" width="270" height="56" rx="9" fill="#070b11"/><rect width="270" height="56" rx="9" fill="#162132" stroke="#be9aff" stroke-width="1.5"/></g>
+<text x="1021" y="480" text-anchor="middle" font-size="20" font-weight="600" fill="#edf2fa">api.ts</text>
+<path d="M819 473H876" stroke="#be9aff" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="2.6"/>
+<path transform="translate(885 473) rotate(0)" d="M0 0l-13 -6v12Z" fill="#be9aff"/>
+<g transform="translate(561 582)"><rect y="5" width="258" height="56" rx="9" fill="#070b11"/><rect width="258" height="56" rx="9" fill="#162132" stroke="#79abff" stroke-width="1.5"/></g>
+<text x="690" y="617" text-anchor="middle" font-size="20" font-weight="600" fill="#edf2fa">useMarketTrades</text>
+<path d="M271 610H289" stroke="#39d5ac" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="2.6"/>
+<path transform="translate(298 610) rotate(0)" d="M0 0l-13 -6v12Z" fill="#39d5ac"/>
+<g transform="translate(299 582)"><rect y="5" width="206" height="56" rx="9" fill="#070b11"/><rect width="206" height="56" rx="9" fill="#162132" stroke="#39d5ac" stroke-width="1.5"/></g>
+<text x="402" y="617" text-anchor="middle" font-size="20" font-weight="600" fill="#edf2fa">MarketTrades</text>
+<path d="M505 610H551" stroke="#79abff" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="2.6"/>
+<path transform="translate(560 610) rotate(0)" d="M0 0l-13 -6v12Z" fill="#79abff"/>
+<g transform="translate(561 688)"><rect y="5" width="258" height="56" rx="9" fill="#070b11"/><rect width="258" height="56" rx="9" fill="#162132" stroke="#79abff" stroke-width="1.5"/></g>
+<text x="690" y="723" text-anchor="middle" font-size="20" font-weight="600" fill="#edf2fa">useOrderBook</text>
+<path d="M271 716H289" stroke="#39d5ac" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="2.6"/>
+<path transform="translate(298 716) rotate(0)" d="M0 0l-13 -6v12Z" fill="#39d5ac"/>
+<g transform="translate(299 688)"><rect y="5" width="206" height="56" rx="9" fill="#070b11"/><rect width="206" height="56" rx="9" fill="#162132" stroke="#39d5ac" stroke-width="1.5"/></g>
+<text x="402" y="723" text-anchor="middle" font-size="20" font-weight="600" fill="#edf2fa">OrderBook</text>
+<path d="M505 716H551" stroke="#79abff" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="2.6"/>
+<path transform="translate(560 716) rotate(0)" d="M0 0l-13 -6v12Z" fill="#79abff"/>
+<path d="M505 320H532M532 202V473" stroke="#79abff" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="2.6"/>
+<g transform="translate(886 370)"><rect y="5" width="270" height="56" rx="9" fill="#070b11"/><rect width="270" height="56" rx="9" fill="#162132" stroke="#be9aff" stroke-width="1.5"/></g>
+<text x="1021" y="405" text-anchor="middle" font-size="20" font-weight="600" fill="#edf2fa">chartIndicators.ts</text>
+<path d="M841 473V398H874" stroke="#be9aff" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="2.6"/>
+<path transform="translate(885 398) rotate(0)" d="M0 0l-13 -6v12Z" fill="#be9aff"/>
+<g transform="translate(886 527)"><rect y="5" width="270" height="166" rx="9" fill="#070b11"/><rect width="270" height="166" rx="9" fill="#162132" stroke="#be9aff" stroke-width="1.5"/></g>
+<text x="1021" y="606" text-anchor="middle" font-size="20" font-weight="600" fill="#edf2fa">socket.ts</text>
+<text x="1021" y="632" text-anchor="middle" font-size="18" font-weight="500" fill="#be9aff">Socket.IO client</text>
+<path d="M862 473V559H874" stroke="#be9aff" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="2.6"/>
+<path transform="translate(885 559) rotate(0)" d="M0 0l-13 -6v12Z" fill="#be9aff"/>
+<path d="M819 610H876" stroke="#be9aff" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="2.6"/>
+<path transform="translate(885 610) rotate(0)" d="M0 0l-13 -6v12Z" fill="#be9aff"/>
+<path d="M819 716H854V661H874" stroke="#be9aff" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="2.6"/>
+<path transform="translate(885 661) rotate(0)" d="M0 0l-13 -6v12Z" fill="#be9aff"/>
+<path d="M271 539H551" stroke="#79abff" fill="none" stroke-width="2.6"/>
+<path transform="translate(560 539)" d="M0 0l-13 -6v12Z" fill="#79abff"/>
+<rect x="561" y="515" width="258" height="48" rx="9" fill="#162132" stroke="#79abff" stroke-width="1.5"/>
+<text x="690" y="546" text-anchor="middle" font-size="20" font-weight="600" fill="#edf2fa">useMarketSelection</text>
+<path d="M819 539H833V473" fill="none" stroke="#be9aff" stroke-width="2.6" stroke-linejoin="round"/>
 </svg>

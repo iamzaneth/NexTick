@@ -1,5 +1,7 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 
+import Dropdown from '../../shared/Dropdown';
+import { useVisibleRows } from '../../shared/market/useVisibleRows';
 import { useOrderBook } from './useOrderBook';
 import type { OrderBookLevel, OrderBookView } from '../../shared/market/orderBook';
 import { buildDisplayLevels } from './displayLevels';
@@ -18,11 +20,18 @@ import {
 
 interface OrderBookProps {
   symbol: string;
+  onReady?: () => void;
   visibleLevels?: number;
 }
 
-export default function OrderBook({ symbol, visibleLevels = 12 }: OrderBookProps) {
+export default function OrderBook({ symbol, onReady, visibleLevels = 12 }: OrderBookProps) {
   const { snapshot, lastTrade, status } = useOrderBook(symbol);
+  const hasSnapshot = snapshot !== null;
+  useEffect(() => {
+    if (hasSnapshot) {
+      onReady?.();
+    }
+  }, [hasSnapshot, onReady]);
   const [view, setView] = useState<OrderBookView>('both');
   const referencePrice = lastTrade?.price ?? snapshot?.asks[0]?.price ?? snapshot?.bids[0]?.price;
   const priceStepOptions = useMemo(() => getPriceStepOptions(referencePrice), [referencePrice]);
@@ -58,45 +67,42 @@ export default function OrderBook({ symbol, visibleLevels = 12 }: OrderBookProps
   const totalAskLiquidity =
     snapshot?.asks.reduce((total, level) => total + level.price * level.quantity, 0) ?? 0;
   const totalLiquidity = totalBidLiquidity + totalAskLiquidity;
-  const buyRatio = totalLiquidity > 0 ? (totalBidLiquidity / totalLiquidity) * 100 : 50;
+  const buyRatio = totalLiquidity > 0 ? (totalBidLiquidity / totalLiquidity) * 100 : null;
 
   return (
     <section
-      className="flex h-full min-h-0 flex-col bg-[#0b0f16] text-[#eaecef]"
+      className="flex h-full min-h-0 flex-col bg-(--panel) text-(--ink)"
       aria-label={`${symbol} order book`}
     >
-      <header className="flex h-12 shrink-0 items-center border-b-2 border-[#3f4654] px-4">
-        <div className="min-w-0">
-          <h2 className="truncate text-sm font-semibold tracking-tight">Order Book</h2>
-        </div>
+      <header className="table-heading">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M3 5h3m4 0h11M3 12h3m4 0h8M3 19h3m4 0h6" />
+        </svg>
+        <h2>Order Book</h2>
       </header>
 
-      <div className="flex h-11 shrink-0 items-center justify-between border-b border-[#171c24] px-3">
+      <div className="flex h-11 shrink-0 items-center justify-between border-b border-(--line) px-3">
         <div className="flex items-center gap-1" role="group" aria-label="Order book view">
           <ViewButton view="both" activeView={view} onChange={setView} />
           <ViewButton view="bids" activeView={view} onChange={setView} />
           <ViewButton view="asks" activeView={view} onChange={setView} />
         </div>
 
-        <label className="relative flex items-center">
-          <span className="sr-only">Price grouping</span>
-          <select
-            value={priceStepIndex}
-            onChange={(event) => setPriceStepIndex(Number(event.target.value))}
-            className="h-7 cursor-pointer appearance-none rounded-md border border-[#252c37] bg-[#121720] py-0 pl-2.5 pr-7 text-[11px] font-medium text-[#c5cad3] outline-none transition-colors hover:border-[#3b4656] focus:border-[#4f8fe8]"
-            title="Price grouping"
-          >
-            {priceStepOptions.map((step, index) => (
-              <option key={step} value={index}>
-                {step.toFixed(getDecimalPlaces(step))}
-              </option>
-            ))}
-          </select>
-          <ChevronDownIcon />
-        </label>
+        <Dropdown
+          className="price-grouping"
+          align="end"
+          label="Price grouping"
+          title="Price grouping"
+          value={priceStepIndex}
+          onChange={setPriceStepIndex}
+          options={priceStepOptions.map((step, index) => ({
+            value: index,
+            label: step.toFixed(getDecimalPlaces(step)),
+          }))}
+        />
       </div>
 
-      <div className="grid h-7 shrink-0 grid-cols-[1.1fr_0.85fr_0.95fr] items-center gap-2 px-3 text-[10px] font-medium text-[#687386]">
+      <div className="grid h-8 shrink-0 grid-cols-[1fr_1fr_0.9fr] items-center gap-2 px-3 text-[11px] font-medium text-(--muted)">
         <span>Price ({quoteAsset})</span>
         <span className="text-right">Amount ({baseAsset})</span>
         <span className="text-right">Sum ({quoteAsset})</span>
@@ -152,32 +158,38 @@ function OrderBookSide({
   alignToBottom = false,
   emptyLabel,
 }: OrderBookSideProps) {
+  const { ref, count } = useVisibleRows(20);
+  const rows = alignToBottom
+    ? levels.slice(Math.max(0, levels.length - count))
+    : levels.slice(0, count);
+
   if (levels.length === 0) {
     return (
       <div
+        ref={ref}
         className={`relative flex min-h-0 flex-1 flex-col overflow-hidden ${alignToBottom ? 'justify-end' : 'justify-start'}`}
       >
         {SKELETON_ROW_WIDTHS.map(([priceWidth, sizeWidth, totalWidth], index) => (
           <div
             key={index}
-            className="grid min-h-5 max-h-7 flex-1 animate-pulse grid-cols-[1.1fr_0.85fr_0.95fr] items-center gap-2 px-3"
+            className="grid min-h-5 max-h-7 flex-1 animate-pulse grid-cols-[1fr_1fr_0.9fr] items-center gap-2 px-3"
           >
             <span
-              className="h-1.5 rounded-full bg-[#252c36]/70"
+              className="h-1.5 rounded-full bg-(--line)/70"
               style={{ width: `${priceWidth}%` }}
             />
             <span
-              className="ml-auto h-1.5 rounded-full bg-[#222933]/60"
+              className="ml-auto h-1.5 rounded-full bg-(--line)/60"
               style={{ width: `${sizeWidth}%` }}
             />
             <span
-              className="ml-auto h-1.5 rounded-full bg-[#202731]/50"
+              className="ml-auto h-1.5 rounded-full bg-(--line)/50"
               style={{ width: `${totalWidth}%` }}
             />
           </div>
         ))}
-        <span className="absolute left-1/2 top-1/2 flex -translate-x-1/2 -translate-y-1/2 items-center gap-2 whitespace-nowrap rounded-full border border-[#252c37] bg-[#0b0f16]/90 px-2.5 py-1 text-[10px] text-[#657184]">
-          <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#4b5565]" />
+        <span className="absolute left-1/2 top-1/2 flex -translate-x-1/2 -translate-y-1/2 items-center gap-2 whitespace-nowrap rounded-full border border-(--line) bg-(--panel)/90 px-2.5 py-1 text-[11px] text-(--secondary)">
+          <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-(--muted)" />
           {emptyLabel}
         </span>
       </div>
@@ -186,28 +198,29 @@ function OrderBookSide({
 
   return (
     <div
+      ref={ref}
       className={`flex min-h-0 flex-1 flex-col overflow-hidden ${alignToBottom ? 'justify-end' : 'justify-start'}`}
     >
-      {levels.map((level) => (
+      {rows.map((level) => (
         <div
           key={level.price}
-          className="group relative grid min-h-5 flex-1 grid-cols-[1.1fr_0.85fr_0.95fr] items-center gap-2 overflow-hidden px-3 text-[11px] leading-none transition-colors hover:bg-white/[0.035]"
+          className="group relative grid min-h-5 max-h-8 flex-1 grid-cols-[1fr_1fr_0.9fr] items-center gap-2 overflow-hidden px-3 text-xs leading-none transition-colors hover:bg-white/[0.035]"
         >
           <span
             className={`pointer-events-none absolute inset-y-[1px] right-0 transition-[width] duration-150 ${
-              side === 'asks' ? 'bg-[#f04455]/10' : 'bg-[#20b486]/10'
+              side === 'asks' ? 'bg-(--down)/12' : 'bg-(--up)/12'
             }`}
             style={{ width: `${Math.max(2, level.depthPercent)}%` }}
           />
           <span
-            className={`relative font-medium ${side === 'asks' ? 'text-[#f15b6c]' : 'text-[#24c28f]'}`}
+            className={`relative font-medium ${side === 'asks' ? 'text-(--down)' : 'text-(--up)'}`}
           >
             {formatPrice(level.price, priceStep)}
           </span>
-          <span className="relative text-right text-[#d6dae1]">
+          <span className="relative text-right text-(--secondary)">
             {formatQuantity(level.quantity)}
           </span>
-          <span className="relative text-right text-[#8c95a4]">
+          <span className="relative text-right text-(--muted)">
             {formatCompactQuote(level.cumulativeQuote)}
           </span>
         </div>
@@ -236,10 +249,10 @@ interface MarketPriceProps {
 
 function MarketPrice({ price, direction, spread, spreadPercent }: MarketPriceProps) {
   return (
-    <div className="flex h-[54px] shrink-0 items-center justify-between border-y border-[#1c222c] bg-[#0e1218] px-3">
+    <div className="flex h-[50px] shrink-0 items-center justify-between border-y border-(--line) bg-(--raised) px-3">
       <p
-        className={`flex min-w-0 items-center gap-1.5 truncate text-[15px] font-semibold tracking-tight ${
-          direction === 'up' ? 'text-[#24c28f]' : 'text-[#f15b6c]'
+        className={`flex min-w-0 items-center gap-1.5 truncate text-[17px] font-semibold tracking-tight ${
+          price === null ? 'text-(--muted)' : direction === 'up' ? 'text-(--up)' : 'text-(--down)'
         }`}
       >
         <span>{price === null ? '—' : formatLastPrice(price)}</span>
@@ -247,10 +260,10 @@ function MarketPrice({ price, direction, spread, spreadPercent }: MarketPricePro
       </p>
 
       <div className="text-right">
-        <p className="text-[10px] font-medium text-[#9ba4b2]">
+        <p className="text-[11px] font-medium text-(--secondary)">
           {spread === null || price === null ? '—' : formatSpread(spread, price)}
         </p>
-        <p className="text-[9px] text-[#596474]">
+        <p className="text-[11px] text-(--muted)">
           Spread {spreadPercent === null ? '—' : formatSpreadPercent(spreadPercent)}
         </p>
       </div>
@@ -258,24 +271,32 @@ function MarketPrice({ price, direction, spread, spreadPercent }: MarketPricePro
   );
 }
 
-function OrderBookBalance({ buyRatio }: { buyRatio: number }) {
+function OrderBookBalance({ buyRatio }: { buyRatio: number | null }) {
+  if (buyRatio === null) {
+    return (
+      <footer className="flex h-11 shrink-0 items-center justify-between border-t border-(--line) px-3 text-xs text-(--muted)">
+        <span>Buy —</span>
+        <span>Sell —</span>
+      </footer>
+    );
+  }
   const normalizedBuyRatio = Math.min(100, Math.max(0, buyRatio));
 
   return (
     <footer
-      className="h-10 shrink-0 border-t border-[#1c222c] px-3 pt-2"
+      className="h-11 shrink-0 border-t border-(--line) px-3 pt-2"
       title="Buy and sell liquidity across the top 20 order-book levels"
     >
-      <div className="mb-1 flex items-center justify-between text-[9px] font-semibold">
-        <span className="text-[#24c28f]">Buy {normalizedBuyRatio.toFixed(0)}%</span>
-        <span className="text-[#f15b6c]">Sell {(100 - normalizedBuyRatio).toFixed(0)}%</span>
+      <div className="mb-1 flex items-center justify-between text-[11px] font-semibold">
+        <span className="text-(--up)">Buy {normalizedBuyRatio.toFixed(0)}%</span>
+        <span className="text-(--down)">Sell {(100 - normalizedBuyRatio).toFixed(0)}%</span>
       </div>
-      <div className="flex h-1 overflow-hidden rounded-full bg-[#1c222c]">
+      <div className="flex h-1 overflow-hidden rounded-full bg-(--line)">
         <span
-          className="bg-[#24c28f] transition-[width] duration-300"
+          className="bg-(--up) transition-[width] duration-300"
           style={{ width: `${normalizedBuyRatio}%` }}
         />
-        <span className="flex-1 bg-[#f15b6c]" />
+        <span className="flex-1 bg-(--down)" />
       </div>
     </footer>
   );
@@ -298,10 +319,10 @@ function ViewButton({ view, activeView, onChange }: ViewButtonProps) {
     <button
       type="button"
       onClick={() => onChange(view)}
-      className={`flex h-7 w-7 items-center justify-center rounded-md transition-colors ${
+      className={`flex h-8 w-8 items-center justify-center rounded-md transition-colors ${
         activeView === view
-          ? 'bg-[#1a2431] text-[#dfe5ee]'
-          : 'text-[#5e6979] hover:bg-[#141a22] hover:text-[#9aa5b4]'
+          ? 'bg-(--selected) text-(--accent)'
+          : 'text-(--muted) hover:bg-(--raised) hover:text-(--ink)'
       }`}
       aria-label={labels[view]}
       title={labels[view]}
@@ -326,7 +347,7 @@ function BookViewIcon({ view }: { view: OrderBookView }) {
               width="3"
               height="1.5"
               rx="0.5"
-              fill={isAsk ? '#f15b6c' : '#24c28f'}
+              fill={isAsk ? 'var(--down)' : 'var(--up)'}
             />
             <rect
               x="5.5"
@@ -339,25 +360,6 @@ function BookViewIcon({ view }: { view: OrderBookView }) {
           </g>
         );
       })}
-    </svg>
-  );
-}
-
-function ChevronDownIcon() {
-  return (
-    <svg
-      className="pointer-events-none absolute right-2 h-3 w-3 text-[#687386]"
-      viewBox="0 0 12 12"
-      fill="none"
-      aria-hidden="true"
-    >
-      <path
-        d="m3 4.5 3 3 3-3"
-        stroke="currentColor"
-        strokeWidth="1.3"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
     </svg>
   );
 }

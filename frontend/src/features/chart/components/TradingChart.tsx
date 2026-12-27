@@ -1,30 +1,43 @@
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 
 import { useMarketData } from '../hooks/useMarketData';
 import IndicatorLegend from '../indicators/components/IndicatorLegend';
+import MarketSummary from './MarketSummary';
 import ChartFilterBar from './ChartFilterBar';
 import OhlcvTooltip from './OhlcvTooltip';
 import ScrollToLatestButton from './ScrollToLatestButton';
 import VisibleExtremaOverlay from './VisibleExtremaOverlay';
 import { DEFAULT_INDICATOR_SETTINGS } from '../model/chartConstants';
-import { SUPPORTED_INTERVALS, SUPPORTED_SYMBOLS } from '../../../shared/market/markets';
+import { useCompactLayout } from '../../../shared/useCompactLayout';
+import type { FormattedCandle } from '../../../shared/market/candles';
 import { useTradingChartSetup } from '../hooks/useTradingChartSetup';
 import { useTradingChartState } from '../hooks/useTradingChartState';
 
 const COLLAPSED_LEGEND_HEIGHT = 28;
 const OHLCV_LEGEND_TOP = 4;
-const LEGEND_VERTICAL_GAP = 2;
+const LEGEND_VERTICAL_GAP = 4;
 
 interface TradingChartProps {
-  symbol?: string;
-  onSymbolChange?: (symbol: string) => void;
+  expanded: boolean;
+  onToggleExpand: () => void;
+  symbol: string;
+  interval: string;
+  initialHistory?: FormattedCandle[];
+  onSymbolChange: (symbol: string) => void;
+  onIntervalChange: (interval: string) => void;
 }
 
 export default function TradingChart({
-  symbol: controlledSymbol,
+  expanded,
+  onToggleExpand,
+  symbol,
+  interval,
+  initialHistory,
   onSymbolChange,
+  onIntervalChange,
 }: TradingChartProps) {
   const [ohlcvLegendHeight, setOhlcvLegendHeight] = useState(COLLAPSED_LEGEND_HEIGHT);
+  const compact = useCompactLayout();
   const chartState = useTradingChartState();
   const {
     chartContainerRef,
@@ -36,9 +49,8 @@ export default function TradingChart({
     latestCandleRef,
     candleHistoryRef,
     isChartReady,
-    symbol: chartSymbol,
-    interval,
     legendData,
+    latestCandle,
     visiblePriceExtrema,
     marketDataVersion,
     indicatorSettings,
@@ -48,8 +60,6 @@ export default function TradingChart({
     hiddenIndicatorGroups,
     paneLayouts,
     indicatorSettingsWindow,
-    setSymbol: setChartSymbol,
-    setInterval,
     setIsChartReady,
     setLegendData,
     setHoverIndicatorValues,
@@ -64,8 +74,10 @@ export default function TradingChart({
     handleOpenIndicatorSettingsWindow,
     handleChartViewSettingsChange,
   } = chartState;
-  const symbol = controlledSymbol ?? chartSymbol;
-  const handleSymbolChange = onSymbolChange ?? setChartSymbol;
+  const closeSettings = useCallback(
+    () => setIndicatorSettingsWindow(null),
+    [setIndicatorSettingsWindow],
+  );
 
   useTradingChartSetup({
     chartContainerRef,
@@ -79,6 +91,7 @@ export default function TradingChart({
     indicatorSettings: chartIndicatorSettings,
     chartViewSettings,
     marketDataVersion,
+    marketKey: symbol + ':' + interval,
     setIsChartReady,
     setLegendData,
     setHoverIndicatorValues,
@@ -87,7 +100,7 @@ export default function TradingChart({
     onChartViewSettingsChange: handleChartViewSettingsChange,
   });
 
-  useMarketData(
+  const status = useMarketData(
     chartInstanceRef,
     candlestickSeriesRef,
     volumeSeriesRef,
@@ -102,24 +115,54 @@ export default function TradingChart({
     handleIndicatorValuesChange,
     handleCandleHistoryChange,
     isChartReady,
+    initialHistory,
   );
 
   return (
-    <div className="h-full flex flex-col bg-[#0b0f16] overflow-hidden">
-      <ChartFilterBar
+    <>
+      <MarketSummary
         symbol={symbol}
         interval={interval}
-        supportedSymbols={SUPPORTED_SYMBOLS}
-        supportedIntervals={SUPPORTED_INTERVALS}
-        onSymbolChange={handleSymbolChange}
-        onIntervalChange={setInterval}
-        onOpenIndicatorSettings={() => handleOpenIndicatorSettingsWindow(null)}
+        candle={latestCandle}
+        status={status}
+        onSymbolChange={onSymbolChange}
       />
-
-      <div className="min-h-0 flex flex-1">
-        <div className="relative min-h-[280px] flex-1 overflow-hidden bg-[#0b0f16] sm:min-h-90">
+      <section data-panel="chart" aria-label={symbol + ' chart'}>
+        <ChartFilterBar
+          interval={interval}
+          onIntervalChange={onIntervalChange}
+          onOpenIndicatorSettings={() => handleOpenIndicatorSettingsWindow(null)}
+          expanded={expanded}
+          onToggleExpand={onToggleExpand}
+        />
+        <div className="chart-viewport relative min-h-0 flex-1 overflow-hidden">
+          {!latestCandle && (
+            <div className="empty-chart" role="status">
+              <svg
+                viewBox="0 0 40 40"
+                width="40"
+                height="40"
+                stroke="currentColor"
+                fill="none"
+                strokeWidth="2"
+                strokeLinecap="round"
+                aria-hidden="true"
+              >
+                <path d="M8 9v5m0 12v5M5 14h6v12H5zM20 3v4m0 12v6M17 7h6v12h-6zM32 12v6m0 12v5M29 18h6v12h-6z" />
+              </svg>
+              <strong>Waiting for candles</strong>
+              <span>
+                {symbol} · {interval}
+              </span>
+            </div>
+          )}
           {legendData && (
-            <OhlcvTooltip legendData={legendData} onHeightChange={setOhlcvLegendHeight} />
+            <OhlcvTooltip
+              key={compact ? 'compact' : 'wide'}
+              defaultOpen={!compact}
+              legendData={legendData}
+              onHeightChange={setOhlcvLegendHeight}
+            />
           )}
 
           <div ref={chartContainerRef} className="nextick-chart w-full h-full" />
@@ -127,7 +170,7 @@ export default function TradingChart({
           {visiblePriceExtrema && <VisibleExtremaOverlay extrema={visiblePriceExtrema} />}
 
           <IndicatorLegend
-            settings={indicatorSettings}
+            settings={latestCandle ? indicatorSettings : []}
             allSettings={indicatorSettings}
             allDefaultSettings={DEFAULT_INDICATOR_SETTINGS}
             values={visibleIndicatorValues}
@@ -138,15 +181,20 @@ export default function TradingChart({
             onToggleGroupVisibility={handleToggleIndicatorGroupVisibility}
             onDismissGroup={handleDismissIndicatorGroup}
             onOpenSettingsWindow={handleOpenIndicatorSettingsWindow}
-            onCloseSettingsWindow={() => setIndicatorSettingsWindow(null)}
+            onCloseSettingsWindow={closeSettings}
             onApplySettings={handleApplyIndicatorSettings}
           />
 
-          <ScrollToLatestButton
-            onClick={() => chartInstanceRef.current?.timeScale().scrollToPosition(10, false)}
-          />
+          {latestCandle && (
+            <ScrollToLatestButton
+              onClick={() => {
+                const scale = chartInstanceRef.current?.timeScale();
+                scale?.scrollToPosition(scale.options().rightOffset, false);
+              }}
+            />
+          )}
         </div>
-      </div>
-    </div>
+      </section>
+    </>
   );
 }

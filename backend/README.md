@@ -10,7 +10,7 @@ exposes dependency health and Python worker telemetry.
 
 Open [Swagger UI](http://localhost:3000/api/docs) to try the endpoints.
 
-![Swagger UI listing the NexTick application and candle endpoints](../docs/media/screenshots/swagger.png)
+![NexTick Swagger UI with the four GET endpoints and the candle response schemas](../docs/media/screenshots/swagger.png)
 
 | GET path    | Result                                                                              |
 | ----------- | ----------------------------------------------------------------------------------- |
@@ -33,7 +33,7 @@ The response contains `success`, `symbol`, `interval`, `count` and `data`. Each 
 timestamp, symbol, interval, open, high, low, close and volume. The latest candle can still be open.
 Only the socket payload includes `is_final`.
 
-![Using Try it out to request one BTCUSDT candle and inspect the HTTP 200 response](../docs/media/demos/candles-api.gif)
+![Selecting 1m and a limit of 1 in Swagger, then inspecting the HTTP 200 response for BTCUSDT](../docs/media/demos/candles-api.gif)
 
 ## Socket.IO
 

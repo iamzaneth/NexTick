@@ -1,60 +1,97 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="930" viewBox="0 0 1200 930" font-family="Segoe UI, Arial, sans-serif" role="img" aria-labelledby="heading">
 <title id="heading">NexTick — Chart history and live updates</title>
 <defs>
-<linearGradient id="bg" x2=".7" y2="1"><stop stop-color="#344f6a"/><stop offset="1" stop-color="#23354f"/></linearGradient>
-<pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="12" cy="12" r="1" fill="#bbd1ef" opacity=".15"/></pattern>
+<linearGradient id="bg" x2=".7" y2="1"><stop stop-color="#101620"/><stop offset="1" stop-color="#090d14"/></linearGradient>
+<pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="12" cy="12" r="1" fill="#64748b" opacity=".13"/></pattern>
 </defs>
 <rect width="1200" height="930" fill="url(#bg)"/><rect width="1200" height="930" fill="url(#grid)"/>
-<path d="M34 57l22 -10 22 10 -22 10Z" stroke="#75f4d1" fill="#395976" stroke-width="2"/><path d="M34 48l22 -10 22 10 -22 10Z" stroke="#75f4d1" fill="#395976" stroke-width="2"/><path d="M34 39l22 -10 22 10 -22 10Z" stroke="#75f4d1" fill="#395976" stroke-width="2"/><text x="97" y="60" text-anchor="start" font-size="30" font-weight="700" fill="#f6fbff">NexTick</text>
-<text x="247" y="60" text-anchor="start" font-size="30" font-weight="600" fill="#f6fbff">Chart history and live updates</text>
-<text x="1160" y="58" text-anchor="end" font-size="18" font-weight="600" fill="#75f4d1">USEMARKETDATA</text>
-<path d="M40 91H1160" stroke="#7893ad" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="1"/>
-<path d="M61 151v79" stroke="#93aec6" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="2"/>
-<circle cx="61" cy="151" r="19" fill="#98dcff"/><text x="61" y="157" text-anchor="middle" font-size="17" font-weight="700" fill="#21344b">01</text>
-<text x="104" y="158" text-anchor="start" font-size="20" font-weight="650" fill="#98dcff">Chart reset</text>
-<text x="360" y="158" text-anchor="start" font-size="20" font-weight="500" fill="#f6fbff">Clear candle, volume and indicator series for the previous selection.</text>
-<path d="M104 191H1160" stroke="#55728d" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="1"/>
-<path d="M61 230v79" stroke="#93aec6" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="2"/>
-<circle cx="61" cy="230" r="19" fill="#98dcff"/><text x="61" y="236" text-anchor="middle" font-size="17" font-weight="700" fill="#21344b">02</text>
-<text x="104" y="237" text-anchor="start" font-size="20" font-weight="650" fill="#98dcff">Socket.IO listeners</text>
-<text x="360" y="237" text-anchor="start" font-size="20" font-weight="500" fill="#f6fbff">Listen for kline_update events and connection status changes.</text>
-<path d="M104 270H1160" stroke="#55728d" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="1"/>
-<path d="M61 309v79" stroke="#93aec6" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="2"/>
-<circle cx="61" cy="309" r="19" fill="#98dcff"/><text x="61" y="315" text-anchor="middle" font-size="17" font-weight="700" fill="#21344b">03</text>
-<text x="104" y="316" text-anchor="start" font-size="20" font-weight="650" fill="#98dcff">join_kline_room</text>
-<text x="360" y="316" text-anchor="start" font-size="20" font-weight="500" fill="#f6fbff">Subscribe to the symbol and interval before fetching history.</text>
-<path d="M104 349H1160" stroke="#55728d" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="1"/>
-<path d="M61 388v79" stroke="#93aec6" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="2"/>
-<circle cx="61" cy="388" r="19" fill="#98dcff"/><text x="61" y="394" text-anchor="middle" font-size="17" font-weight="700" fill="#21344b">04</text>
-<text x="104" y="395" text-anchor="start" font-size="20" font-weight="650" fill="#98dcff">GET /candles</text>
-<text x="360" y="395" text-anchor="start" font-size="20" font-weight="500" fill="#f6fbff">Request up to 2,000 candles while socket updates can arrive.</text>
-<path d="M104 428H1160" stroke="#55728d" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="1"/>
-<path d="M61 467v79" stroke="#93aec6" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="2"/>
-<circle cx="61" cy="467" r="19" fill="#98dcff"/><text x="61" y="473" text-anchor="middle" font-size="17" font-weight="700" fill="#21344b">05</text>
-<text x="104" y="474" text-anchor="start" font-size="20" font-weight="650" fill="#98dcff">REST and Socket.IO</text>
-<text x="360" y="474" text-anchor="start" font-size="20" font-weight="500" fill="#f6fbff">History and room replay can contain the same timestamps.</text>
-<path d="M104 507H1160" stroke="#55728d" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="1"/>
-<path d="M61 546v79" stroke="#93aec6" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="2"/>
-<circle cx="61" cy="546" r="19" fill="#75f4d1"/><text x="61" y="552" text-anchor="middle" font-size="17" font-weight="700" fill="#21344b">06</text>
-<text x="104" y="553" text-anchor="start" font-size="20" font-weight="650" fill="#75f4d1">useMarketData</text>
-<text x="360" y="553" text-anchor="start" font-size="20" font-weight="500" fill="#f6fbff">Validate rows, convert times to seconds and merge by timestamp.</text>
-<path d="M104 586H1160" stroke="#55728d" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="1"/>
-<path d="M61 625v79" stroke="#93aec6" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="2"/>
-<circle cx="61" cy="625" r="19" fill="#75f4d1"/><text x="61" y="631" text-anchor="middle" font-size="17" font-weight="700" fill="#21344b">07</text>
-<text x="104" y="632" text-anchor="start" font-size="20" font-weight="650" fill="#75f4d1">Lightweight Charts</text>
-<text x="360" y="632" text-anchor="start" font-size="20" font-weight="500" fill="#f6fbff">Set candle and volume series and recalculate indicators.</text>
-<path d="M104 665H1160" stroke="#55728d" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="1"/>
-<path d="M61 704v36" stroke="#93aec6" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="2"/>
-<circle cx="61" cy="704" r="19" fill="#75f4d1"/><text x="61" y="710" text-anchor="middle" font-size="17" font-weight="700" fill="#21344b">08</text>
-<text x="104" y="711" text-anchor="start" font-size="20" font-weight="650" fill="#75f4d1">Live updates</text>
-<text x="360" y="711" text-anchor="start" font-size="20" font-weight="500" fill="#f6fbff">Choose an update method based on the incoming timestamp.</text>
-<path d="M104 744H1160" stroke="#55728d" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="1"/>
-<path d="M61 740H25V862H42M25 783H42" stroke="#ffda91" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="2"/>
-<circle cx="61" cy="783" r="19" fill="#ffda91"/><text x="61" y="789" text-anchor="middle" font-size="17" font-weight="700" fill="#21344b">A</text>
-<text x="104" y="790" text-anchor="start" font-size="20" font-weight="650" fill="#ffda91">Latest candle</text>
-<text x="360" y="790" text-anchor="start" font-size="20" font-weight="500" fill="#f6fbff">Use series.update for a new or revised candle at the tail.</text>
-<path d="M104 823H1160" stroke="#55728d" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="1"/>
-<circle cx="61" cy="862" r="19" fill="#ffda91"/><text x="61" y="868" text-anchor="middle" font-size="17" font-weight="700" fill="#21344b">B</text>
-<text x="104" y="869" text-anchor="start" font-size="20" font-weight="650" fill="#ffda91">Earlier candle</text>
-<text x="360" y="869" text-anchor="start" font-size="20" font-weight="500" fill="#f6fbff">Use setData for an earlier insert or revision and preserve the visible range.</text>
+<g transform="translate(36 20) scale(.78)" fill="none">
+<defs>
+    <linearGradient id="sky" x1="4" y1="33" x2="35" y2="2" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#285DF0"/>
+      <stop offset="1" stop-color="#79ABFF"/>
+    </linearGradient>
+    <linearGradient id="blue" x1="27" y1="59" x2="57" y2="12" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#1B48D9"/>
+      <stop offset="0.5" stop-color="#3987FF"/>
+      <stop offset="1" stop-color="#A4D8FF"/>
+    </linearGradient>
+    <linearGradient id="fold" x1="10" y1="51" x2="24" y2="26" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#1130A3"/>
+      <stop offset="1" stop-color="#3162D5"/>
+    </linearGradient>
+    <linearGradient id="fin" x1="38" y1="59" x2="60" y2="36" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#2661EC"/>
+      <stop offset="1" stop-color="#79ABFF"/>
+    </linearGradient>
+    <linearGradient id="glint" x1="42" y1="41" x2="61" y2="11" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#163EBD"/>
+      <stop offset="1" stop-color="#5BA3FF"/>
+    </linearGradient>
+    <linearGradient id="top" x1="32" y1="2" x2="34" y2="26" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#B2DDFF"/>
+      <stop offset="1" stop-color="#79ABFF"/>
+    </linearGradient>
+  </defs>
+  <path fill="#090D14" d="M4 18 32 2 56.5 16 60 22V46L32 62 4 46Z"/>
+  <path fill="url(#sky)" d="M4 18 32 2 48.55 11.45 34 26 24 16 4 36Z"/>
+  <path fill="url(#blue)" d="M4 46 24 26 34 36 63 7 54 32 26.91 59.09Z"/>
+  <path fill="url(#fold)" d="M4 46 24 26 26.91 59.09Z"/>
+  <path fill="url(#fin)" d="M36.67 59.33 60 36V46Z"/>
+  <path fill="url(#glint)" d="M26.91 59.09 63 7 54 32Z"/>
+  <path fill="url(#top)" d="M24 16 32 2 48.55 11.45 34 26Z"/>
+</g>
+<text x="96" y="56" font-size="32" font-weight="700" letter-spacing="-.8" fill="#edf2fa">Nex<tspan fill="#79abff">Tick</tspan></text>
+<path d="M225 30V62" stroke="#414854" stroke-width="1.5"/>
+<text x="246" y="55" text-anchor="start" font-size="27" font-weight="600" fill="#edf2fa">Chart history and live updates</text>
+<text x="1160" y="53" letter-spacing="1.5" text-anchor="end" font-size="18" font-weight="600" fill="#79abff">CHART</text>
+<path d="M40 91H1160" stroke="#344154" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="1"/>
+<path d="M61 151v79" stroke="#414f63" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="2"/>
+<circle cx="61" cy="151" r="19" fill="#79abff"/><text x="61" y="157" text-anchor="middle" font-size="17" font-weight="700" fill="#090d14">01</text>
+<text x="104" y="158" text-anchor="start" font-size="20" font-weight="650" fill="#79abff">Market selection</text>
+<text x="360" y="158" text-anchor="start" font-size="20" font-weight="500" fill="#edf2fa">Keep the current chart visible while the next selection loads.</text>
+<path d="M104 191H1160" stroke="#2a313c" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="1"/>
+<path d="M61 230v79" stroke="#414f63" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="2"/>
+<circle cx="61" cy="230" r="19" fill="#79abff"/><text x="61" y="236" text-anchor="middle" font-size="17" font-weight="700" fill="#090d14">02</text>
+<text x="104" y="237" text-anchor="start" font-size="20" font-weight="650" fill="#79abff">Socket.IO listeners</text>
+<text x="360" y="237" text-anchor="start" font-size="20" font-weight="500" fill="#edf2fa">Listen for kline_update events and connection status changes.</text>
+<path d="M104 270H1160" stroke="#2a313c" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="1"/>
+<path d="M61 309v79" stroke="#414f63" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="2"/>
+<circle cx="61" cy="309" r="19" fill="#79abff"/><text x="61" y="315" text-anchor="middle" font-size="17" font-weight="700" fill="#090d14">03</text>
+<text x="104" y="316" text-anchor="start" font-size="20" font-weight="650" fill="#79abff">join_kline_room</text>
+<text x="360" y="316" text-anchor="start" font-size="20" font-weight="500" fill="#edf2fa">Join the active symbol and interval to receive live candles.</text>
+<path d="M104 349H1160" stroke="#2a313c" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="1"/>
+<path d="M61 388v79" stroke="#414f63" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="2"/>
+<circle cx="61" cy="388" r="19" fill="#79abff"/><text x="61" y="394" text-anchor="middle" font-size="17" font-weight="700" fill="#090d14">04</text>
+<text x="104" y="395" text-anchor="start" font-size="20" font-weight="650" fill="#79abff">GET /candles</text>
+<text x="360" y="395" text-anchor="start" font-size="20" font-weight="500" fill="#edf2fa">Use preloaded history on a switch or fetch up to 2,000 candles on first load.</text>
+<path d="M104 428H1160" stroke="#2a313c" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="1"/>
+<path d="M61 467v79" stroke="#414f63" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="2"/>
+<circle cx="61" cy="467" r="19" fill="#79abff"/><text x="61" y="473" text-anchor="middle" font-size="17" font-weight="700" fill="#090d14">05</text>
+<text x="104" y="474" text-anchor="start" font-size="20" font-weight="650" fill="#79abff">REST and Socket.IO</text>
+<text x="360" y="474" text-anchor="start" font-size="20" font-weight="500" fill="#edf2fa">Match the symbol and interval before merging history and live updates.</text>
+<path d="M104 507H1160" stroke="#2a313c" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="1"/>
+<path d="M61 546v79" stroke="#414f63" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="2"/>
+<circle cx="61" cy="546" r="19" fill="#39d5ac"/><text x="61" y="552" text-anchor="middle" font-size="17" font-weight="700" fill="#090d14">06</text>
+<text x="104" y="553" text-anchor="start" font-size="20" font-weight="650" fill="#39d5ac">useMarketData</text>
+<text x="360" y="553" text-anchor="start" font-size="20" font-weight="500" fill="#edf2fa">Validate rows, convert times to seconds and merge by timestamp.</text>
+<path d="M104 586H1160" stroke="#2a313c" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="1"/>
+<path d="M61 625v79" stroke="#414f63" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="2"/>
+<circle cx="61" cy="625" r="19" fill="#39d5ac"/><text x="61" y="631" text-anchor="middle" font-size="17" font-weight="700" fill="#090d14">07</text>
+<text x="104" y="632" text-anchor="start" font-size="20" font-weight="650" fill="#39d5ac">Lightweight Charts</text>
+<text x="360" y="632" text-anchor="start" font-size="20" font-weight="500" fill="#edf2fa">Set candle and volume series and recalculate indicators.</text>
+<path d="M104 665H1160" stroke="#2a313c" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="1"/>
+<path d="M61 704v36" stroke="#414f63" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="2"/>
+<circle cx="61" cy="704" r="19" fill="#39d5ac"/><text x="61" y="710" text-anchor="middle" font-size="17" font-weight="700" fill="#090d14">08</text>
+<text x="104" y="711" text-anchor="start" font-size="20" font-weight="650" fill="#39d5ac">Live updates</text>
+<text x="360" y="711" text-anchor="start" font-size="20" font-weight="500" fill="#edf2fa">Choose an update method based on the incoming timestamp.</text>
+<path d="M104 744H1160" stroke="#2a313c" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="1"/>
+<path d="M61 740H25V862H42M25 783H42" stroke="#ffca76" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="2"/>
+<circle cx="61" cy="783" r="19" fill="#ffca76"/><text x="61" y="789" text-anchor="middle" font-size="17" font-weight="700" fill="#090d14">A</text>
+<text x="104" y="790" text-anchor="start" font-size="20" font-weight="650" fill="#ffca76">Latest candle</text>
+<text x="360" y="790" text-anchor="start" font-size="20" font-weight="500" fill="#edf2fa">Use series.update for a new or revised candle at the tail.</text>
+<path d="M104 823H1160" stroke="#2a313c" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="1"/>
+<circle cx="61" cy="862" r="19" fill="#ffca76"/><text x="61" y="868" text-anchor="middle" font-size="17" font-weight="700" fill="#090d14">B</text>
+<text x="104" y="869" text-anchor="start" font-size="20" font-weight="650" fill="#ffca76">Earlier candle</text>
+<text x="360" y="869" text-anchor="start" font-size="20" font-weight="500" fill="#edf2fa">Use setData for an earlier insert or revision and preserve the visible range.</text>
 </svg>

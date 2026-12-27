@@ -10,6 +10,9 @@ import type {
   MacdIndicatorSetting,
   SinglePeriodIndicatorSetting,
 } from '../../model/chartTypes';
+import Dropdown from '../../../../shared/Dropdown';
+import { useCompactLayout } from '../../../../shared/useCompactLayout';
+import { formatLastPrice } from '../../../../shared/market/display';
 import { formatChartValue } from '../../../../shared/market/candles';
 import { mergeIndicatorSettings } from '../indicatorSettings';
 import IndicatorEyeIcon from './IndicatorEyeIcon';
@@ -64,7 +67,7 @@ export default function IndicatorLegend({
   onCloseSettingsWindow,
   onApplySettings,
 }: IndicatorLegendProps) {
-  const [collapsedPaneIndexes, setCollapsedPaneIndexes] = useState<number[]>([]);
+  const compact = useCompactLayout();
   const activeGroups = useMemo(
     () =>
       new Set(
@@ -99,13 +102,6 @@ export default function IndicatorLegend({
   const settingsVisibilityKey = allSettings
     .map((setting) => `${setting.id}:${setting.visible ? 1 : 0}`)
     .join('|');
-  const handleTogglePaneLegend = (paneIndex: number) => {
-    setCollapsedPaneIndexes((currentIndexes) =>
-      currentIndexes.includes(paneIndex)
-        ? currentIndexes.filter((currentIndex) => currentIndex !== paneIndex)
-        : [...currentIndexes, paneIndex],
-    );
-  };
 
   return (
     <>
@@ -114,7 +110,8 @@ export default function IndicatorLegend({
 
         return (
           <PaneIndicatorLegend
-            key={paneIndex}
+            key={paneIndex + (compact ? '-compact' : '-wide')}
+            isMainPane={paneIndex === 0}
             paneLayout={paneLayout}
             groups={groups}
             values={values}
@@ -122,8 +119,7 @@ export default function IndicatorLegend({
             top={
               paneIndex === 0 ? paneLayout.top + mainPaneTopOffset : getPaneLegendTop(paneLayout)
             }
-            isOpen={!collapsedPaneIndexes.includes(paneIndex)}
-            onToggleOpen={() => handleTogglePaneLegend(paneIndex)}
+            defaultOpen={!compact}
             onToggleGroupVisibility={onToggleGroupVisibility}
             onOpenSettingsWindow={onOpenSettingsWindow}
             onDismissGroup={onDismissGroup}
@@ -146,6 +142,7 @@ export default function IndicatorLegend({
 }
 
 interface PaneIndicatorLegendProps {
+  isMainPane: boolean;
   paneLayout: ChartPaneLayout;
   groups: Array<{
     group: IndicatorGroup;
@@ -155,34 +152,37 @@ interface PaneIndicatorLegendProps {
   values: IndicatorValue[];
   hiddenGroups: IndicatorGroup[];
   top: number;
-  isOpen: boolean;
-  onToggleOpen: () => void;
+  defaultOpen: boolean;
   onToggleGroupVisibility: (group: IndicatorGroup) => void;
   onOpenSettingsWindow: (group: IndicatorGroup) => void;
   onDismissGroup: (group: IndicatorGroup) => void;
 }
 
 function PaneIndicatorLegend({
+  isMainPane,
   paneLayout,
   groups,
   values,
   hiddenGroups,
   top,
-  isOpen,
-  onToggleOpen,
+  defaultOpen,
   onToggleGroupVisibility,
   onOpenSettingsWindow,
   onDismissGroup,
 }: PaneIndicatorLegendProps) {
+  const [isOpen, setIsOpen] = useState(defaultOpen);
   return (
     <div
-      className="pointer-events-none absolute left-0 right-20 z-10 flex items-start"
+      className={`pointer-events-none absolute left-1 right-20 z-10 flex items-start ${
+        isMainPane ? 'chart-legend-main chart-legend-indicators' : ''
+      }`}
       style={{ top, containerType: 'inline-size' }}
     >
       <button
         type="button"
-        onClick={onToggleOpen}
-        className="pointer-events-auto h-7 w-7 shrink-0 border border-transparent rounded-md text-[#d1d4dc] hover:border-[#6b7280] hover:text-white flex items-center justify-center transition-colors"
+        onClick={() => setIsOpen(!isOpen)}
+        aria-expanded={isOpen}
+        className="chart-legend-toggle"
         title={isOpen ? 'Hide indicators' : 'Show indicators'}
       >
         <svg
@@ -202,15 +202,16 @@ function PaneIndicatorLegend({
       </button>
 
       <div
-        className={`min-w-0 overflow-hidden transition-[max-width,opacity,transform] duration-300 ease-out ${
-          isOpen
-            ? 'max-w-[min(780px,calc(100%-28px))] opacity-100 translate-x-0'
-            : 'max-w-0 opacity-0 -translate-x-3'
+        inert={!isOpen}
+        className={`min-w-0 overflow-hidden transition-[max-width] duration-200 ease-out ${
+          isOpen ? 'max-w-[min(780px,calc(100%-28px))]' : 'max-w-0'
         }`}
       >
         <div
-          className="w-[min(780px,calc(100cqw-28px))] overflow-auto px-1.5 py-1 font-mono text-[11px]"
-          style={{ maxHeight: Math.max(36, paneLayout.height - (top - paneLayout.top) - 6) }}
+          className="flex w-[min(780px,calc(100cqw-28px))] flex-wrap gap-1 overflow-auto pl-1 text-xs"
+          style={{
+            maxHeight: `var(--legend-max-height, ${Math.max(36, paneLayout.height - (top - paneLayout.top) - 6)}px)`,
+          }}
         >
           {groups.map(({ group, label, settings: groupSettings }) => (
             <IndicatorLegendRow
@@ -255,7 +256,10 @@ function IndicatorSettingsWindow({
     cloneSettings(settings),
   );
   const [windowPosition, setWindowPosition] = useState(() =>
-    getClampedSettingsWindowPosition({ x: 360, y: 96 }),
+    getClampedSettingsWindowPosition({
+      x: (window.innerWidth - 760) / 2,
+      y: (window.innerHeight - 560) / 2,
+    }),
   );
   const [dragState, setDragState] = useState<{
     startX: number;
@@ -263,6 +267,16 @@ function IndicatorSettingsWindow({
     originX: number;
     originY: number;
   } | null>(null);
+
+  useEffect(() => {
+    function dismiss(event: KeyboardEvent) {
+      if (event.key === 'Escape') {
+        onClose();
+      }
+    }
+    window.addEventListener('keydown', dismiss);
+    return () => window.removeEventListener('keydown', dismiss);
+  }, [onClose]);
 
   const activeGroupLabel =
     INDICATOR_GROUPS.find((item) => item.group === activeGroup)?.label ?? 'Indicator';
@@ -420,45 +434,50 @@ function IndicatorSettingsWindow({
 
   return (
     <div
-      className="fixed z-50 flex max-h-[min(560px,calc(100vh-24px))] w-[min(760px,calc(100vw-24px))] flex-col overflow-hidden rounded-lg border border-[#3f4654] bg-[#10141c] shadow-2xl shadow-black/60"
+      role="dialog"
+      aria-label="Indicator settings"
+      className="fixed z-50 flex max-h-[min(560px,calc(100vh-24px))] w-[min(760px,calc(100vw-24px))] flex-col overflow-hidden rounded-lg border border-(--control-line) bg-(--panel) shadow-2xl shadow-black/60"
       style={{ left: windowPosition.x, top: windowPosition.y }}
     >
       <div
-        className="flex h-11 shrink-0 cursor-move select-none items-center justify-between border-b border-[#3f4654] bg-[#10141c] px-3"
+        className="flex h-11 shrink-0 cursor-move select-none items-center justify-between border-b border-(--control-line) bg-(--panel) px-3"
         onMouseDown={handleHeaderMouseDown}
       >
-        <div className="flex gap-4">
+        <div className="flex gap-1 sm:gap-4">
           {INDICATOR_SETTINGS_TABS.map((tab) => (
             <button
               key={tab.id}
+              aria-label={tab.label}
+              aria-pressed={activeSettingsTab === tab.id}
               type="button"
               onClick={() => handleSettingsTabChange(tab.id)}
               className={`h-8 rounded px-2 text-sm font-semibold outline-none transition-colors ${
                 activeSettingsTab === tab.id
-                  ? 'text-white'
-                  : 'text-[#9099aa] hover:text-white focus:text-white'
+                  ? 'text-(--accent) bg-(--selected)'
+                  : 'text-(--muted) hover:text-white focus:text-white'
               }`}
             >
-              {tab.label}
+              <span className="hidden sm:inline">{tab.label}</span>
+              <span className="sm:hidden">{tab.id === 'main' ? 'Main chart' : 'Sub-panels'}</span>
             </button>
           ))}
         </div>
         <button
           type="button"
           onClick={onClose}
-          className="flex h-9 w-9 items-center justify-center rounded border border-transparent text-[#9099aa] transition-colors hover:border-[#6b7280] hover:text-white focus:border-[#6b7280] focus:text-white"
+          className="flex h-9 w-9 items-center justify-center rounded border border-transparent text-(--muted) transition-colors hover:border-(--muted) hover:text-white focus:border-(--muted) focus:text-white"
           title="Close settings"
         >
           <CloseIcon />
         </button>
       </div>
 
-      <div className="grid min-h-0 flex-1 grid-cols-[154px_minmax(0,1fr)] bg-[#0f1117]">
-        <div className="min-h-0 overflow-auto border-r border-[#3f4654] bg-[#151a23] py-3">
-          <div className="px-3 pb-2 text-xs font-semibold uppercase tracking-wide text-[#9099aa]">
+      <div className="grid min-h-0 flex-1 grid-rows-[auto_minmax(0,1fr)] md:grid-rows-1 md:grid-cols-[154px_minmax(0,1fr)] bg-(--page)">
+        <div className="min-h-0 overflow-auto border-r border-(--control-line) bg-(--raised) py-1 md:py-3">
+          <div className="hidden md:block px-3 pb-2 text-xs font-semibold uppercase tracking-wide text-(--muted)">
             {activeSettingsTab === 'main' ? 'Main chart' : 'Sub panels'}
           </div>
-          <div className="flex flex-col">
+          <div className="flex md:flex-col">
             {activeTabGroups.map(({ group, label, settings: groupSettings }) => {
               const isVisible = groupSettings.some((setting) => setting.visible);
               const isActive = activeGroup === group;
@@ -466,8 +485,8 @@ function IndicatorSettingsWindow({
               return (
                 <div
                   key={group}
-                  className={`mx-2 flex h-10 items-center gap-2 rounded px-2 py-2 transition-colors ${
-                    isActive ? 'bg-[#24466a]' : 'hover:bg-[#1b2f49]'
+                  className={`mx-0.5 flex h-10 items-center gap-1 rounded px-1 py-2 md:mx-2 md:gap-2 md:px-2 transition-colors ${
+                    isActive ? 'bg-(--selected)' : 'hover:bg-(--raised)'
                   }`}
                 >
                   <VisibilityCheckbox
@@ -479,11 +498,13 @@ function IndicatorSettingsWindow({
                     type="button"
                     onClick={() => setActiveGroup(group)}
                     className={`flex min-w-0 flex-1 items-center justify-between gap-2 text-left text-sm font-semibold ${
-                      isActive ? 'text-white' : 'text-[#d1d4dc]'
+                      isActive ? 'text-white' : 'text-(--secondary)'
                     }`}
                   >
                     <span className="truncate">{label}</span>
-                    <ChevronRightIcon />
+                    <span className="hidden md:inline">
+                      <ChevronRightIcon />
+                    </span>
                   </button>
                 </div>
               );
@@ -491,9 +512,9 @@ function IndicatorSettingsWindow({
           </div>
         </div>
 
-        <div className="flex min-w-0 min-h-0 flex-col bg-[#10141c]">
-          <div className="min-h-0 flex-1 overflow-auto px-4 py-3">
-            <div className="mb-3 border-b border-[#3f4654] pb-2 text-sm font-semibold text-[#d1d4dc]">
+        <div className="flex min-w-0 min-h-0 flex-col bg-(--panel)">
+          <div className="min-h-0 flex-1 overflow-auto px-2 py-3 sm:px-4">
+            <div className="mb-3 border-b border-(--control-line) pb-2 text-sm font-semibold text-(--secondary)">
               {activeGroupLabel}
             </div>
             <IndicatorSettingsForm
@@ -508,18 +529,18 @@ function IndicatorSettingsWindow({
             />
           </div>
 
-          <div className="flex shrink-0 items-center justify-end gap-2 border-t border-[#3f4654] bg-[#10141c] px-4 py-2.5">
+          <div className="flex shrink-0 items-center justify-end gap-2 border-t border-(--control-line) bg-(--panel) px-4 py-2.5">
             <button
               type="button"
               onClick={handleReset}
-              className="h-8 min-w-28 rounded border border-[#3f4654] bg-[#151a23] px-4 text-sm font-semibold text-[#d1d4dc] transition-colors hover:border-[#6b7280] hover:text-white"
+              className="h-8 min-w-28 rounded border border-(--control-line) bg-(--raised) px-4 text-sm font-semibold text-(--secondary) transition-colors hover:border-(--muted) hover:text-white"
             >
               Reset
             </button>
             <button
               type="button"
               onClick={handleApply}
-              className="h-8 min-w-28 rounded bg-[#24466a] px-4 text-sm font-semibold text-white transition-colors hover:bg-[#1b2f49]"
+              className="h-8 min-w-28 rounded bg-(--accent) px-4 text-sm font-semibold text-(--page) transition-colors hover:brightness-110"
             >
               Save
             </button>
@@ -552,9 +573,17 @@ function IndicatorLegendRow({
   onDismiss,
 }: IndicatorLegendRowProps) {
   return (
-    <div className="group pointer-events-auto flex min-h-6 w-fit max-w-full items-center rounded-md border border-transparent px-1 transition-colors duration-200 hover:border-[#6b7280]">
-      <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-4">
-        {group === 'macd' ? (
+    <div className="chart-legend-box flex-wrap gap-x-2 gap-y-1 py-0.5 pr-1 pl-1.5">
+      <div className="contents">
+        {isHidden ? (
+          <button
+            onClick={() => onToggleVisibility(group)}
+            className="flex items-center gap-1 text-(--muted)"
+            title={'Show ' + label}
+          >
+            {label} · hidden
+          </button>
+        ) : group === 'macd' ? (
           <MacdLegendValues settings={settings} values={values} />
         ) : (
           settings.map((setting) => (
@@ -567,11 +596,11 @@ function IndicatorLegendRow({
         )}
       </div>
 
-      <div className="ml-2 flex shrink-0 items-center gap-1 opacity-0 pointer-events-none transition-opacity duration-150 group-hover:pointer-events-auto group-hover:opacity-100 focus-within:pointer-events-auto focus-within:opacity-100">
+      <div className="ml-auto flex shrink-0 items-center gap-0.5 border-l border-(--control-line) pl-1">
         <button
           type="button"
           onClick={() => onToggleVisibility(group)}
-          className="h-5 w-5 text-[#9099aa] hover:text-white flex items-center justify-center transition-colors"
+          className="h-5 w-5 text-(--muted) hover:text-white flex items-center justify-center transition-colors"
           title={isHidden ? `Show ${label}` : `Hide ${label}`}
         >
           <IndicatorEyeIcon isVisible={!isHidden} />
@@ -579,7 +608,7 @@ function IndicatorLegendRow({
         <button
           type="button"
           onClick={() => onOpenSettings(group)}
-          className="h-5 w-5 text-[#9099aa] hover:text-white flex items-center justify-center transition-colors"
+          className="h-5 w-5 text-(--muted) hover:text-white flex items-center justify-center transition-colors"
           title={`${label} settings`}
         >
           <GearIcon />
@@ -587,7 +616,7 @@ function IndicatorLegendRow({
         <button
           type="button"
           onClick={() => onDismiss(group)}
-          className="h-5 w-5 text-[#9099aa] hover:text-white flex items-center justify-center transition-colors"
+          className="h-5 w-5 text-(--muted) hover:text-white flex items-center justify-center transition-colors"
           title={`Remove ${label} until reload`}
         >
           <CloseIcon />
@@ -605,12 +634,14 @@ function SingleLegendValue({
   values: IndicatorValue[];
 }) {
   const indicatorValue = values.find((value) => value.id === setting.id);
+  const format =
+    setting.group === 'ema' || setting.group === 'ma' ? formatLastPrice : formatChartValue;
 
   return (
-    <span className="whitespace-nowrap text-white">
-      {setting.label}({setting.period}):{' '}
+    <span className="whitespace-nowrap text-(--secondary)">
+      {setting.label}({setting.period}){' '}
       <span style={{ color: setting.color }}>
-        {indicatorValue ? formatChartValue(indicatorValue.value) : '--'}
+        {indicatorValue ? format(indicatorValue.value) : '--'}
       </span>
     </span>
   );
@@ -633,13 +664,13 @@ function MacdLegendValues({
 
   return (
     <>
-      <span className="whitespace-nowrap text-white">
+      <span className="whitespace-nowrap text-(--secondary)">
         MACD({macdSetting.fastPeriod},{macdSetting.slowPeriod}):{' '}
         <span style={{ color: macdSetting.macdColor }}>
           {macdValue ? formatChartValue(macdValue.value) : '--'}
         </span>
       </span>
-      <span className="whitespace-nowrap text-white">
+      <span className="whitespace-nowrap text-(--secondary)">
         Signal({macdSetting.signalPeriod}):{' '}
         <span style={{ color: macdSetting.signalColor }}>
           {signalValue ? formatChartValue(signalValue.value) : '--'}
@@ -665,7 +696,7 @@ function IndicatorSettingsForm({
     : settings;
 
   if (editableSettings.length === 0) {
-    return <div className="text-sm text-[#9099aa]">No settings available.</div>;
+    return <div className="text-sm text-(--muted)">No settings available.</div>;
   }
 
   return (
@@ -717,7 +748,7 @@ function SingleSettingsEditor({
   const isVolumeMa = setting.group === 'volume-ma';
 
   return (
-    <div className="grid grid-cols-[28px_minmax(54px,0.8fr)_72px_92px_104px_44px] items-center gap-2">
+    <div className="indicator-row grid md:grid-cols-[28px_minmax(54px,0.8fr)_72px_92px_104px_44px] items-center gap-2">
       <VisibilityCheckbox
         checked={setting.visible}
         onChange={(visible) =>
@@ -729,7 +760,7 @@ function SingleSettingsEditor({
         }
         label={`Show ${rowLabel}`}
       />
-      <span className="text-sm font-semibold text-[#d1d4dc]">{rowLabel}</span>
+      <span className="text-sm font-semibold text-(--secondary)">{rowLabel}</span>
       <NumberInput
         value={setting.period}
         min={1}
@@ -765,7 +796,7 @@ function MacdSettingsEditor({
           onChange={(visible) => onChange({ ...setting, visible })}
           label={`Show ${setting.label}`}
         />
-        <span className="text-sm font-semibold text-[#d1d4dc]">{setting.label}</span>
+        <span className="text-sm font-semibold text-(--secondary)">{setting.label}</span>
       </div>
       <div className="grid grid-cols-3 gap-3">
         <Field label="Fast">
@@ -793,7 +824,7 @@ function MacdSettingsEditor({
           />
         </Field>
       </div>
-      <div className="grid grid-cols-4 gap-3">
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <Field label="Source">
           <SourceSelect
             value={setting.source}
@@ -844,7 +875,7 @@ function VisibilityCheckbox({
       <span
         className={`flex h-5 w-5 items-center justify-center rounded border transition-colors ${
           checked
-            ? 'border-[#6b7280] bg-[#24466a] text-white'
+            ? 'border-(--muted) bg-(--selected) text-white'
             : 'border-[#748094] bg-transparent text-transparent'
         }`}
       >
@@ -856,7 +887,7 @@ function VisibilityCheckbox({
 
 function Field({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <label className="flex flex-col gap-1 text-xs font-semibold uppercase text-[#9099aa]">
+    <label className="flex flex-col gap-1 text-xs font-semibold uppercase text-(--muted)">
       {label}
       {children}
     </label>
@@ -874,32 +905,36 @@ function SourceSelect({
 }) {
   if (isVolumeMa) {
     return (
-      <select
-        value="volume"
+      <Dropdown
+        label="Source"
+        className="source-picker"
         disabled
-        className="h-8 w-full rounded border border-[#3f4654] bg-[#151a23] px-2 text-sm font-semibold text-[#d1d4dc] outline-none opacity-80"
-        aria-label="Source"
-      >
-        <option value="volume">Volume</option>
-      </select>
+        value="volume"
+        options={[{ value: 'volume', label: 'Volume' }]}
+      />
     );
   }
-
   return (
-    <select
+    <Dropdown
+      label="Source"
+      className="source-picker"
       value={value}
-      onChange={(event) => onChange(event.target.value as IndicatorPriceSource)}
-      className="h-8 w-full rounded border border-[#3f4654] bg-[#151a23] px-2 text-sm font-semibold text-[#d1d4dc] outline-none transition-colors hover:text-white focus:border-[#6b7280] focus:text-white"
-      aria-label="Source"
-    >
-      {PRICE_SOURCE_OPTIONS.map((option) => (
-        <option key={option.value} value={option.value}>
-          {option.label}
-        </option>
-      ))}
-    </select>
+      options={PRICE_SOURCE_OPTIONS}
+      onChange={onChange}
+    />
   );
 }
+
+const lineWidths = LINE_WIDTH_OPTIONS.map((value) => ({
+  value,
+  label: value + ' px',
+  content: (
+    <>
+      <LineWidthPreview lineWidth={value} />
+      <span>{value} px</span>
+    </>
+  ),
+}));
 
 function LineWidthSelect({
   value,
@@ -908,66 +943,26 @@ function LineWidthSelect({
   value: 1 | 2 | 3 | 4;
   onChange: (value: 1 | 2 | 3 | 4) => void;
 }) {
-  const [isOpen, setIsOpen] = useState(false);
-
-  const handleSelect = (lineWidth: 1 | 2 | 3 | 4) => {
-    onChange(lineWidth);
-    setIsOpen(false);
-  };
-
   return (
-    <div
-      className="relative"
-      onBlur={(event) => {
-        if (!event.currentTarget.contains(event.relatedTarget)) {
-          setIsOpen(false);
-        }
-      }}
-    >
-      <button
-        type="button"
-        onClick={() => setIsOpen((current) => !current)}
-        className="flex h-8 w-full items-center justify-between rounded border border-[#3f4654] bg-[#151a23] px-2.5 text-[#d1d4dc] outline-none transition-colors hover:text-white focus:border-[#6b7280] focus:text-white"
-        aria-label="Line width"
-        aria-haspopup="listbox"
-        aria-expanded={isOpen}
-      >
-        <LineWidthPreview lineWidth={value} />
-        <ChevronDownIcon />
-      </button>
-
-      {isOpen && (
-        <div
-          role="listbox"
-          className="absolute left-0 top-[calc(100%+4px)] z-50 w-full overflow-hidden rounded border border-[#3f4654] bg-[#151a23] shadow-xl shadow-black/40"
-        >
-          {LINE_WIDTH_OPTIONS.map((lineWidth) => (
-            <button
-              key={lineWidth}
-              type="button"
-              role="option"
-              aria-selected={value === lineWidth}
-              onMouseDown={(event) => event.preventDefault()}
-              onClick={() => handleSelect(lineWidth)}
-              className={`flex h-8 w-full items-center px-2.5 transition-colors ${
-                value === lineWidth
-                  ? 'bg-[#24466a] text-white'
-                  : 'text-[#d1d4dc] hover:bg-[#1b2f49] hover:text-white'
-              }`}
-            >
-              <LineWidthPreview lineWidth={lineWidth} />
-            </button>
-          ))}
-        </div>
-      )}
-    </div>
+    <Dropdown
+      label="Line width"
+      value={value}
+      options={lineWidths}
+      trigger={
+        <>
+          <LineWidthPreview lineWidth={value} />
+          <span className="sr-only">{value} px</span>
+        </>
+      }
+      onChange={onChange}
+    />
   );
 }
 
 function LineWidthPreview({ lineWidth }: { lineWidth: 1 | 2 | 3 | 4 }) {
   return (
     <span
-      className="block w-12 rounded-full bg-current"
+      className="block w-10 rounded-full bg-current"
       style={{ height: lineWidth }}
       aria-hidden="true"
     />
@@ -992,7 +987,7 @@ function NumberInput({
       min={min}
       max={max}
       onChange={(event) => onChange(clampPeriod(Number(event.target.value), min, max))}
-      className="h-8 w-full rounded border border-transparent bg-[#151a23] px-2.5 text-sm font-semibold text-[#d1d4dc] outline-none transition-colors hover:text-white focus:border-[#6b7280] focus:text-white"
+      className="h-8 w-full rounded border border-(--control-line) bg-(--raised) px-2.5 text-sm font-semibold text-(--secondary) outline-none transition-colors hover:text-white focus:border-(--muted) focus:text-white"
     />
   );
 }
@@ -1001,9 +996,10 @@ function ColorInput({ value, onChange }: { value: string; onChange: (value: stri
   return (
     <input
       type="color"
+      aria-label="Line color"
       value={value}
       onChange={(event) => onChange(event.target.value)}
-      className="h-8 w-8 cursor-pointer rounded border border-[#3f4654] bg-[#151a23] p-0.5"
+      className="h-8 w-8 cursor-pointer rounded border border-(--control-line) bg-(--raised) p-0.5"
     />
   );
 }
@@ -1038,23 +1034,6 @@ function ChevronRightIcon() {
       <path
         fillRule="evenodd"
         d="M7.22 4.22a.75.75 0 011.06 0l5.25 5.25a.75.75 0 010 1.06l-5.25 5.25a.75.75 0 11-1.06-1.06L11.94 10 7.22 5.28a.75.75 0 010-1.06z"
-        clipRule="evenodd"
-      />
-    </svg>
-  );
-}
-
-function ChevronDownIcon() {
-  return (
-    <svg
-      className="h-4 w-4 shrink-0 text-[#9099aa]"
-      viewBox="0 0 20 20"
-      fill="currentColor"
-      aria-hidden="true"
-    >
-      <path
-        fillRule="evenodd"
-        d="M5.22 7.22a.75.75 0 011.06 0L10 10.94l3.72-3.72a.75.75 0 111.06 1.06l-4.25 4.25a.75.75 0 01-1.06 0L5.22 8.28a.75.75 0 010-1.06z"
         clipRule="evenodd"
       />
     </svg>

@@ -18,7 +18,6 @@ import {
   mergeIndicatorSettings,
 } from '../indicators/indicatorSettings';
 import { DEFAULT_INDICATOR_SETTINGS } from '../model/chartConstants';
-import { SUPPORTED_INTERVALS, SUPPORTED_SYMBOLS } from '../../../shared/market/markets';
 import {
   clearTradingChartPreferences,
   isChartViewSettingsEqual,
@@ -47,10 +46,9 @@ export function useTradingChartState() {
   const candleHistoryRef = useRef<FormattedCandle[]>([]);
 
   const [isChartReady, setIsChartReady] = useState(false);
-  const [symbol, setSymbol] = useState(SUPPORTED_SYMBOLS[0]);
-  const [interval, setInterval] = useState(SUPPORTED_INTERVALS[0]);
   const [legendData, setLegendData] = useState<LegendData | null>(null);
   const [visiblePriceExtrema, setVisiblePriceExtrema] = useState<VisiblePriceExtrema | null>(null);
+  const [latestCandle, setLatestCandle] = useState<FormattedCandle | null>(null);
   const [marketDataVersion, setMarketDataVersion] = useState(0);
   const [indicatorValues, setIndicatorValues] = useState<IndicatorValue[]>([]);
   const [hoverIndicatorValues, setHoverIndicatorValues] = useState<IndicatorValue[] | null>(null);
@@ -143,6 +141,7 @@ export function useTradingChartState() {
   }, []);
 
   const handleCandleHistoryChange = useCallback(() => {
+    setLatestCandle(latestCandleRef.current);
     setMarketDataVersion((version) => version + 1);
   }, []);
 
@@ -250,9 +249,8 @@ export function useTradingChartState() {
     latestCandleRef,
     candleHistoryRef,
     isChartReady,
-    symbol,
-    interval,
     legendData,
+    latestCandle,
     visiblePriceExtrema,
     marketDataVersion,
     indicatorSettings,
@@ -262,8 +260,6 @@ export function useTradingChartState() {
     hiddenIndicatorGroups,
     paneLayouts,
     indicatorSettingsWindow,
-    setSymbol,
-    setInterval,
     setIsChartReady,
     setLegendData,
     setHoverIndicatorValues,

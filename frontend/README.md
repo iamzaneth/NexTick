@@ -6,13 +6,22 @@ views receive data from the [NestJS API](../backend/README.md).
 [Project setup](../README.md#quick-start) · [Workspace walkthrough](../docs/guides/overview.md) ·
 [Component tree](../docs/images/frontend-tree.svg)
 
+## Appearance
+
+Trading and Pipeline share the Midnight palette in [index.css](src/index.css). The header and
+browser tab use the same [NexTick logo](public/logo.svg).
+
+[Trading on desktop](../docs/media/screenshots/trading.png) ·
+[Trading on mobile](../docs/media/screenshots/trading-mobile.png)
+
 ## Trading workspace
 
-![BTCUSDT chart with EMA overlays, volume and an RSI pane](../docs/media/screenshots/indicators.png)
+![BTC/USDT with EMA overlays, volume and RSI (14) below the price chart](../docs/media/screenshots/indicators.png)
 
-The symbol selector updates the chart, order book and recent trades together. The interval selector
-affects only candles. The default view shows EMA and volume MA. You can also enable MA, RSI and
-MACD.
+[Changing the symbol](../docs/media/demos/switch-market.gif) updates the chart, order book and
+recent trades together. The interval selector controls the chart and candle summary.
+The default view shows EMA and volume MA.
+You can also enable MA, RSI and MACD.
 
 ### Add RSI
 
@@ -25,7 +34,7 @@ Open **Indicator settings** beside the interval selector. Select **Sub-panel ind
 
 | Behavior        | Implementation                                                                                                                                                                                                      |
 | --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Page selection  | [App.tsx](src/app/App.tsx) selects `/`, `/pipeline`, `/terms` or `/privacy`. The monitor loads on demand.                                                                                                           |
+| Page selection  | [App.tsx](src/app/App.tsx) selects `/`, `/pipeline`, `/terms` or `/privacy`. Trading and Pipeline load on demand.                                                                                                   |
 | Chart history   | [useMarketData](src/features/chart/hooks/useMarketData.ts) subscribes to updates, joins the candle room and requests up to 2,000 candles. It merges responses by timestamp.                                         |
 | Recovery        | A reconnect triggers a history refresh. Failed or empty history and recent gaps can trigger retries after 1, 2.5, 5 and 10 seconds.                                                                                 |
 | Live panels     | [Order Book](src/features/order-book/) and [Market Trades](src/features/market-trades/) share the [Socket.IO client](src/shared/services/socket.ts). It counts active subscriptions and rejoins rooms on reconnect. |

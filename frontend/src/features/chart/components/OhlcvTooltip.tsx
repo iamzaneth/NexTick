@@ -1,23 +1,28 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 
+import { formatLastPrice, formatCandleChange } from '../../../shared/market/display';
 import { formatChartValue, formatOhlcvLegendTime } from '../../../shared/market/candles';
 import type { LegendData } from '../model/chartTypes';
 
 const COLLAPSED_TOOLTIP_HEIGHT = 28;
-const OHLCV_UP_COLOR = '#2dd4bf';
-const OHLCV_DOWN_COLOR = '#ff6b6b';
+const OHLCV_UP_COLOR = 'var(--up)';
+const OHLCV_DOWN_COLOR = 'var(--down)';
 
 interface OhlcvTooltipProps {
+  defaultOpen: boolean;
   legendData: LegendData;
   onHeightChange?: (height: number) => void;
 }
 
-export default function OhlcvTooltip({ legendData, onHeightChange }: OhlcvTooltipProps) {
-  const [isOpen, setIsOpen] = useState(true);
-  const [reservesExpandedHeight, setReservesExpandedHeight] = useState(true);
+export default function OhlcvTooltip({
+  defaultOpen,
+  legendData,
+  onHeightChange,
+}: OhlcvTooltipProps) {
+  const [isOpen, setIsOpen] = useState(defaultOpen);
+  const [reservesExpandedHeight, setReservesExpandedHeight] = useState(defaultOpen);
   const tooltipRef = useRef<HTMLDivElement>(null);
   const candleColor = legendData.close >= legendData.open ? OHLCV_UP_COLOR : OHLCV_DOWN_COLOR;
-  const changePercent = calculatePercent(legendData.close - legendData.open, legendData.open);
   const rangePercent = calculatePercent(legendData.high - legendData.low, legendData.open);
 
   useLayoutEffect(() => {
@@ -51,23 +56,23 @@ export default function OhlcvTooltip({ legendData, onHeightChange }: OhlcvToolti
   return (
     <div
       ref={tooltipRef}
-      className="pointer-events-none absolute left-0 right-20 top-1 z-20 flex items-start"
+      className="chart-legend-main pointer-events-none absolute left-1 right-20 top-1 z-20 flex items-start"
       style={{ containerType: 'inline-size' }}
     >
       <button
         type="button"
         onClick={handleToggle}
-        className="pointer-events-auto flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-transparent text-[#9099aa] transition-colors hover:border-[#6b7280] hover:text-white"
+        aria-expanded={isOpen}
+        className="chart-legend-toggle"
         title={isOpen ? 'Hide candle info' : 'Show candle info'}
       >
         <ChevronIcon isOpen={isOpen} />
       </button>
 
       <div
-        className={`min-w-0 overflow-hidden transition-[max-width,opacity,transform] duration-300 ease-out ${
-          isOpen
-            ? 'max-w-[min(1100px,calc(100%-28px))] opacity-100 translate-x-0'
-            : 'max-w-0 opacity-0 -translate-x-3'
+        inert={!isOpen}
+        className={`min-w-0 overflow-hidden transition-[max-width] duration-200 ease-out ${
+          isOpen ? 'max-w-[min(1100px,calc(100%-28px))]' : 'max-w-0'
         }`}
         onTransitionEnd={(event) => {
           if (event.propertyName === 'max-width' && !isOpen) {
@@ -75,39 +80,39 @@ export default function OhlcvTooltip({ legendData, onHeightChange }: OhlcvToolti
           }
         }}
       >
-        <div className="w-[min(1100px,calc(100cqw-28px))]">
-          <div className="pointer-events-auto flex min-h-7 w-fit max-w-full flex-wrap items-center gap-x-2 rounded-md border border-transparent px-1 font-mono text-[11px] font-medium leading-6 text-white transition-colors hover:border-[#6b7280]">
-            <span className="whitespace-nowrap font-semibold" style={{ color: candleColor }}>
+        <div className="w-[min(1100px,calc(100cqw-28px))] pl-1">
+          <div className="chart-legend-box flex-wrap gap-x-2 px-1.5 text-xs font-medium leading-5">
+            <span className="whitespace-nowrap text-(--secondary)">
               {formatOhlcvLegendTime(legendData.time)}
             </span>
             <OhlcvLegendValue
-              label="Open"
-              value={formatChartValue(legendData.open)}
+              label="O"
+              value={formatLastPrice(legendData.open)}
               color={candleColor}
             />
             <OhlcvLegendValue
-              label="High"
-              value={formatChartValue(legendData.high)}
+              label="H"
+              value={formatLastPrice(legendData.high)}
               color={candleColor}
             />
             <OhlcvLegendValue
-              label="Low"
-              value={formatChartValue(legendData.low)}
+              label="L"
+              value={formatLastPrice(legendData.low)}
               color={candleColor}
             />
             <OhlcvLegendValue
-              label="Close"
-              value={formatChartValue(legendData.close)}
+              label="C"
+              value={formatLastPrice(legendData.close)}
               color={candleColor}
             />
             <OhlcvLegendValue
-              label="Volume"
+              label="Vol"
               value={formatChartValue(legendData.volume)}
               color={candleColor}
             />
             <OhlcvLegendValue
-              label="CHANGE"
-              value={formatPercent(changePercent)}
+              label="Δ"
+              value={formatCandleChange(legendData.open, legendData.close)}
               color={candleColor}
             />
             <OhlcvLegendValue
@@ -153,7 +158,7 @@ function OhlcvLegendValue({
 }) {
   return (
     <span className="inline-flex whitespace-nowrap">
-      <span className="text-white">{label}:</span>
+      <span className="text-(--muted)">{label}</span>
       <span className="ml-1 font-semibold" style={{ color }}>
         {value}
       </span>

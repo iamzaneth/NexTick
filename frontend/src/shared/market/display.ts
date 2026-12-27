@@ -45,29 +45,39 @@ export function getDecimalPlaces(value: number) {
   return valueString.split('.')[1]?.length ?? 0;
 }
 
+const priceFormats = new Map<number, Intl.NumberFormat>();
+
+function fixedPrice(value: number, decimals: number) {
+  let formatter = priceFormats.get(decimals);
+  if (!formatter) {
+    formatter = new Intl.NumberFormat('en-US', {
+      minimumFractionDigits: decimals,
+      maximumFractionDigits: decimals,
+    });
+    priceFormats.set(decimals, formatter);
+  }
+  return formatter.format(value);
+}
+
 export function formatPrice(value: number, priceStep: number) {
-  return value.toLocaleString('en-US', {
-    minimumFractionDigits: getDecimalPlaces(priceStep),
-    maximumFractionDigits: getDecimalPlaces(priceStep),
-  });
+  return fixedPrice(value, getDecimalPlaces(priceStep));
 }
 
 export function formatLastPrice(value: number) {
-  const decimalPlaces = getMarketPriceDecimalPlaces(value);
-
-  return value.toLocaleString('en-US', {
-    minimumFractionDigits: decimalPlaces,
-    maximumFractionDigits: decimalPlaces,
-  });
+  return fixedPrice(value, getMarketPriceDecimalPlaces(value));
 }
 
 export function formatSpread(value: number, referencePrice: number) {
-  const decimalPlaces = getMarketPriceDecimalPlaces(referencePrice);
+  return fixedPrice(value, getMarketPriceDecimalPlaces(referencePrice));
+}
 
-  return value.toLocaleString('en-US', {
-    minimumFractionDigits: decimalPlaces,
-    maximumFractionDigits: decimalPlaces,
-  });
+export function formatCandleChange(open: number, close: number) {
+  const change = ((close - open) / open) * 100;
+  if (!Number.isFinite(change) || open <= 0) {
+    return '—';
+  }
+  const decimals = change !== 0 && Math.abs(change) < 0.01 ? 6 : 2;
+  return `${change > 0 ? '+' : ''}${change.toFixed(decimals)}%`;
 }
 
 export function formatSpreadPercent(value: number) {
@@ -99,3 +109,29 @@ export function formatCompactQuote(value: number) {
 function getMarketPriceDecimalPlaces(value: number) {
   return value >= 100 ? 2 : value >= 1 ? 4 : value >= 0.01 ? 6 : 8;
 }
+
+const INTERVAL_UNITS: Record<string, string> = {
+  m: 'minute',
+  h: 'hour',
+  d: 'day',
+  w: 'week',
+  M: 'month',
+};
+
+export const formatIntervalLabel = (interval: string): string => {
+  const match = interval.match(/^(\d+)([mhdwM])$/);
+
+  if (!match) {
+    return interval;
+  }
+
+  const [, rawValue, unitKey] = match;
+  const value = Number(rawValue);
+  const unit = INTERVAL_UNITS[unitKey];
+
+  if (!unit || !Number.isFinite(value)) {
+    return interval;
+  }
+
+  return `${value} ${unit}${value === 1 ? '' : 's'}`;
+};

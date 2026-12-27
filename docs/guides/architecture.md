@@ -3,7 +3,7 @@
 Docker Compose runs Kafka, QuestDB and three Python services. NestJS and React run on the host. The
 browser uses NestJS for all market data.
 
-![Data paths from Binance through Python, Kafka and QuestDB to NestJS and React](../images/nextick-architecture.png)
+![Data paths from Binance through Python, Kafka and QuestDB to NestJS and React](../images/nextick-architecture.svg)
 
 ## Kafka topics
 

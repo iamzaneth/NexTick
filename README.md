@@ -6,7 +6,11 @@ how market data reaches the browser. The application is read-only and cannot pla
 [Quick start](#quick-start) · [Demos](#demos) · [Architecture](docs/guides/architecture.md) ·
 [Developer guide](docs/guides/conventions.md)
 
-![NexTick showing the BTCUSDT order book, three-minute chart, volume and recent trades](docs/media/screenshots/trading.png)
+![NexTick in Midnight showing the BTC/USDT chart, order book and recent trades](docs/media/screenshots/trading.png)
+
+[Trading on mobile](docs/media/screenshots/trading-mobile.png) ·
+[Pipeline monitor](docs/media/screenshots/pipeline.png) ·
+[Pipeline on mobile](docs/media/screenshots/pipeline-mobile.png)
 
 ## Quick start
 
@@ -52,9 +56,9 @@ Change the symbol to update all three panels. Change the interval to regroup the
 ![Switching from BTCUSDT to ETHUSDT, selecting three-minute candles and inspecting prices](docs/media/demos/switch-market.gif)
 
 <details>
-<summary>Watch the pipeline monitor trace a trade from Binance to the browser</summary>
+<summary>Follow trades, depth, candles and history through the pipeline</summary>
 
-![Highlighting the trading, depth, candle and history routes in the pipeline monitor](docs/media/demos/pipeline-routes.gif)
+![Selecting Trades, Depth, Candles and History in the pipeline monitor](docs/media/demos/pipeline-routes.gif)
 
 </details>
 
@@ -64,8 +68,8 @@ Change the symbol to update all three panels. Change the interval to regroup the
 | [NestJS backend](backend/README.md)             | [Query a candle in Swagger](docs/media/demos/candles-api.gif)                   |
 | [Python data pipeline](data_pipeline/README.md) | [Inspect worker activity and a live event](docs/media/screenshots/pipeline.png) |
 
-The screenshots and GIFs show a local session with live market data. Prices and counters are
-snapshots from that session.
+The screenshots and GIFs show live data from a local NexTick session. Prices and counters reflect
+the time of capture.
 
 ## Documentation
 

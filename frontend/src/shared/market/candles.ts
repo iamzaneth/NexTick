@@ -119,12 +119,11 @@ export const formatValidCandle = (candle: unknown): FormattedCandle | null => {
 export const formatValidCandles = (candles: unknown[]): FormattedCandle[] =>
   candles.map(formatValidCandle).filter((candle): candle is FormattedCandle => candle !== null);
 
-export const formatChartValue = (value: number): string => {
-  return new Intl.NumberFormat('vi-VN', {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  }).format(value);
-};
+const chartNumber = new Intl.NumberFormat('en-US', {
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
+});
+export const formatChartValue = (value: number): string => chartNumber.format(value);
 
 export type ChartTime = number | string | { year: number; month: number; day: number };
 

@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect, useRef } from 'react';
 import type { Dispatch, RefObject, SetStateAction } from 'react';
 import { createChart, CandlestickSeries, ColorType, LineSeries } from 'lightweight-charts';
 import type {
@@ -21,11 +21,8 @@ import type {
   VisiblePriceExtrema,
 } from '../model/chartTypes';
 import type { FormattedCandle } from '../../../shared/market/candles';
-import {
-  formatChartValue,
-  formatTimeScaleCrosshair,
-  formatTimeScaleTick,
-} from '../../../shared/market/candles';
+import { formatLastPrice } from '../../../shared/market/display';
+import { formatTimeScaleCrosshair, formatTimeScaleTick } from '../../../shared/market/candles';
 import {
   CHART_DEFAULT_BAR_SPACING,
   CHART_DOWN_COLOR,
@@ -50,6 +47,7 @@ interface UseTradingChartSetupParams {
   indicatorSettings: IndicatorSetting[];
   chartViewSettings: ChartViewSettings;
   marketDataVersion: number;
+  marketKey: string;
   setIsChartReady: Dispatch<SetStateAction<boolean>>;
   setLegendData: Dispatch<SetStateAction<LegendData | null>>;
   setHoverIndicatorValues: Dispatch<SetStateAction<IndicatorValue[] | null>>;
@@ -70,6 +68,7 @@ export function useTradingChartSetup({
   indicatorSettings,
   chartViewSettings,
   marketDataVersion,
+  marketKey,
   setIsChartReady,
   setLegendData,
   setHoverIndicatorValues,
@@ -94,34 +93,37 @@ export function useTradingChartSetup({
     }
 
     const initialChartViewSettings = initialChartViewSettingsRef.current;
+    const styles = getComputedStyle(chartContainer);
+    const color = (token: string) => styles.getPropertyValue(token).trim();
+    const gridLine = { color: color('--grid') };
+    const borderColor = color('--control-line');
+    const crosshairLine = {
+      width: 1,
+      color: color('--muted'),
+      style: 3,
+      labelBackgroundColor: borderColor,
+    } as const;
     const chart = createChart(chartContainer, {
       width: chartContainer.clientWidth,
       height: chartContainer.clientHeight,
       layout: {
-        background: { type: ColorType.Solid, color: '#0b0f16' },
-        textColor: '#d1d4dc',
+        fontFamily: styles.fontFamily,
+        background: { type: ColorType.Solid, color: color('--panel') },
+        textColor: color('--muted'),
         attributionLogo: false,
         panes: {
-          separatorColor: '#3f4654',
-          separatorHoverColor: 'transparent',
           enableResize: true,
+          separatorColor: borderColor,
+          separatorHoverColor: color('--accent'),
         },
       },
+      grid: { vertLines: gridLine, horzLines: gridLine },
       crosshair: {
         mode: 0,
-        vertLine: {
-          width: 1,
-          color: '#f1f5f9',
-          style: 3,
-          labelBackgroundColor: '#3f4654',
-        },
-        horzLine: {
-          width: 1,
-          color: '#f1f5f9',
-          style: 3,
-          labelBackgroundColor: '#3f4654',
-        },
+        vertLine: crosshairLine,
+        horzLine: crosshairLine,
       },
+      handleScroll: { vertTouchDrag: false },
       handleScale: {
         axisPressedMouseMove: {
           time: true,
@@ -129,37 +131,35 @@ export function useTradingChartSetup({
         },
       },
       rightPriceScale: {
+        borderColor,
         autoScale: true,
         alignLabels: true,
         entireTextOnly: true,
         borderVisible: true,
-        borderColor: '#6b7280',
         scaleMargins: {
-          top: 0.1,
+          top: chartContainer.clientWidth < 520 ? 0.18 : 0.24,
           bottom: 0.14,
         },
       },
-      grid: {
-        vertLines: { color: '#202632' },
-        horzLines: { color: '#202632' },
-      },
       timeScale: {
+        borderColor,
         timeVisible: true,
         secondsVisible: false,
-        rightOffset: 10,
-        barSpacing: initialChartViewSettings.barSpacing ?? CHART_DEFAULT_BAR_SPACING,
+        rightOffset: chartContainer.clientWidth < 520 ? 4 : 10,
+        barSpacing:
+          initialChartViewSettings.barSpacing ??
+          (chartContainer.clientWidth < 520 ? 8 : CHART_DEFAULT_BAR_SPACING),
         minBarSpacing: CHART_MIN_BAR_SPACING,
         maxBarSpacing: CHART_MAX_BAR_SPACING,
         tickMarkFormatter: formatTimeScaleTick,
-        borderColor: '#6b7280',
       },
       localization: {
-        priceFormatter: formatChartValue,
         timeFormatter: formatTimeScaleCrosshair,
       },
     });
 
     const candlestickSeries = chart.addSeries(CandlestickSeries, {
+      priceFormat: { type: 'custom', minMove: 0.01, formatter: formatLastPrice },
       upColor: CHART_UP_COLOR,
       downColor: CHART_DOWN_COLOR,
       borderVisible: false,
@@ -206,11 +206,11 @@ export function useTradingChartSetup({
     );
 
     chart.priceScale('right', 1).applyOptions({
+      borderColor,
       autoScale: true,
       alignLabels: true,
       entireTextOnly: true,
       borderVisible: true,
-      borderColor: '#6b7280',
       scaleMargins: {
         top: 0.14,
         bottom: 0,
@@ -507,7 +507,13 @@ export function useTradingChartSetup({
     volumeSeriesRef,
   ]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
+    isPointerInsideChartRef.current = false;
+    isLegendLockedToHoveredCandleRef.current = false;
+    setHoverIndicatorValues(null);
+  }, [marketKey, setHoverIndicatorValues]);
+
+  useLayoutEffect(() => {
     const latestCandle = latestCandleRef.current;
 
     if (!latestCandle) {
@@ -531,7 +537,7 @@ export function useTradingChartSetup({
     setLegendData(legendData);
   }, [latestCandleRef, marketDataVersion, setLegendData]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const chart = chartInstanceRef.current;
     const candlestickSeries = candlestickSeriesRef.current;
     const chartContainer = chartContainerRef.current;

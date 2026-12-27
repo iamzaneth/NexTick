@@ -17,7 +17,10 @@ cutover.
 Choose **Trades**, **Depth**, **Candles** or **History** to isolate a route. The graph covers all
 symbols. The Socket.IO inspector shows the selected symbol and candle interval.
 
-![Following the four data routes and checking the selected worker and event payload](../docs/media/demos/pipeline-routes.gif)
+![Highlighting each route and checking the corresponding stage and Socket.IO event](../docs/media/demos/pipeline-routes.gif)
+
+[Trace a candle](../docs/guides/overview.md#trace-a-candle) ·
+[Worker list on mobile](../docs/media/screenshots/pipeline-mobile.png)
 
 ## Startup order
 

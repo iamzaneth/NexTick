@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import {
   Background,
   BaseEdge,
@@ -9,13 +9,18 @@ import {
   MarkerType,
   Position,
   ReactFlow,
+  useReactFlow,
+  type FitViewOptions,
   type EdgeProps,
   type Node,
   type NodeProps,
   type Viewport,
 } from '@xyflow/react';
 import '@xyflow/react/dist/style.css';
+import Dropdown from '../../shared/Dropdown';
+import { IntervalPicker, SymbolPicker } from '../../shared/market/MarketPickers';
 import { SUPPORTED_INTERVALS, SUPPORTED_SYMBOLS } from '../../shared/market/markets';
+import { useCompactLayout } from '../../shared/useCompactLayout';
 import { usePipeline } from './hooks/usePipeline';
 import { useTelemetry } from './hooks/useTelemetry';
 import { streams, type Snapshot, type Stream } from './model/telemetry';
@@ -109,6 +114,7 @@ const icons: Record<Id, string> = {
   client: 'M2 4h20v13H2z M12 17v4 M7 21h10 M6 12l4-4 4 3 4-4',
 };
 const ids = Object.keys(stages) as Id[];
+const stageOptions = ids.map((id) => ({ value: id, label: stages[id][2] }));
 const { Left: L, Right: R, Top: T, Bottom: B } = Position;
 const links: [Id, Id, Position, string, string][] = [
   ['source', 'producer', R, L, 'WebSocket'],
@@ -218,6 +224,44 @@ function PipelineEdge(props: EdgeProps) {
     </>
   );
 }
+const fitOptions: FitViewOptions = {
+  padding: { top: 24, bottom: 56, left: '4%', right: '7%' },
+  maxZoom: 1.4,
+};
+
+function FitOnResize({ container }: { container: React.RefObject<HTMLDivElement | null> }) {
+  const { fitView } = useReactFlow();
+  const refit = useEffectEvent(() => {
+    void fitView(fitOptions);
+  });
+  useEffect(() => {
+    const element = container.current;
+    if (!element) {
+      return;
+    }
+    let frame = 0;
+    let width = element.clientWidth;
+    let height = element.clientHeight;
+    const observer = new ResizeObserver(() => {
+      if (element.clientWidth === width && element.clientHeight === height) {
+        return;
+      }
+      width = element.clientWidth;
+      height = element.clientHeight;
+      cancelAnimationFrame(frame);
+      if (width && height) {
+        frame = requestAnimationFrame(() => refit());
+      }
+    });
+    observer.observe(element);
+    return () => {
+      observer.disconnect();
+      cancelAnimationFrame(frame);
+    };
+  }, [container]);
+  return null;
+}
+
 const nodeTypes = { stage: Stage };
 const edgeTypes = { pipeline: PipelineEdge };
 const tracks = { frames: 'Binance frames', acks: 'Producer ACKs', processed: 'Trades processed' };
@@ -306,6 +350,11 @@ function Monitor({
   labels,
   setLabels,
 }: MonitorProps) {
+  const compact = useCompactLayout();
+  const [showMap, setShowMap] = useState(false);
+  const map = useRef<HTMLDivElement>(null);
+  const inspector = useRef<HTMLElement>(null);
+  const list = compact && !showMap;
   const live = usePipeline(symbol, interval);
   const snapshot = history.at(-1);
   const [viewport, setViewport] = useState<Viewport>();
@@ -348,7 +397,13 @@ function Monitor({
       (id !== 'api-client' ||
         !path ||
         (lastDelivery !== undefined && live.now - lastDelivery < 10000));
-    const stroke = !focused ? '#263346' : moving ? '#37d5b0' : path ? '#78a9ff' : '#546884';
+    const stroke = !focused
+      ? 'var(--line)'
+      : moving
+        ? 'var(--up)'
+        : path
+          ? 'var(--accent)'
+          : 'var(--edge)';
     return {
       id,
       source,
@@ -367,7 +422,7 @@ function Monitor({
   const delivery = live.events[stream];
   return (
     <>
-      <div className={stale ? 'pipe-map pipe-stale' : 'pipe-map'}>
+      <div data-list={list} className={stale ? 'pipe-map pipe-stale' : 'pipe-map'}>
         <Activity history={history} />
         <div className="pipe-caption">
           <div className="pipe-tabs" aria-label="Highlight route">
@@ -377,14 +432,21 @@ function Monitor({
               </button>
             ))}
           </div>
-          <button
-            className="pipe-label-toggle"
-            aria-label="Edge labels"
-            aria-pressed={labels}
-            onClick={() => setLabels(!labels)}
-          >
-            Edge labels
-          </button>
+          {compact && (
+            <button className="pipe-view" onClick={() => setShowMap(!showMap)}>
+              {list ? 'Show map' : 'Stage list'}
+            </button>
+          )}
+          {!list && (
+            <button
+              className="pipe-label-toggle"
+              aria-label="Edge labels"
+              aria-pressed={labels}
+              onClick={() => setLabels(!labels)}
+            >
+              Edge labels
+            </button>
+          )}
           <span role="status">
             {snapshot
               ? (stale ? 'Last known data · ' : 'All symbols · ') +
@@ -394,45 +456,68 @@ function Monitor({
                 : 'Connecting…'}
           </span>
         </div>
-        <div className="pipe-flow">
-          {/* Re-measure only the graph on return. Keep the inspector and live subscriptions mounted. */}
-          <ReactFlow
-            key={generation}
-            nodes={nodes}
-            edges={edges}
-            nodeTypes={nodeTypes}
-            edgeTypes={edgeTypes}
-            className="dark"
-            defaultViewport={viewport}
-            fitView={!viewport}
-            onMoveEnd={(_, next) => setViewport(next)}
-            fitViewOptions={{
-              padding: { top: 24, bottom: 56, left: '4%', right: '7%' },
-              maxZoom: 1.4,
-            }}
-            minZoom={0.22}
-            nodesDraggable={false}
-            nodesConnectable={false}
-            connectionMode={ConnectionMode.Loose}
-            onNodeClick={(_, node) => inspect(node.data.stage)}
-          >
-            <Background color="#334259" gap={23} size={1} />
-            <Controls showInteractive={false} />
-          </ReactFlow>
-        </div>
+        {list ? (
+          <div className="pipe-list" aria-label="Pipeline stages">
+            {(path ?? ids).map((id) => (
+              <button
+                key={id}
+                aria-pressed={selected === id}
+                onClick={() => {
+                  inspect(id);
+                  inspector.current?.scrollIntoView({ block: 'nearest' });
+                }}
+              >
+                <Icon id={id} />
+                {stages[id][2]}
+                {stale && id !== 'client' ? (
+                  <span className="quiet">Awaiting update</span>
+                ) : (
+                  <span className={metrics[id].tone}>{metrics[id].label}</span>
+                )}
+              </button>
+            ))}
+          </div>
+        ) : (
+          <div ref={map} className="pipe-flow">
+            {/* Re-measure only the graph on return. Keep the inspector and live subscriptions mounted. */}
+            <ReactFlow
+              key={generation}
+              nodes={nodes}
+              edges={edges}
+              nodeTypes={nodeTypes}
+              edgeTypes={edgeTypes}
+              className="dark"
+              defaultViewport={viewport}
+              fitView={!viewport}
+              onMoveEnd={(_, next) => setViewport(next)}
+              fitViewOptions={fitOptions}
+              minZoom={0.22}
+              nodesDraggable={false}
+              nodesConnectable={false}
+              connectionMode={ConnectionMode.Loose}
+              onNodeClick={(_, node) => inspect(node.data.stage)}
+            >
+              <FitOnResize container={map} />
+              <Background color="var(--control-line)" gap={23} size={1} />
+              <Controls fitViewOptions={fitOptions} showInteractive={false} />
+            </ReactFlow>
+          </div>
+        )}
         <div className="pipe-key">
           <span className="good">Healthy</span>
           <span className="quiet">Waiting / idle</span>
           <span className="bad">Fault / stale</span>
           <span>Unknown / inactive</span>
-          <div className="pipe-lines">
-            <small className="recent">Activity within 10s</small>
-            <small className={path ? undefined : 'muted'}>Data path</small>
-            {path && <small className="muted">Outside route</small>}
-          </div>
+          {!list && (
+            <div className="pipe-lines">
+              <small className="recent">Activity within 10s</small>
+              <small className={path ? undefined : 'muted'}>Data path</small>
+              {path && <small className="muted">Outside route</small>}
+            </div>
+          )}
         </div>
       </div>
-      <aside className="pipe-inspector">
+      <aside ref={inspector} className="pipe-inspector">
         <div className="pipe-caption">
           <b>{stages[selected][3]}</b>
           {stale && selected !== 'client' ? (
@@ -441,17 +526,12 @@ function Monitor({
             <span className={'pipe-state ' + current.tone}>{current.label}</span>
           )}
         </div>
-        <select
-          aria-label="Inspect stage"
+        <Dropdown
+          label="Inspect stage"
+          options={stageOptions}
           value={selected}
-          onChange={(e) => inspect(e.target.value as Id)}
-        >
-          {ids.map((id) => (
-            <option key={id} value={id}>
-              {stages[id][2]}
-            </option>
-          ))}
-        </select>
+          onChange={inspect}
+        />
         {!onRoute(selected) && <p className="pipe-outside">Outside the {route} route</p>}
         <p>{stages[selected][4]}</p>
         <dl>
@@ -465,7 +545,9 @@ function Monitor({
         <hr />
         <div className="pipe-caption">
           <b>Socket.IO</b>
-          <span>{live.status}</span>
+          <span className="connection" data-status={live.status}>
+            {live.status}
+          </span>
         </div>
         <div className="pipe-tabs">
           {streams.map((s) => (
@@ -499,22 +581,14 @@ export default function PipelinePage() {
   return (
     <div className="pipeline">
       <div className="pipe-toolbar">
-        <h2>Pipeline</h2>
+        <h2>Pipeline monitor</h2>
         <label>
           Socket symbol
-          <select value={symbol} onChange={(e) => setSymbol(e.target.value)}>
-            {SUPPORTED_SYMBOLS.map((s) => (
-              <option key={s}>{s}</option>
-            ))}
-          </select>
+          <SymbolPicker label="Socket symbol" value={symbol} onChange={setSymbol} />
         </label>
         <label>
           Candles
-          <select value={interval} onChange={(e) => setInterval(e.target.value)}>
-            {SUPPORTED_INTERVALS.map((s) => (
-              <option key={s}>{s}</option>
-            ))}
-          </select>
+          <IntervalPicker label="Candles" value={interval} onChange={setInterval} />
         </label>
       </div>
       <div className="pipe-content">

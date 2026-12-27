@@ -1,38 +1,79 @@
-import { useState } from 'react';
-
-import { SUPPORTED_SYMBOLS } from '../../shared/market/markets';
+import { Fragment, useState } from 'react';
+import { splitTradingSymbol } from '../../shared/market/display';
 import TradingChart from '../chart/components/TradingChart';
 import MarketTrades from '../market-trades/MarketTrades';
 import OrderBook from '../order-book/OrderBook';
+import { useMarketSelection } from './useMarketSelection';
+import './trading.css';
 
 export default function TradingWorkspace() {
-  const [symbol, setSymbol] = useState(SUPPORTED_SYMBOLS[0]);
+  const { current, target, failed, selectSymbol, selectInterval, onBookReady, onTradesReady } =
+    useMarketSelection();
+  const symbols = [current.symbol];
+  if (target && target.symbol !== current.symbol) {
+    symbols.push(target.symbol);
+  }
+  const notice = target ?? failed;
+  const [table, setTable] = useState('order-book');
+  const [expanded, setExpanded] = useState(false);
 
   return (
     <div
-      className="trading-workspace grid h-full min-h-0 min-w-0 gap-[5px] overflow-hidden bg-[#05070a]"
+      className="trading-workspace"
       data-workspace="trading"
+      data-table={table}
+      data-expanded={expanded}
     >
-      <aside
-        className="min-h-0 min-w-0 overflow-hidden rounded-lg bg-[#0b0f16]"
-        data-panel="order-book"
-      >
-        <OrderBook key={symbol} symbol={symbol} />
-      </aside>
+      <TradingChart
+        symbol={current.symbol}
+        interval={current.interval}
+        initialHistory={current.history}
+        onSymbolChange={selectSymbol}
+        onIntervalChange={selectInterval}
+        expanded={expanded}
+        onToggleExpand={() => setExpanded(!expanded)}
+      />
+      {notice && (
+        <MarketNotice symbol={notice.symbol} interval={notice.interval} failed={!!failed} />
+      )}
+      <div className="table-switch" role="group" aria-label="Market data">
+        <button aria-pressed={table === 'order-book'} onClick={() => setTable('order-book')}>
+          Order Book
+        </button>
+        <button aria-pressed={table === 'market-trades'} onClick={() => setTable('market-trades')}>
+          Market Trades
+        </button>
+      </div>
+      {symbols.map((symbol) => {
+        const preparing = symbol !== current.symbol;
+        return (
+          <Fragment key={symbol}>
+            <aside data-panel="order-book" inert={preparing}>
+              <OrderBook symbol={symbol} onReady={preparing ? onBookReady : undefined} />
+            </aside>
+            <aside data-panel="market-trades" inert={preparing}>
+              <MarketTrades symbol={symbol} onReady={preparing ? onTradesReady : undefined} />
+            </aside>
+          </Fragment>
+        );
+      })}
+    </div>
+  );
+}
 
-      <section
-        className="min-h-0 min-w-0 overflow-hidden rounded-lg bg-[#0b0f16]"
-        data-panel="chart"
-      >
-        <TradingChart symbol={symbol} onSymbolChange={setSymbol} />
-      </section>
-
-      <aside
-        className="min-h-0 min-w-0 overflow-hidden rounded-lg bg-[#0b0f16]"
-        data-panel="market-trades"
-      >
-        <MarketTrades key={symbol} symbol={symbol} />
-      </aside>
+function MarketNotice({
+  symbol,
+  interval,
+  failed,
+}: {
+  symbol: string;
+  interval: string;
+  failed: boolean;
+}) {
+  const { baseAsset, quoteAsset } = splitTradingSymbol(symbol);
+  return (
+    <div className="market-notice" role="status" data-failed={failed}>
+      {failed ? 'Couldn’t load' : 'Loading'} {baseAsset}/{quoteAsset} · {interval}
     </div>
   );
 }

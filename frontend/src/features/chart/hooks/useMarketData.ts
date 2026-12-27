@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { RefObject } from 'react';
 import { formatValidCandle, formatValidCandles } from '../../../shared/market/candles';
 import type { FormattedCandle } from '../../../shared/market/candles';
@@ -61,16 +61,6 @@ const toVolumeSeriesData = (candles: FormattedCandle[]) =>
     close: volume,
     color: close >= open ? CHART_UP_COLOR : CHART_DOWN_COLOR,
   })) as CandlestickData<Time>[];
-
-const resetSeriesData = (
-  candlestickSeries: ISeriesApi<'Candlestick'>,
-  volumeSeries: ISeriesApi<'Candlestick'>,
-  indicatorSeriesRef?: RefObject<IndicatorSeriesConfig[]>,
-) => {
-  candlestickSeries.setData([]);
-  volumeSeries.setData([]);
-  indicatorSeriesRef?.current.forEach(({ series }) => series.setData([]));
-};
 
 const replaceVolumeCache = (volumeByTime: Map<string, number>, history: FormattedCandle[]) => {
   volumeByTime.clear();
@@ -165,7 +155,9 @@ export const useMarketData = (
   onIndicatorValuesChange?: (values: IndicatorValue[]) => void,
   onCandleHistoryChange?: () => void,
   isChartReady: boolean = true,
+  initialHistory?: FormattedCandle[],
 ) => {
+  const [status, setStatus] = useState<SocketConnectionStatus>('connecting');
   const indicatorSettingsRef = useRef<IndicatorSetting[]>(indicatorSettings);
   const onIndicatorValuesChangeRef = useRef(onIndicatorValuesChange);
 
@@ -198,7 +190,7 @@ export const useMarketData = (
     syncIndicatorSeries(candleHistoryRef.current);
   }, [indicatorSyncSettings, isChartReady, candleHistoryRef, syncIndicatorSeries]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const chart = chartRef.current;
     const candlestickSeries = candlestickSeriesRef.current;
     const volumeSeries = volumeSeriesRef.current;
@@ -337,6 +329,30 @@ export const useMarketData = (
       void fetchAndMergeRecentHistory('socket connection restored');
     };
 
+    const applyInitialHistory = (mergedHistory: FormattedCandle[]) => {
+      syncFullSeries(mergedHistory, false);
+      syncRefsAndIndicators(mergedHistory);
+      initialHistoryFetchSucceeded = true;
+      historyRepairAttempt = 0;
+      logger.info(
+        `Successfully loaded ${mergedHistory.length} candles for symbol: ${symbol} [${interval}]`,
+      );
+
+      const totalCandles = mergedHistory.length;
+      const rightOffset = chart.timeScale().options().rightOffset;
+      const VISIBLE_CANDLES = 30;
+      const currentBarSpacing = chart.timeScale().options().barSpacing;
+
+      chart.timeScale().setVisibleLogicalRange({
+        from: Math.max(0, totalCandles + rightOffset - VISIBLE_CANDLES),
+        to: totalCandles + rightOffset,
+      });
+
+      chart.timeScale().applyOptions({
+        barSpacing: currentBarSpacing,
+      });
+    };
+
     const fetchHistory = async () => {
       initialHistoryFetchInFlight = true;
 
@@ -365,28 +381,7 @@ export const useMarketData = (
           return;
         }
 
-        const mergedHistory = mergeCandleHistories(candleHistoryRef.current, formattedData);
-        syncFullSeries(mergedHistory, false);
-        syncRefsAndIndicators(mergedHistory);
-        initialHistoryFetchSucceeded = true;
-        historyRepairAttempt = 0;
-        logger.info(
-          `Successfully loaded ${mergedHistory.length} candles for symbol: ${symbol} [${interval}]`,
-        );
-
-        const totalCandles = mergedHistory.length;
-        const OFFSET_RIGHT = 10;
-        const VISIBLE_CANDLES = 30;
-        const currentBarSpacing = chart.timeScale().options().barSpacing;
-
-        chart.timeScale().setVisibleLogicalRange({
-          from: Math.max(0, totalCandles + OFFSET_RIGHT - VISIBLE_CANDLES),
-          to: totalCandles + OFFSET_RIGHT,
-        });
-
-        chart.timeScale().applyOptions({
-          barSpacing: currentBarSpacing,
-        });
+        applyInitialHistory(mergeCandleHistories(candleHistoryRef.current, formattedData));
       } catch (error) {
         if (isCancelled) {
           return;
@@ -408,13 +403,6 @@ export const useMarketData = (
         }
       }
     };
-
-    resetSeriesData(candlestickSeries, volumeSeries, indicatorSeriesRef);
-    candleHistoryRef.current = [];
-    latestCandleRef.current = null;
-    onCandleHistoryChange?.();
-    onIndicatorValuesChangeRef.current?.([]);
-    volumeByTimeRef.current.clear();
 
     const handleCandleUpdate = (data: KlineUpdate) => {
       if (data.symbol?.toUpperCase() !== symbol.toUpperCase() || data.interval !== interval) {
@@ -474,6 +462,7 @@ export const useMarketData = (
 
     const unsubscribe = subscribeToCandles(handleCandleUpdate);
     const unsubscribeSocketStatus = subscribeToSocketStatus((status) => {
+      setStatus(status);
       const didRestoreConnection =
         status === 'live' && previousSocketStatus !== null && previousSocketStatus !== 'live';
 
@@ -487,7 +476,13 @@ export const useMarketData = (
 
     joinKlineRoom(symbol, interval);
     logger.info(`Joined kline room: ${symbol}_${interval}`);
-    void fetchHistory();
+    if (initialHistory) {
+      // Replace every series before the browser paints the new pair. Never merge across markets.
+      chart.clearCrosshairPosition();
+      applyInitialHistory(mergeCandleHistories([], initialHistory));
+    } else {
+      void fetchHistory();
+    }
 
     return () => {
       isCancelled = true;
@@ -508,9 +503,11 @@ export const useMarketData = (
     volumeByTimeRef,
     latestCandleRef,
     candleHistoryRef,
-    indicatorSeriesRef,
+    initialHistory,
     syncIndicatorSeries,
     onCandleHistoryChange,
     isChartReady,
   ]);
+
+  return status;
 };

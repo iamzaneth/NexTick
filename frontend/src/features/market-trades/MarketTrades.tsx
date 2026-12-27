@@ -1,3 +1,5 @@
+import { useEffect } from 'react';
+import { useVisibleRows } from '../../shared/market/useVisibleRows';
 import type { SocketConnectionStatus } from '../../shared/services/socket';
 import { useMarketTrades } from './useMarketTrades';
 import type { MarketTrade } from '../../shared/market/marketTrades';
@@ -12,6 +14,7 @@ import {
 
 interface MarketTradesProps {
   symbol: string;
+  onReady?: () => void;
 }
 
 const TIME_FORMATTER = new Intl.DateTimeFormat('en-GB', {
@@ -21,39 +24,49 @@ const TIME_FORMATTER = new Intl.DateTimeFormat('en-GB', {
   hour12: false,
 });
 
-export default function MarketTrades({ symbol }: MarketTradesProps) {
+export default function MarketTrades({ symbol, onReady }: MarketTradesProps) {
+  const { ref, count } = useVisibleRows(25);
   const { trades, status } = useMarketTrades(symbol);
+  const hasTrades = trades.length > 0;
+  useEffect(() => {
+    if (hasTrades) {
+      onReady?.();
+    }
+  }, [hasTrades, onReady]);
   const { baseAsset, quoteAsset } = splitTradingSymbol(symbol);
   const priceStep = getPriceStepOptions(trades[0]?.price)[0];
 
   return (
     <section
-      className="flex h-full min-h-0 flex-col bg-[#0b0f16] text-[#eaecef]"
+      className="flex h-full min-h-0 flex-col bg-(--panel) text-(--ink)"
       aria-label={`${symbol} market trades`}
     >
-      <header className="flex h-12 shrink-0 items-center border-b-2 border-[#3f4654] px-4">
-        <div className="min-w-0">
-          <h2 className="truncate text-sm font-semibold tracking-tight">Market Trades</h2>
-        </div>
+      <header className="table-heading">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M3 7h17l-4-4m4 14H3l4 4M7 7h13m-4 4 4-4M7 13l-4 4" />
+        </svg>
+        <h2>Market Trades</h2>
       </header>
 
-      <div className="grid h-7 shrink-0 grid-cols-[1.05fr_0.85fr_0.8fr] items-center gap-2 px-3 text-[10px] font-medium text-[#687386]">
+      <div className="grid h-8 shrink-0 grid-cols-[1fr_1fr_0.75fr] items-center gap-2 px-3 text-[11px] font-medium text-(--muted)">
         <span>Price ({quoteAsset})</span>
         <span className="text-right">Amount ({baseAsset})</span>
         <span className="text-right">Time</span>
       </div>
 
-      <div className="min-h-0 flex-1 overflow-hidden">
+      <div ref={ref} className="min-h-0 flex-1 overflow-hidden">
         {trades.length > 0 ? (
-          trades.map((trade, index) => (
-            <TradeRow
-              key={trade.id}
-              trade={trade}
-              priceStep={priceStep}
-              isLatest={index === 0}
-              quoteAsset={quoteAsset}
-            />
-          ))
+          trades
+            .slice(0, count)
+            .map((trade, index) => (
+              <TradeRow
+                key={trade.id}
+                trade={trade}
+                priceStep={priceStep}
+                isLatest={index === 0}
+                quoteAsset={quoteAsset}
+              />
+            ))
         ) : (
           <TradesSkeleton label={getEmptyLabel(status)} />
         )}
@@ -74,16 +87,22 @@ function TradeRow({ trade, priceStep, isLatest, quoteAsset }: TradeRowProps) {
 
   return (
     <div
-      className={`group relative grid h-[23px] grid-cols-[1.05fr_0.85fr_0.8fr] items-center gap-2 px-3 text-[11px] leading-none transition-colors hover:bg-white/[0.035] ${
-        isLatest ? (isBuy ? 'bg-[#20b486]/[0.025]' : 'bg-[#f04455]/[0.025]') : ''
+      className={`group relative grid h-[25px] grid-cols-[1fr_1fr_0.75fr] items-center gap-2 px-3 text-xs leading-none transition-colors hover:bg-white/[0.035] ${
+        isLatest ? (isBuy ? 'bg-(--up)/10' : 'bg-(--down)/10') : ''
       }`}
       title={`${isBuy ? 'Buyer' : 'Seller'} initiated · ${formatCompactQuote(trade.quoteQuantity)} ${quoteAsset}`}
     >
-      <span className={`font-medium ${isBuy ? 'text-[#24c28f]' : 'text-[#f15b6c]'}`}>
+      <span
+        className={`flex items-center gap-1 font-medium ${isBuy ? 'text-(--up)' : 'text-(--down)'}`}
+      >
+        <span className="text-[9px]" aria-hidden="true">
+          {isBuy ? '▲' : '▼'}
+        </span>
+        <span className="sr-only">{isBuy ? 'Buy' : 'Sell'}</span>
         {formatPrice(trade.price, priceStep)}
       </span>
-      <span className="text-right text-[#d6dae1]">{formatQuantity(trade.quantity)}</span>
-      <span className="text-right text-[#7f8998]">{TIME_FORMATTER.format(trade.timestamp)}</span>
+      <span className="text-right text-(--secondary)">{formatQuantity(trade.quantity)}</span>
+      <span className="text-right text-(--muted)">{TIME_FORMATTER.format(trade.timestamp)}</span>
     </div>
   );
 }
@@ -94,24 +113,21 @@ function TradesSkeleton({ label }: { label: string }) {
       {SKELETON_ROW_WIDTHS.map(([priceWidth, amountWidth, timeWidth], index) => (
         <div
           key={index}
-          className="grid h-[23px] animate-pulse grid-cols-[1.05fr_0.85fr_0.8fr] items-center gap-2 px-3"
+          className="grid h-[25px] animate-pulse grid-cols-[1fr_1fr_0.75fr] items-center gap-2 px-3"
         >
+          <span className="h-1.5 rounded-full bg-(--line)/70" style={{ width: `${priceWidth}%` }} />
           <span
-            className="h-1.5 rounded-full bg-[#252c36]/70"
-            style={{ width: `${priceWidth}%` }}
-          />
-          <span
-            className="ml-auto h-1.5 rounded-full bg-[#222933]/60"
+            className="ml-auto h-1.5 rounded-full bg-(--line)/60"
             style={{ width: `${amountWidth}%` }}
           />
           <span
-            className="ml-auto h-1.5 rounded-full bg-[#202731]/50"
+            className="ml-auto h-1.5 rounded-full bg-(--line)/50"
             style={{ width: `${timeWidth}%` }}
           />
         </div>
       ))}
-      <span className="absolute left-1/2 top-1/2 flex -translate-x-1/2 -translate-y-1/2 items-center gap-2 whitespace-nowrap rounded-full border border-[#252c37] bg-[#0b0f16]/90 px-2.5 py-1 text-[10px] text-[#657184]">
-        <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#4b5565]" />
+      <span className="absolute left-1/2 top-1/2 flex -translate-x-1/2 -translate-y-1/2 items-center gap-2 whitespace-nowrap rounded-full border border-(--line) bg-(--panel)/90 px-2.5 py-1 text-[11px] text-(--secondary)">
+        <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-(--muted)" />
         {label}
       </span>
     </div>

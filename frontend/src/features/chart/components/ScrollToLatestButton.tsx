@@ -6,7 +6,7 @@ export default function ScrollToLatestButton({ onClick }: ScrollToLatestButtonPr
   return (
     <button
       onClick={onClick}
-      className="absolute bottom-8 right-20 z-10 w-10 h-10 bg-[#242a35]/85 hover:bg-[#1b2f49] text-[#d1d4dc] hover:text-white rounded-full flex items-center justify-center backdrop-blur shadow-lg transition-all border border-[#3f4654] hover:border-[#3b5f87]"
+      className="absolute bottom-8 right-20 z-10 w-8 h-8 bg-(--raised)/85 hover:bg-(--selected) text-(--secondary) hover:text-white rounded-full flex items-center justify-center backdrop-blur shadow-lg transition-all border border-(--control-line) hover:border-(--accent)"
       title="Scroll to latest"
     >
       <svg

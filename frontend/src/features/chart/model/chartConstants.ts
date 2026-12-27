@@ -9,7 +9,7 @@ export const DEFAULT_INDICATOR_SETTINGS: IndicatorSetting[] = [
     period: 7,
     source: 'close',
     lineWidth: 1,
-    color: '#f5d90a',
+    color: '#ffc75a',
   },
   {
     id: 'ema-25',
@@ -19,7 +19,7 @@ export const DEFAULT_INDICATOR_SETTINGS: IndicatorSetting[] = [
     period: 25,
     source: 'close',
     lineWidth: 1,
-    color: '#ff4ecd',
+    color: '#c397ff',
   },
   {
     id: 'ema-99',
@@ -29,7 +29,7 @@ export const DEFAULT_INDICATOR_SETTINGS: IndicatorSetting[] = [
     period: 99,
     source: 'close',
     lineWidth: 1,
-    color: '#00d4ff',
+    color: '#61b4ff',
   },
   {
     id: 'ma-7',
@@ -99,34 +99,8 @@ export const DEFAULT_INDICATOR_SETTINGS: IndicatorSetting[] = [
 export const MAIN_CHART_DEFAULT_STRETCH_FACTOR = 70;
 export const VOLUME_CHART_DEFAULT_STRETCH_FACTOR = 30;
 
-export const CHART_UP_COLOR = '#26a69a';
-export const CHART_DOWN_COLOR = '#ef5350';
+export const CHART_UP_COLOR = '#21bd98';
+export const CHART_DOWN_COLOR = '#fa5e76';
 export const CHART_DEFAULT_BAR_SPACING = 12;
 export const CHART_MIN_BAR_SPACING = 4;
 export const CHART_MAX_BAR_SPACING = 80;
-
-const INTERVAL_UNITS: Record<string, string> = {
-  m: 'minute',
-  h: 'hour',
-  d: 'day',
-  w: 'week',
-  M: 'month',
-};
-
-export const formatIntervalLabel = (interval: string): string => {
-  const match = interval.match(/^(\d+)([mhdwM])$/);
-
-  if (!match) {
-    return interval;
-  }
-
-  const [, rawValue, unitKey] = match;
-  const value = Number(rawValue);
-  const unit = INTERVAL_UNITS[unitKey];
-
-  if (!unit || !Number.isFinite(value)) {
-    return interval;
-  }
-
-  return `${value} ${unit}${value === 1 ? '' : 's'}`;
-};

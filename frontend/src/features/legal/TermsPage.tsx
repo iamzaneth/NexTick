@@ -1,7 +1,7 @@
 import LegalPageLayout from './LegalPageLayout';
 
 const linkClassName =
-  'text-blue-400 underline decoration-blue-400/40 underline-offset-2 hover:text-blue-300';
+  'text-(--accent) underline decoration-blue-400/40 underline-offset-2 hover:text-blue-300';
 
 export default function TermsPage() {
   return (
@@ -11,7 +11,7 @@ export default function TermsPage() {
       intro="These Terms govern access to NexTick, a cryptocurrency market-data visualization and charting service. By using NexTick, you agree to these Terms. If you do not agree, do not use the service."
     >
       <section>
-        <h2 className="mb-2 text-xl font-semibold text-blue-400">1. What NexTick Provides</h2>
+        <h2 className="mb-2 text-xl font-semibold text-(--accent)">1. What NexTick Provides</h2>
         <p>
           NexTick displays historical and realtime cryptocurrency OHLCV candles, Market Trades, a
           20-level partial Order Book, chart tools, visible price extrema, and configurable
@@ -26,7 +26,7 @@ export default function TermsPage() {
       </section>
 
       <section>
-        <h2 className="mb-2 text-xl font-semibold text-blue-400">2. Informational Use Only</h2>
+        <h2 className="mb-2 text-xl font-semibold text-(--accent)">2. Informational Use Only</h2>
         <p>
           NexTick and everything displayed through it are provided only for informational,
           educational, and demonstration purposes. Nothing on NexTick is investment, financial,
@@ -38,7 +38,7 @@ export default function TermsPage() {
       </section>
 
       <section>
-        <h2 className="mb-2 text-xl font-semibold text-blue-400">
+        <h2 className="mb-2 text-xl font-semibold text-(--accent)">
           3. Market Risk and Your Decisions
         </h2>
         <p>
@@ -51,7 +51,7 @@ export default function TermsPage() {
       </section>
 
       <section>
-        <h2 className="mb-2 text-xl font-semibold text-blue-400">
+        <h2 className="mb-2 text-xl font-semibold text-(--accent)">
           4. Market Data and Calculations
         </h2>
         <p>
@@ -72,7 +72,7 @@ export default function TermsPage() {
       </section>
 
       <section>
-        <h2 className="mb-2 text-xl font-semibold text-blue-400">5. Availability and Changes</h2>
+        <h2 className="mb-2 text-xl font-semibold text-(--accent)">5. Availability and Changes</h2>
         <p>
           Realtime delivery depends on network connections and multiple systems, including Binance,
           Kafka, QuestDB, the NexTick backend, and Socket.IO. Maintenance, reconnects, backfills,
@@ -84,7 +84,7 @@ export default function TermsPage() {
       </section>
 
       <section>
-        <h2 className="mb-2 text-xl font-semibold text-blue-400">6. Acceptable Use</h2>
+        <h2 className="mb-2 text-xl font-semibold text-(--accent)">6. Acceptable Use</h2>
         <p>You must not:</p>
         <ul className="mt-2 list-disc space-y-1 pl-6">
           <li>use NexTick in violation of applicable law or another person&apos;s rights;</li>
@@ -106,7 +106,7 @@ export default function TermsPage() {
       </section>
 
       <section>
-        <h2 className="mb-2 text-xl font-semibold text-blue-400">
+        <h2 className="mb-2 text-xl font-semibold text-(--accent)">
           7. Intellectual Property and Third Parties
         </h2>
         <p>
@@ -119,7 +119,7 @@ export default function TermsPage() {
       </section>
 
       <section>
-        <h2 className="mb-2 text-xl font-semibold text-blue-400">8. Disclaimer of Warranties</h2>
+        <h2 className="mb-2 text-xl font-semibold text-(--accent)">8. Disclaimer of Warranties</h2>
         <p>
           To the fullest extent permitted by applicable law, NexTick is provided “as is” and “as
           available,” without warranties of any kind, express or implied, including warranties of
@@ -130,7 +130,7 @@ export default function TermsPage() {
       </section>
 
       <section>
-        <h2 className="mb-2 text-xl font-semibold text-blue-400">9. Limitation of Liability</h2>
+        <h2 className="mb-2 text-xl font-semibold text-(--accent)">9. Limitation of Liability</h2>
         <p>
           To the fullest extent permitted by applicable law, NexTick&apos;s owner, maintainers, and
           contributors will not be liable for indirect, incidental, special, consequential,
@@ -142,7 +142,7 @@ export default function TermsPage() {
       </section>
 
       <section>
-        <h2 className="mb-2 text-xl font-semibold text-blue-400">10. Privacy</h2>
+        <h2 className="mb-2 text-xl font-semibold text-(--accent)">10. Privacy</h2>
         <p>
           The{' '}
           <a href="/privacy" className={linkClassName}>
@@ -154,7 +154,7 @@ export default function TermsPage() {
       </section>
 
       <section>
-        <h2 className="mb-2 text-xl font-semibold text-blue-400">11. Changes to These Terms</h2>
+        <h2 className="mb-2 text-xl font-semibold text-(--accent)">11. Changes to These Terms</h2>
         <p>
           These Terms may be revised when NexTick&apos;s features, data practices, or legal
           obligations change. The “Last updated” date identifies the latest revision. Continued use
@@ -164,7 +164,7 @@ export default function TermsPage() {
       </section>
 
       <section>
-        <h2 className="mb-2 text-xl font-semibold text-blue-400">12. Contact</h2>
+        <h2 className="mb-2 text-xl font-semibold text-(--accent)">12. Contact</h2>
         <p>
           Questions about these Terms can be submitted to the project maintainer through the{' '}
           <a

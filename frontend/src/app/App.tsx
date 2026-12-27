@@ -1,9 +1,9 @@
 import { lazy, Suspense } from 'react';
 import MainLayout from './layout/MainLayout';
-import TradingWorkspace from '../features/trading/TradingWorkspace';
 import PrivacyPage from '../features/legal/PrivacyPage';
 import TermsPage from '../features/legal/TermsPage';
 
+const TradingWorkspace = lazy(() => import('../features/trading/TradingWorkspace'));
 const PipelinePage = lazy(() => import('../features/pipeline/PipelinePage'));
 
 function App() {
@@ -14,14 +14,24 @@ function App() {
     ) : pathname === '/privacy' ? (
       <PrivacyPage />
     ) : pathname === '/pipeline' || pathname === '/pipeline/' ? (
-      <Suspense fallback={<p className="p-6 text-gray-300">Loading pipeline…</p>}>
-        <PipelinePage />
-      </Suspense>
+      <PipelinePage />
     ) : (
       <TradingWorkspace />
     );
 
-  return <MainLayout>{page}</MainLayout>;
+  return (
+    <MainLayout>
+      <Suspense
+        fallback={
+          <p className="p-6 text-(--muted)" role="status">
+            Loading workspace…
+          </p>
+        }
+      >
+        {page}
+      </Suspense>
+    </MainLayout>
+  );
 }
 
 export default App;

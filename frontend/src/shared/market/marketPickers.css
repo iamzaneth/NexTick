@@ -1,0 +1,43 @@
+.symbol-options {
+  min-width: min(max(204px, var(--trigger-width)), 100vw - 16px);
+  font-size: 15px;
+  font-weight: 600;
+}
+.symbol-options li {
+  min-height: 44px;
+}
+.quote {
+  font-weight: 500;
+  color: var(--muted);
+}
+.symbol-options [aria-selected='true'] .quote {
+  color: var(--secondary);
+}
+.asset-icon {
+  display: grid;
+  place-content: center;
+  flex: none;
+  width: 25px;
+  height: 25px;
+  border-radius: 50%;
+  color: #fff;
+  background: #6479db;
+  font-size: 17px;
+}
+.asset-icon[data-asset='BTC'] {
+  background: #f59d16;
+  transform: rotate(12deg);
+  font-family: 'Segoe UI Symbol', sans-serif;
+  font-weight: 700;
+}
+.interval-options {
+  min-width: 184px;
+}
+.interval-code {
+  width: 32px;
+  color: var(--secondary);
+  font-weight: 600;
+}
+.interval-options [aria-selected='true'] .interval-code {
+  color: var(--accent);
+}

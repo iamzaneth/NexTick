@@ -5,6 +5,15 @@ workspaces display market data. Neither sends orders to an exchange.
 
 ## Follow a market
 
+The summary shows the latest candle for the selected interval. Its percentage compares the
+close with the open. It stays on the latest candle while the chart legend follows the crosshair.
+The order book shows the most recent trade price or the midpoint if no trade has arrived.
+In Market Trades, ▲ marks a buyer-initiated trade and ▼ a seller-initiated trade.
+
+Use **Expand chart** to hide the two tables and **Restore layout** to bring them back. On a
+phone, choose **Order Book** or **Market Trades** below the chart. The legend chevrons expand
+candle and indicator details.
+
 | Control                | What to look for                                                                                                               |
 | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
 | **Symbol**             | Switch from BTCUSDT to ETHUSDT. The chart, order book and recent trades follow the same pair.                                  |
@@ -18,6 +27,8 @@ workspaces display market data. Neither sends orders to an exchange.
 
 ## Trace a candle
 
+On a phone, tap a stage to inspect it or choose **Show map** for the full graph.
+
 Open [Pipeline](http://localhost:5173/pipeline) and choose **Candles**. The graph highlights the
 path from Binance through the producer, Kafka, processor and API to the browser.
 
@@ -30,7 +41,7 @@ path from Binance through the producer, Kafka, processor and API to the browser.
 4. Choose **All** to restore the full graph. **Edge labels** toggles the annotations.
 
 [Watch route selection](../media/demos/pipeline-routes.gif) ·
-[Open the full screenshot](../media/screenshots/pipeline.png)
+[View all routes](../media/screenshots/pipeline.png)
 
 ## Read the counters
 

@@ -1,11 +1,11 @@
-import { formatChartValue } from '../../../shared/market/candles';
+import { formatLastPrice } from '../../../shared/market/display';
 import type { VisiblePriceExtreme, VisiblePriceExtrema } from '../model/chartTypes';
 
 const LABEL_HEIGHT = 18;
 const LABEL_PADDING = 7;
 const LINE_WIDTH = 52;
 const EDGE_PADDING = 8;
-const TEXT_SIZE = 9;
+const TEXT_SIZE = 10;
 
 export default function VisibleExtremaOverlay({ extrema }: { extrema: VisiblePriceExtrema }) {
   return (
@@ -25,13 +25,13 @@ function ExtremeMarker({
   extrema: VisiblePriceExtrema;
   verticalPreference: 'above' | 'below';
 }) {
-  const text = formatChartValue(extreme.value);
+  const text = formatLastPrice(extreme.value);
   const labelWidth = getLabelWidth(text);
   const layout = getMarkerLayout(extreme, extrema, labelWidth, verticalPreference);
 
   return (
     <div
-      className="absolute font-mono text-[9px] leading-none text-white"
+      className="absolute font-mono text-[10px] leading-none text-white"
       style={{
         left: layout.labelLeft,
         top: layout.labelTop,

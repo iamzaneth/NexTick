@@ -1,7 +1,7 @@
 import LegalPageLayout from './LegalPageLayout';
 
 const linkClassName =
-  'text-blue-400 underline decoration-blue-400/40 underline-offset-2 hover:text-blue-300';
+  'text-(--accent) underline decoration-blue-400/40 underline-offset-2 hover:text-blue-300';
 
 export default function PrivacyPage() {
   return (
@@ -11,7 +11,7 @@ export default function PrivacyPage() {
       intro="This Policy explains what data NexTick processes when you use its cryptocurrency market-data visualization and charting features. It describes the current product reflected in the application code."
     >
       <section>
-        <h2 className="mb-2 text-xl font-semibold text-blue-400">1. Scope and Current Product</h2>
+        <h2 className="mb-2 text-xl font-semibold text-(--accent)">1. Scope and Current Product</h2>
         <p>
           This Policy applies to the NexTick web interface, REST API, and realtime Socket.IO
           service. NexTick currently has no user accounts, authentication, paid subscriptions,
@@ -22,53 +22,55 @@ export default function PrivacyPage() {
       </section>
 
       <section>
-        <h2 className="mb-2 text-xl font-semibold text-blue-400">
+        <h2 className="mb-2 text-xl font-semibold text-(--accent)">
           2. Data Processed When You Use NexTick
         </h2>
         <ul className="list-disc space-y-2 pl-6">
           <li>
-            <span className="font-medium text-[#d1d4dc]">Market requests:</span> the selected
+            <span className="font-medium text-(--secondary)">Market requests:</span> the selected
             trading symbol, candle interval, and history limit are sent to the NexTick API. The
             selected symbol and interval are also sent to the realtime service to join or leave the
             corresponding Socket.IO room.
           </li>
           <li>
-            <span className="font-medium text-[#d1d4dc]">Chart preferences:</span> indicator
+            <span className="font-medium text-(--secondary)">Chart preferences:</span> indicator
             settings, indicator visibility, chart zoom spacing, and chart-pane sizes may be saved in
             your browser&apos;s session storage. They are used to restore the chart during the same
             browser session.
           </li>
           <li>
-            <span className="font-medium text-[#d1d4dc]">Local market-data cache:</span> recent
+            <span className="font-medium text-(--secondary)">Local market-data cache:</span> recent
             public Market Trades, the latest partial Order Book snapshot, and the last displayed
             trade price/direction may be saved in your browser&apos;s local storage for a faster
             initial display after reload.
           </li>
           <li>
-            <span className="font-medium text-[#d1d4dc]">Connection and log data:</span> the backend
-            logs candle-query metadata such as symbol, interval, and limit, along with timestamps,
-            errors, Socket.IO connection IDs, and room join/leave events. A deployment&apos;s web
-            server, proxy, or hosting provider may also receive standard request data such as IP
-            address, user-agent, requested URL, and request time.
+            <span className="font-medium text-(--secondary)">Connection and log data:</span> the
+            backend logs candle-query metadata such as symbol, interval, and limit, along with
+            timestamps, errors, Socket.IO connection IDs, and room join/leave events. A
+            deployment&apos;s web server, proxy, or hosting provider may also receive standard
+            request data such as IP address, user-agent, requested URL, and request time.
           </li>
           <li>
-            <span className="font-medium text-[#d1d4dc]">Browser diagnostics:</span> frontend status
-            and error messages may be written to your browser console. The current frontend does not
-            include an analytics or error reporting SDK that automatically sends those console
-            messages to NexTick.
+            <span className="font-medium text-(--secondary)">Browser diagnostics:</span> frontend
+            status and error messages may be written to your browser console. The current frontend
+            does not include an analytics or error reporting SDK that automatically sends those
+            console messages to NexTick.
           </li>
         </ul>
       </section>
 
       <section>
-        <h2 className="mb-2 text-xl font-semibold text-blue-400">3. Browser Storage and Cookies</h2>
+        <h2 className="mb-2 text-xl font-semibold text-(--accent)">
+          3. Browser Storage and Cookies
+        </h2>
         <p>
           NexTick stores chart preferences in{' '}
-          <code className="rounded bg-black/25 px-1.5 py-0.5 text-sm text-[#e5e7eb]">
+          <code className="rounded bg-black/25 px-1.5 py-0.5 text-sm text-(--ink)">
             sessionStorage
           </code>{' '}
           under the key{' '}
-          <code className="rounded bg-black/25 px-1.5 py-0.5 text-sm text-[#e5e7eb]">
+          <code className="rounded bg-black/25 px-1.5 py-0.5 text-sm text-(--ink)">
             nextick:trading-chart:preferences:v1
           </code>
           . Session storage is local to your browser and is normally cleared when the relevant
@@ -77,15 +79,15 @@ export default function PrivacyPage() {
         </p>
         <p className="mt-3">
           NexTick also writes symbol-specific public market-data cache entries to{' '}
-          <code className="rounded bg-black/25 px-1.5 py-0.5 text-sm text-[#e5e7eb]">
+          <code className="rounded bg-black/25 px-1.5 py-0.5 text-sm text-(--ink)">
             localStorage
           </code>{' '}
           using keys prefixed with{' '}
-          <code className="rounded bg-black/25 px-1.5 py-0.5 text-sm text-[#e5e7eb]">
+          <code className="rounded bg-black/25 px-1.5 py-0.5 text-sm text-(--ink)">
             nextick:market-trades:v2:
           </code>{' '}
           and{' '}
-          <code className="rounded bg-black/25 px-1.5 py-0.5 text-sm text-[#e5e7eb]">
+          <code className="rounded bg-black/25 px-1.5 py-0.5 text-sm text-(--ink)">
             nextick:order-book:v2:
           </code>
           . The application accepts these cached values only when they are no more than five minutes
@@ -102,7 +104,7 @@ export default function PrivacyPage() {
       </section>
 
       <section>
-        <h2 className="mb-2 text-xl font-semibold text-blue-400">4. How Data Is Used</h2>
+        <h2 className="mb-2 text-xl font-semibold text-(--accent)">4. How Data Is Used</h2>
         <p>NexTick processes the data described above to:</p>
         <ul className="mt-2 list-disc space-y-1 pl-6">
           <li>return requested historical candles and deliver realtime updates;</li>
@@ -117,7 +119,7 @@ export default function PrivacyPage() {
       </section>
 
       <section>
-        <h2 className="mb-2 text-xl font-semibold text-blue-400">5. Public Market Data</h2>
+        <h2 className="mb-2 text-xl font-semibold text-(--accent)">5. Public Market Data</h2>
         <p>
           Candles, trades, prices, volumes, symbols, intervals, timestamps, and calculated
           indicators are public market information rather than user account data. Trades, candles,
@@ -128,7 +130,7 @@ export default function PrivacyPage() {
       </section>
 
       <section>
-        <h2 className="mb-2 text-xl font-semibold text-blue-400">
+        <h2 className="mb-2 text-xl font-semibold text-(--accent)">
           6. Service Providers and Disclosure
         </h2>
         <p>
@@ -146,7 +148,7 @@ export default function PrivacyPage() {
       </section>
 
       <section>
-        <h2 className="mb-2 text-xl font-semibold text-blue-400">7. Retention</h2>
+        <h2 className="mb-2 text-xl font-semibold text-(--accent)">7. Retention</h2>
         <p>
           Chart preferences remain in session storage until the browser session ends, you clear site
           data, or the preference data is reset or found to be invalid. Public Market Trades and
@@ -159,7 +161,7 @@ export default function PrivacyPage() {
       </section>
 
       <section>
-        <h2 className="mb-2 text-xl font-semibold text-blue-400">
+        <h2 className="mb-2 text-xl font-semibold text-(--accent)">
           8. Security and International Processing
         </h2>
         <p>
@@ -171,7 +173,7 @@ export default function PrivacyPage() {
       </section>
 
       <section>
-        <h2 className="mb-2 text-xl font-semibold text-blue-400">9. Your Choices and Rights</h2>
+        <h2 className="mb-2 text-xl font-semibold text-(--accent)">9. Your Choices and Rights</h2>
         <p>
           You can stop further browser-side processing by leaving NexTick, close the browser
           session, clear NexTick&apos;s site data, and control cookies in your browser settings.
@@ -183,7 +185,7 @@ export default function PrivacyPage() {
       </section>
 
       <section>
-        <h2 className="mb-2 text-xl font-semibold text-blue-400">10. Children&apos;s Privacy</h2>
+        <h2 className="mb-2 text-xl font-semibold text-(--accent)">10. Children&apos;s Privacy</h2>
         <p>
           NexTick is a general-audience market-data tool and is not directed to children. It does
           not knowingly request personal information from children through accounts or forms. If you
@@ -193,7 +195,7 @@ export default function PrivacyPage() {
       </section>
 
       <section>
-        <h2 className="mb-2 text-xl font-semibold text-blue-400">11. Changes to This Policy</h2>
+        <h2 className="mb-2 text-xl font-semibold text-(--accent)">11. Changes to This Policy</h2>
         <p>
           This Policy may be updated when NexTick&apos;s features, providers, or data practices
           change. The “Last updated” date identifies the latest revision. Materially different
@@ -202,7 +204,7 @@ export default function PrivacyPage() {
       </section>
 
       <section>
-        <h2 className="mb-2 text-xl font-semibold text-blue-400">12. Contact</h2>
+        <h2 className="mb-2 text-xl font-semibold text-(--accent)">12. Contact</h2>
         <p>
           Privacy questions or requests can be submitted to the project maintainer through the{' '}
           <a
