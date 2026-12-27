@@ -1,184 +1,223 @@
-import LegalPageLayout from './LegalPageLayout';
+import LegalPageLayout, { type LegalSection } from './LegalPageLayout';
 
-const linkClassName =
-  'text-(--accent) underline decoration-blue-400/40 underline-offset-2 hover:text-blue-300';
+const sections: LegalSection[] = [
+  {
+    id: 'service',
+    title: 'What NexTick provides',
+    content: (
+      <>
+        <p>
+          NexTick is a read-only tool for exploring public Binance cryptocurrency market data. The{' '}
+          <a href="/">Trading</a> workspace shows historical and live candlesticks, volume,
+          configurable technical indicators, Market Trades and a partial Order Book. The{' '}
+          <a href="/pipeline">Pipeline</a> monitor shows how that data reaches your browser.
+        </p>
+        <p>
+          NexTick has no user accounts, sign-in or paid subscriptions. It does not operate an
+          exchange or brokerage, connect to your exchange account, provide wallets, hold or transfer
+          funds, or accept, route or execute orders.
+        </p>
+      </>
+    ),
+  },
+  {
+    id: 'market-risk',
+    title: 'Informational use and market risk',
+    label: 'Use and market risk',
+    content: (
+      <>
+        <p>
+          NexTick provides information for education and demonstration. It offers no investment,
+          financial, trading, tax, accounting or legal advice. Nothing displayed is an offer,
+          solicitation or recommendation to buy, sell or hold an asset. Indicators summarize the
+          available candle history and cannot predict future prices.
+        </p>
+        <p>
+          Cryptocurrency prices can change quickly and you could lose your entire investment. Verify
+          the data independently before making decisions. You are responsible for assessing risk,
+          following applicable laws and making your own financial decisions. Do not rely on NexTick
+          alone or use it where missing or delayed updates could cause a loss.
+        </p>
+      </>
+    ),
+  },
+  {
+    id: 'market-data',
+    title: 'Reading market data',
+    content: (
+      <ul>
+        <li>
+          <strong>Candles and indicators.</strong> NexTick builds live candles from trades and
+          combines one-minute candles for longer historical intervals. It can use Binance data to
+          fill gaps in recent history. Updates to an open candle or corrections to earlier candles
+          can change prices and indicators. The market summary shows the percentage change from open
+          to close for the latest candle in the selected interval.
+        </li>
+        <li>
+          <strong>Order Book.</strong> Each snapshot covers up to 20 price levels per side. Grouping
+          and screen space can reduce the number of rows shown. The center price uses the latest
+          available trade or, if none is available, the midpoint between the best bid and ask. The
+          displayed depth and prices do not guarantee that a trade could be filled.
+        </li>
+        <li>
+          <strong>Switching markets.</strong> The previous symbol or interval stays on screen while
+          a new selection loads and can remain if loading fails. Check the active symbol and
+          interval. Market Trades and the Order Book may initially show cached data and update
+          independently of the chart.
+        </li>
+      </ul>
+    ),
+  },
+  {
+    id: 'pipeline',
+    title: 'Pipeline and connection status',
+    label: 'Pipeline and status',
+    content: (
+      <>
+        <p>
+          Pipeline shows service health, worker reports and market traffic. Its rate charts cover
+          all configured symbols. The Socket.IO inspector counts events delivered to this tab for
+          the selected market. Reconnecting can replay cached candles, so the counts may differ.
+        </p>
+        <p>
+          “API Online” means the most recent health check succeeded. It does not guarantee that
+          every worker or stream is up to date. “Last known data” shows a previous snapshot after a
+          failed refresh. “No signal” means a worker report is unavailable. These readings alone
+          cannot confirm an outage or the freshness of a price.
+        </p>
+      </>
+    ),
+  },
+  {
+    id: 'availability',
+    title: 'Availability and changes',
+    content: (
+      <>
+        <p>
+          NexTick does not guarantee the accuracy, completeness, order, timeliness or availability
+          of market data or monitoring results. Network failures, restarts, historical repairs or
+          third-party outages can delay, duplicate or interrupt updates. Values may differ from
+          those shown by Binance or other providers.
+        </p>
+        <p>
+          NexTick may change, suspend or discontinue features, markets, intervals, data sources or
+          the service as a whole at any time.
+        </p>
+      </>
+    ),
+  },
+  {
+    id: 'acceptable-use',
+    title: 'Acceptable use',
+    content: (
+      <>
+        <ul>
+          <li>Follow applicable laws and respect the rights of others.</li>
+          <li>
+            Do not attempt unauthorized access, introduce malware or probe the service for
+            vulnerabilities without permission.
+          </li>
+          <li>
+            Do not bypass technical limits or disrupt the service through excessive requests,
+            automated polling or repeated socket connections and subscriptions.
+          </li>
+          <li>
+            Do not misrepresent market data or service status as guaranteed or official, or use
+            NexTick for fraudulent, misleading or harmful activity.
+          </li>
+        </ul>
+        <p>
+          NexTick may restrict or block access when reasonably necessary to protect the service, its
+          users or third parties.
+        </p>
+      </>
+    ),
+  },
+  {
+    id: 'ownership',
+    title: 'Ownership and third parties',
+    content: (
+      <>
+        <p>
+          The NexTick name, interface and original materials belong to their respective owners.
+          Market data, trademarks and third-party software remain subject to their owners’ rights
+          and applicable terms. These Terms do not transfer ownership or grant permission to misuse
+          a trademark.
+        </p>
+        <p>
+          Binance supplies public market data under its own terms. NexTick is independent of Binance
+          and claims no sponsorship or endorsement. Pipeline uses React Flow to display the data
+          path.
+        </p>
+        <p>
+          TradingView Lightweight Charts™
+          <br />
+          Copyright (с) 2025 TradingView, Inc.{' '}
+          <a href="https://www.tradingview.com/" target="_blank" rel="noreferrer">
+            https://www.tradingview.com/
+          </a>
+        </p>
+      </>
+    ),
+  },
+  {
+    id: 'warranties',
+    title: 'Disclaimer of warranties',
+    content: (
+      <p>
+        To the fullest extent permitted by applicable law, NexTick is provided “as is” and “as
+        available,” without warranties of any kind, express or implied, including warranties of
+        accuracy, reliability, availability, fitness for a particular purpose, non-infringement, or
+        that the service will be secure or error-free. Some jurisdictions do not allow certain
+        warranty exclusions, so those exclusions apply only to the extent permitted by law.
+      </p>
+    ),
+  },
+  {
+    id: 'liability',
+    title: 'Limitation of liability',
+    content: (
+      <p>
+        To the fullest extent permitted by applicable law, NexTick’s owner, maintainers and
+        contributors will not be liable for indirect, incidental, special, consequential, exemplary
+        or punitive damages, or for lost profits, trading losses, lost data, loss of goodwill or
+        service interruption arising from or related to your use of, or inability to use, NexTick.
+        Nothing in these Terms excludes liability that cannot lawfully be excluded or limits
+        mandatory consumer rights.
+      </p>
+    ),
+  },
+  {
+    id: 'privacy',
+    title: 'Privacy',
+    content: (
+      <p>
+        The <a href="/privacy">Privacy Policy</a> explains what your browser sends to NexTick, what
+        stays on your device and how the service handles technical logs. It forms part of these
+        Terms.
+      </p>
+    ),
+  },
+  {
+    id: 'changes',
+    title: 'Changes to these Terms',
+    content: (
+      <p>
+        These Terms may change as the service, data practices or legal obligations change. The date
+        above identifies the latest revision. Continued use after publication means you accept the
+        revised Terms to the extent permitted by applicable law.
+      </p>
+    ),
+  },
+];
 
 export default function TermsPage() {
   return (
     <LegalPageLayout
-      title="Terms of Service"
-      updatedAt="August 27, 2026"
-      intro="These Terms govern access to NexTick, a cryptocurrency market-data visualization and charting service. By using NexTick, you agree to these Terms. If you do not agree, do not use the service."
-    >
-      <section>
-        <h2 className="mb-2 text-xl font-semibold text-(--accent)">1. What NexTick Provides</h2>
-        <p>
-          NexTick displays historical and realtime cryptocurrency OHLCV candles, Market Trades, a
-          20-level partial Order Book, chart tools, visible price extrema, and configurable
-          technical indicators. Public Binance trade, candle, and depth data pass through a
-          server-side pipeline and reach the browser through REST and Socket.IO.
-        </p>
-        <p className="mt-3">
-          NexTick does not currently provide accounts, authentication, paid subscriptions, brokerage
-          or exchange services, wallets, custody, deposits, withdrawals, order routing, or trade
-          execution.
-        </p>
-      </section>
-
-      <section>
-        <h2 className="mb-2 text-xl font-semibold text-(--accent)">2. Informational Use Only</h2>
-        <p>
-          NexTick and everything displayed through it are provided only for informational,
-          educational, and demonstration purposes. Nothing on NexTick is investment, financial,
-          trading, tax, accounting, or legal advice, and nothing is an offer, solicitation,
-          endorsement, or recommendation to buy, sell, or hold an asset. Technical indicators are
-          mathematical transformations of the available candle history, not predictions or trading
-          signals.
-        </p>
-      </section>
-
-      <section>
-        <h2 className="mb-2 text-xl font-semibold text-(--accent)">
-          3. Market Risk and Your Decisions
-        </h2>
-        <p>
-          Digital-asset markets are volatile and can result in substantial or total loss. You are
-          solely responsible for verifying information, assessing risk, complying with laws that
-          apply to you, and making your own financial decisions. Do not rely on NexTick as the sole
-          basis for a trade or use it for a workflow in which delayed, missing, or incorrect data
-          could cause loss. Seek qualified independent advice when appropriate.
-        </p>
-      </section>
-
-      <section>
-        <h2 className="mb-2 text-xl font-semibold text-(--accent)">
-          4. Market Data and Calculations
-        </h2>
-        <p>
-          Source data may be delayed, incomplete, duplicated, inaccurate, corrected, interrupted, or
-          unavailable. NexTick builds candles from public trade streams, performs backfills and
-          reconciliation, derives higher timeframes, and calculates indicators in the application.
-          The Order Book is a live partial-depth view of up to 20 bid and ask levels; it is not a
-          complete, durable, or auditable reconstruction of the exchange order book. Consequently,
-          NexTick values can differ from an exchange interface or another data provider and may
-          change when new or corrected data is processed.
-        </p>
-        <p className="mt-3">
-          NexTick does not guarantee the accuracy, completeness, sequence, timeliness, or continued
-          availability of any market data or derived value. Binance is an independent third party;
-          use of its data is subject to its applicable terms and policies. NexTick is not Binance
-          and does not claim sponsorship, affiliation, or endorsement by Binance.
-        </p>
-      </section>
-
-      <section>
-        <h2 className="mb-2 text-xl font-semibold text-(--accent)">5. Availability and Changes</h2>
-        <p>
-          Realtime delivery depends on network connections and multiple systems, including Binance,
-          Kafka, QuestDB, the NexTick backend, and Socket.IO. Maintenance, reconnects, backfills,
-          service restarts, software defects, or third-party outages may cause downtime, gaps,
-          reordered updates, or changed chart values. NexTick may modify, suspend, or discontinue
-          any feature, supported market, interval, data source, or the service as a whole at any
-          time.
-        </p>
-      </section>
-
-      <section>
-        <h2 className="mb-2 text-xl font-semibold text-(--accent)">6. Acceptable Use</h2>
-        <p>You must not:</p>
-        <ul className="mt-2 list-disc space-y-1 pl-6">
-          <li>use NexTick in violation of applicable law or another person&apos;s rights;</li>
-          <li>attempt unauthorized access to the service, its infrastructure, or data;</li>
-          <li>
-            interfere with operation of the API or realtime service, including by abusive
-            automation, excessive requests, attacks, or bypassing technical limits;
-          </li>
-          <li>
-            introduce malware, probe for vulnerabilities without permission, or misrepresent NexTick
-            data as guaranteed or official; or
-          </li>
-          <li>use the service to facilitate harmful, fraudulent, or misleading activity.</li>
-        </ul>
-        <p className="mt-3">
-          Access may be limited or blocked when reasonably necessary to protect the service, its
-          users, or third parties.
-        </p>
-      </section>
-
-      <section>
-        <h2 className="mb-2 text-xl font-semibold text-(--accent)">
-          7. Intellectual Property and Third Parties
-        </h2>
-        <p>
-          NexTick&apos;s name, interface, and original application materials remain the property of
-          their respective owner. Market data, libraries, trademarks, and other third-party
-          materials remain subject to the rights and terms of their respective owners. These Terms
-          do not grant you ownership of any of those materials or permission to misuse a third-party
-          trademark.
-        </p>
-      </section>
-
-      <section>
-        <h2 className="mb-2 text-xl font-semibold text-(--accent)">8. Disclaimer of Warranties</h2>
-        <p>
-          To the fullest extent permitted by applicable law, NexTick is provided “as is” and “as
-          available,” without warranties of any kind, express or implied, including warranties of
-          accuracy, reliability, availability, fitness for a particular purpose, non-infringement,
-          or that the service will be secure or error-free. Some jurisdictions do not allow certain
-          warranty exclusions, so those exclusions apply only to the extent permitted by law.
-        </p>
-      </section>
-
-      <section>
-        <h2 className="mb-2 text-xl font-semibold text-(--accent)">9. Limitation of Liability</h2>
-        <p>
-          To the fullest extent permitted by applicable law, NexTick&apos;s owner, maintainers, and
-          contributors will not be liable for indirect, incidental, special, consequential,
-          exemplary, or punitive damages, or for lost profits, trading losses, lost data, loss of
-          goodwill, or service interruption arising from or related to your use of, or inability to
-          use, NexTick. Nothing in these Terms excludes liability that cannot lawfully be excluded
-          or limits mandatory consumer rights.
-        </p>
-      </section>
-
-      <section>
-        <h2 className="mb-2 text-xl font-semibold text-(--accent)">10. Privacy</h2>
-        <p>
-          The{' '}
-          <a href="/privacy" className={linkClassName}>
-            Privacy Policy
-          </a>{' '}
-          explains the data processed when you use NexTick and is incorporated into these Terms by
-          reference.
-        </p>
-      </section>
-
-      <section>
-        <h2 className="mb-2 text-xl font-semibold text-(--accent)">11. Changes to These Terms</h2>
-        <p>
-          These Terms may be revised when NexTick&apos;s features, data practices, or legal
-          obligations change. The “Last updated” date identifies the latest revision. Continued use
-          after revised Terms are published means you accept the revised Terms, to the extent
-          permitted by applicable law.
-        </p>
-      </section>
-
-      <section>
-        <h2 className="mb-2 text-xl font-semibold text-(--accent)">12. Contact</h2>
-        <p>
-          Questions about these Terms can be submitted to the project maintainer through the{' '}
-          <a
-            href="https://github.com/iamzaneth/NexTick/issues"
-            className={linkClassName}
-            target="_blank"
-            rel="noreferrer"
-          >
-            NexTick GitHub issue tracker
-          </a>
-          . Do not include passwords, private keys, or other sensitive information in a public
-          issue.
-        </p>
-      </section>
-    </LegalPageLayout>
+      page="terms"
+      updatedAt="December 27, 2026"
+      intro="These Terms cover the NexTick website, REST API and Socket.IO streams. By using NexTick, you agree to these Terms. If you do not agree, do not use the service."
+      sections={sections}
+    />
   );
 }
