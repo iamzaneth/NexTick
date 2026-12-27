@@ -7,13 +7,13 @@ const TradingWorkspace = lazy(() => import('../features/trading/TradingWorkspace
 const PipelinePage = lazy(() => import('../features/pipeline/PipelinePage'));
 
 function App() {
-  const pathname = window.location.pathname;
+  const pathname = window.location.pathname.replace(/\/$/, '') || '/';
   const page =
     pathname === '/terms' ? (
       <TermsPage />
     ) : pathname === '/privacy' ? (
       <PrivacyPage />
-    ) : pathname === '/pipeline' || pathname === '/pipeline/' ? (
+    ) : pathname === '/pipeline' ? (
       <PipelinePage />
     ) : (
       <TradingWorkspace />
