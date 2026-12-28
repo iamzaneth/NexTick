@@ -5,8 +5,14 @@ workspaces display market data. Neither sends orders to an exchange.
 
 ## Follow a market
 
-The summary shows the latest candle for the selected interval. Its percentage compares the
-close with the open. It stays on the latest candle while the chart legend follows the crosshair.
+The header shows the selected interval beside the trading pair. The miniature candle's body
+spans the opening and latest prices. Its full height shows the range from low to high. The
+percentage beside the price measures the change from the open. Moving the crosshair updates
+the chart legend while the header stays on the latest candle.
+
+[Desktop view](../media/screenshots/trading.png) ·
+[Mobile view](../media/screenshots/trading-mobile.png)
+
 The order book shows the most recent trade price or the midpoint if no trade has arrived.
 In Market Trades, ▲ marks a buyer-initiated trade and ▼ a seller-initiated trade.
 

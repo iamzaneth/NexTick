@@ -70,7 +70,7 @@
   display: none;
   grid-area: switch;
 }
-.market-strip,
+.market-pair,
 .symbol-select,
 .quote-price,
 .candle-stats,
@@ -82,20 +82,31 @@
   align-items: center;
 }
 .market-strip {
+  --summary-gap: clamp(16px, 2.3vw, 36px);
   grid-area: summary;
-  padding: 10px 18px 10px 10px;
+  display: grid;
+  grid-template-areas: 'pair stats volume status' 'price stats volume status';
+  grid-template-columns: minmax(205px, max-content) max-content max-content 1fr;
+  align-items: center;
+  gap: 2px var(--summary-gap);
+  padding: 7px 18px;
   min-height: 68px;
-  gap: clamp(12px, 2vw, 32px);
+  white-space: nowrap;
+}
+.market-pair {
+  grid-area: pair;
+  gap: 8px;
 }
 .symbol-select {
   flex: none;
-  height: auto;
-  padding: 5px 7px;
-  gap: 9px;
+  height: 26px;
+  margin-left: -5px;
+  padding: 0 4px;
+  gap: 6px;
   color: var(--ink);
   font-weight: 650;
-  font-size: 19px;
-  letter-spacing: -0.4px;
+  font-size: 14px;
+  letter-spacing: -0.2px;
   background: transparent;
   border-color: transparent;
 }
@@ -104,52 +115,100 @@
   background: var(--raised);
 }
 .symbol-select .asset-icon {
-  width: 31px;
-  height: 31px;
-  font-size: 21px;
+  width: 18px;
+  height: 18px;
+  font-size: 13px;
 }
-.candle-stats dt {
-  color: var(--muted);
+.candle-interval {
+  color: var(--accent);
+  background: var(--selected);
+  border-radius: 4px;
+  padding: 2px 6px;
+  font-size: 12px;
+  line-height: 15px;
+  font-weight: 600;
 }
 .price-grouping {
   min-width: 78px;
   font-size: 12px;
 }
 .quote-price {
-  gap: 10px;
+  grid-area: price;
+  gap: 8px;
   font-size: 22px;
+  line-height: 24px;
   letter-spacing: -0.5px;
 }
 .quote-price strong {
   font-weight: 600;
 }
-[data-direction='up'] {
-  color: var(--up);
+.market-strip[data-direction='up'] {
+  --candle-color: var(--up);
 }
-[data-direction='down'] {
-  color: var(--down);
+.market-strip[data-direction='down'] {
+  --candle-color: var(--down);
+}
+.quote-price,
+.mini-candle {
+  color: var(--candle-color, var(--ink));
 }
 .quote-price span {
   background: color-mix(in srgb, currentColor 11%, transparent);
   padding: 3px 7px;
   border-radius: 5px;
   font-size: 12px;
+  line-height: 14px;
   letter-spacing: 0;
   font-weight: 600;
 }
-.candle-stats {
-  padding-left: clamp(16px, 2vw, 32px);
+.candle-summary,
+.candle-volume {
+  padding-left: var(--summary-gap);
   border-left: 1px solid var(--line);
-  gap: clamp(18px, 3.5vw, 72px);
-  font-size: 12px;
+}
+.candle-summary {
+  grid-area: stats;
+  display: grid;
+  grid-template-columns: 14px 1fr;
+  align-items: center;
+  gap: var(--summary-gap);
+}
+.market-strip .mini-candle {
+  width: 14px;
+  height: 40px;
+  stroke-width: 2;
+}
+.candle-stats {
+  grid-column: 2;
+  gap: clamp(18px, 3.5vw, 64px);
 }
 .candle-stats dd {
-  margin-top: 1px;
-  font-size: 14px;
+  min-width: 9.5ch;
+}
+.candle-volume {
+  grid-area: volume;
+}
+.market-strip dt {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 18px;
   font-weight: 500;
 }
+.market-strip dd {
+  margin-top: 4px;
+  font-size: 16px;
+  line-height: 20px;
+  font-weight: 600;
+  letter-spacing: -0.2px;
+}
+.candle-volume small {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted);
+}
 .market-strip .connection {
-  margin-left: auto;
+  grid-area: status;
+  justify-self: end;
 }
 .chart-tools,
 .table-heading {
@@ -322,18 +381,11 @@
     grid-template-rows: max-content clamp(380px, 53dvh, 610px) clamp(480px, 65dvh, 740px);
   }
   .market-strip {
-    gap: 12px;
+    --summary-gap: 16px;
+    padding-inline: 14px;
   }
   .candle-stats {
-    justify-content: space-between;
-    flex: 1;
-    gap: 6px;
-  }
-  .candle-stats dd {
-    font-size: 13px;
-  }
-  .quote-price {
-    font-size: 18px;
+    gap: 24px;
   }
   .market-strip .connection {
     font-size: 11px;
@@ -341,26 +393,33 @@
 }
 @media (max-width: 920px) {
   .market-strip {
-    flex-wrap: wrap;
-    gap: 6px 10px;
-    padding: 6px 14px 10px;
+    grid-template-areas: 'pair volume status' 'price volume status' 'stats stats stats';
+    grid-template-columns: 1fr max-content max-content;
+    padding-block: 6px 10px;
+  }
+  .candle-summary {
+    margin-top: 8px;
+    padding: 10px 0 0;
+    border-left: 0;
+    border-top: 1px solid var(--line);
+    gap: clamp(16px, 6vw, 48px);
+  }
+  .candle-volume {
+    border: 0;
+    padding: 0;
   }
   .candle-stats {
-    order: 1;
-    flex-basis: 100%;
-    padding: 0;
-    border: 0;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .candle-stats dd {
+    min-width: 0;
   }
   .symbol-select {
-    margin-inline: -5px;
-    padding: 4px;
-    min-height: 36px;
-    font-size: 16px;
+    height: 32px;
   }
-  .symbol-select .asset-icon {
-    width: 26px;
-    height: 26px;
-    font-size: 18px;
+  .quote-price {
+    font-size: 20px;
   }
 }
 @media (max-width: 639px) {
@@ -391,24 +450,24 @@
     display: none;
   }
   .market-strip {
-    padding: 6px 10px 9px;
+    grid-template-areas: 'pair status volume' 'price price volume' 'stats stats stats';
+    grid-template-columns: max-content 1fr auto;
+    column-gap: 10px;
+    padding: 4px 12px 10px;
   }
   .market-strip .connection {
-    font-size: 11px;
+    justify-self: start;
     gap: 4px;
   }
   .quote-price {
-    margin-left: auto;
     gap: 6px;
   }
-  .candle-stats {
-    font-size: 11px;
+  .market-strip dd {
+    font-size: clamp(13px, 3.8vw, 16px);
   }
-  .candle-stats dd {
-    font-size: 12px;
-  }
-  .symbol-select {
-    gap: 6px;
+  .candle-volume {
+    text-align: right;
+    white-space: normal;
   }
   .quote-price span {
     font-size: 11px;
@@ -423,19 +482,14 @@
     display: none;
   }
   .quote-price {
-    font-size: 16px;
+    font-size: 18px;
   }
   .market-strip {
-    gap: 5px;
-  }
-  .symbol-select {
-    font-size: 14px;
+    column-gap: 6px;
+    padding-inline: 8px;
   }
   .market-strip .connection {
     font-size: 10px;
-  }
-  .quote-price {
-    gap: 3px;
   }
 }
 .trading-workspace[data-expanded='true'] {

@@ -6,7 +6,7 @@ how market data reaches the browser. The application is read-only and cannot pla
 [Quick start](#quick-start) · [Demos](#demos) · [Architecture](docs/guides/architecture.md) ·
 [Developer guide](docs/guides/conventions.md)
 
-![NexTick in Midnight showing the BTC/USDT chart, order book and recent trades](docs/media/screenshots/trading.png)
+![BTC/USDT with the latest one-minute candle above the chart, order book and recent trades](docs/media/screenshots/trading.png)
 
 [Trading on mobile](docs/media/screenshots/trading-mobile.png) ·
 [Pipeline monitor](docs/media/screenshots/pipeline.png) ·
@@ -53,7 +53,7 @@ is empty, check [API health](http://localhost:3000/health) and the
 
 Change the symbol to update all three panels. Change the interval to regroup the chart candles.
 
-![Switching from BTCUSDT to ETHUSDT, selecting three-minute candles and inspecting prices](docs/media/demos/switch-market.gif)
+![Switching from BTC/USDT to ETH/USDT, selecting 3m and inspecting an earlier candle with the crosshair](docs/media/demos/switch-market.gif)
 
 <details>
 <summary>Follow trades, depth, candles and history through the pipeline</summary>

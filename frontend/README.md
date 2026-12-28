@@ -16,7 +16,7 @@ browser tab use the same [NexTick logo](public/logo.svg).
 
 ## Trading workspace
 
-![BTC/USDT with EMA overlays, volume and RSI (14) below the price chart](../docs/media/screenshots/indicators.png)
+![BTC/USDT chart with the latest candle in the header, EMA overlays, volume and RSI (14)](../docs/media/screenshots/indicators.png)
 
 [Changing the symbol](../docs/media/demos/switch-market.gif) updates the chart, order book and
 recent trades together. The interval selector controls the chart and candle summary.
@@ -28,7 +28,7 @@ You can also enable MA, RSI and MACD.
 Open **Indicator settings** beside the interval selector. Select **Sub-panel indicators**, check
 **RSI**, then choose **Save**. Move the crosshair to compare the indicator with a candle.
 
-![Enabling RSI in chart settings and inspecting the new pane](../docs/media/demos/indicators.gif)
+![Enabling RSI under Sub-panel indicators, saving the settings and inspecting RSI with the crosshair](../docs/media/demos/indicators.gif)
 
 ## Data and state
 
