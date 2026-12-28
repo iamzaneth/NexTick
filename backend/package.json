@@ -6,6 +6,7 @@
   "private": true,
   "license": "UNLICENSED",
   "scripts": {
+    "postinstall": "node scripts/patch-kafkajs.cjs",
     "build": "nest build",
     "start": "nest start",
     "start:dev": "nest start --watch",
@@ -20,55 +21,51 @@
     "test:cov": "jest --coverage",
     "test:debug": "node --inspect-brk -r tsconfig-paths/register -r ts-node/register node_modules/.bin/jest --runInBand",
     "test:e2e": "jest --config ./test/jest-e2e.json",
-    "check": "npm run format:check && npm run lint && npm test && npm run build"
+    "check": "npm run format:check && npm run lint && npm test && npm run test:e2e && npm run build"
   },
   "dependencies": {
-    "@nestjs/common": "^11.0.1",
-    "@nestjs/config": "^4.0.4",
-    "@nestjs/core": "^11.0.1",
-    "@nestjs/event-emitter": "^3.0.1",
-    "@nestjs/mapped-types": "*",
-    "@nestjs/platform-express": "^11.0.1",
-    "@nestjs/platform-socket.io": "^11.1.19",
-    "@nestjs/swagger": "^11.4.3",
-    "@nestjs/websockets": "^11.1.19",
+    "@nestjs/common": "^12.7.6",
+    "@nestjs/config": "^12.1.2",
+    "@nestjs/core": "^12.7.6",
+    "@nestjs/event-emitter": "^12.0.4",
+    "@nestjs/mapped-types": "^12.0.2",
+    "@nestjs/platform-express": "^12.7.6",
+    "@nestjs/platform-socket.io": "^12.7.6",
+    "@nestjs/swagger": "^12.2.0",
+    "@nestjs/websockets": "^12.7.6",
     "class-transformer": "^0.5.1",
     "class-validator": "^0.15.1",
-    "kafkajs": "^2.2.4",
-    "pg": "^8.20.0",
+    "kafkajs": "2.2.4",
+    "pg": "^8.23.1",
     "reflect-metadata": "^0.2.2",
-    "rxjs": "^7.8.1"
+    "rxjs": "^7.8.2"
   },
   "devDependencies": {
-    "@eslint/js": "^9.18.0",
-    "@nestjs/cli": "^11.0.0",
-    "@nestjs/schematics": "^11.0.0",
-    "@nestjs/testing": "^11.0.1",
-    "@types/express": "^5.0.0",
+    "@eslint/js": "^10.0.1",
+    "@nestjs/cli": "^12.1.0",
+    "@nestjs/schematics": "12.0.17",
+    "@nestjs/testing": "^12.7.6",
+    "@swc/core": "^1.16.32",
+    "@swc/jest": "^0.2.39",
+    "@types/express": "^5.0.6",
     "@types/jest": "^30.0.0",
-    "@types/node": "^24.12.2",
-    "@types/pg": "^8.20.0",
-    "@types/supertest": "^7.0.0",
-    "eslint": "^10.8.0",
-    "eslint-config-prettier": "^10.0.1",
-    "eslint-plugin-prettier": "^5.2.2",
-    "globals": "^17.0.0",
-    "jest": "^30.0.0",
-    "prettier": "^3.4.2",
+    "@types/node": "^24.19.5",
+    "@types/pg": "^8.23.1",
+    "@types/supertest": "^7.2.1",
+    "eslint": "^10.17.0",
+    "eslint-config-prettier": "^10.2.0",
+    "eslint-plugin-prettier": "^5.5.7",
+    "globals": "^17.15.1",
+    "jest": "^30.5.2",
+    "prettier": "3.10.3",
     "source-map-support": "^0.5.21",
-    "supertest": "^7.0.0",
-    "ts-jest": "^29.2.5",
-    "ts-loader": "^9.5.2",
+    "supertest": "^7.3.2",
+    "ts-jest": "^29.4.16",
+    "ts-loader": "^9.6.2",
     "ts-node": "^10.9.2",
     "tsconfig-paths": "^4.2.0",
     "typescript": "^6.0.3",
-    "typescript-eslint": "^8.20.0"
-  },
-  "overrides": {
-    "brace-expansion": "5.0.9",
-    "@nestjs/swagger": {
-      "js-yaml": "5.2.2"
-    }
+    "typescript-eslint": "^8.77.0"
   },
   "jest": {
     "moduleFileExtensions": [
@@ -79,12 +76,25 @@
     "rootDir": "src",
     "testRegex": ".*\\.spec\\.ts$",
     "transform": {
-      "^.+\\.(t|j)s$": "ts-jest"
+      "^.+\\.ts$": "ts-jest",
+      "^.+\\.js$": "@swc/jest"
     },
+    "transformIgnorePatterns": ["node_modules/(?!@nestjs/)"],
     "collectCoverageFrom": [
       "**/*.(t|j)s"
     ],
     "coverageDirectory": "../coverage",
     "testEnvironment": "node"
+  },
+  "overrides": {
+    "glob": "15.0.17",
+    "test-exclude": {
+      "minimatch": "11.0.28"
+    }
+  },
+  "allowScripts": {
+    "@parcel/watcher": false,
+    "@scarf/scarf": false,
+    "@swc/core": false
   }
 }

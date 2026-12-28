@@ -8,6 +8,8 @@
     "^@modules/(.*)$": "<rootDir>/../src/modules/$1"
   },
   "transform": {
-    "^.+\\.(t|j)s$": "ts-jest"
-  }
+    "^.+\\.ts$": "ts-jest",
+    "^.+\\.js$": "@swc/jest"
+  },
+  "transformIgnorePatterns": ["node_modules/(?!@nestjs/)"]
 }

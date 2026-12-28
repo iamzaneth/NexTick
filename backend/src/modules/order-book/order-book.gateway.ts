@@ -11,25 +11,9 @@ import { Server, Socket } from 'socket.io';
 import { OrderBookRoomPayloadDto } from './dto/order-book-room-payload.dto';
 import { getOrderBookRoomKey, OrderBookUpdate } from './model/market-depth-normalization';
 import { RecentOrderBookCacheService } from './recent-order-book-cache.service';
+import { marketGatewayOptions } from '../../common/market-gateway-options';
 
-@WebSocketGateway({
-  cors: {
-    origin: (origin, callback) => {
-      const allowedOrigins = [process.env.BACKEND_URL, process.env.FRONTEND_URL];
-
-      if (!origin || allowedOrigins.includes(origin)) {
-        callback(null, true);
-        return;
-      }
-
-      callback(new Error('Not allowed by CORS'));
-    },
-    methods: ['GET', 'POST'],
-    credentials: true,
-  },
-  transports: ['websocket', 'polling'],
-  allowEIO3: true,
-})
+@WebSocketGateway(marketGatewayOptions)
 @UsePipes(
   new ValidationPipe({
     transform: true,

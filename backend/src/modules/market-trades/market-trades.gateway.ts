@@ -11,25 +11,9 @@ import { Server, Socket } from 'socket.io';
 import { MarketTradeRoomPayloadDto } from './dto/market-trade-room-payload.dto';
 import { getMarketTradesRoomKey, MarketTradeUpdate } from './model/market-trade-normalization';
 import { RecentMarketTradesCacheService } from './recent-market-trades-cache.service';
+import { marketGatewayOptions } from '../../common/market-gateway-options';
 
-@WebSocketGateway({
-  cors: {
-    origin: (origin, callback) => {
-      const allowedOrigins = [process.env.BACKEND_URL, process.env.FRONTEND_URL];
-
-      if (!origin || allowedOrigins.includes(origin)) {
-        callback(null, true);
-        return;
-      }
-
-      callback(new Error('Not allowed by CORS'));
-    },
-    methods: ['GET', 'POST'],
-    credentials: true,
-  },
-  transports: ['websocket', 'polling'],
-  allowEIO3: true,
-})
+@WebSocketGateway(marketGatewayOptions)
 @UsePipes(
   new ValidationPipe({
     transform: true,
