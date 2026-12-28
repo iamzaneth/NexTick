@@ -1,9 +1,9 @@
 # Local setup and operations
 
-Use Docker Compose v2, npm and Node.js 22.18+ to run the app and frontend tests. Python 3.10 is
-needed on the host only for [manual workers](../../data_pipeline/README.md#development) or
-[Python tests](conventions.md#check-a-change). The workers need access to Binance REST and WebSocket
-endpoints.
+Use Docker Compose v2 or later, npm and Node.js 22.18+ to run the app and frontend tests.
+Install Python 3.14 on the host only for [manual workers](../../data_pipeline/README.md#development)
+or [Python tests](conventions.md#check-a-change). The workers need access to Binance REST and
+WebSocket endpoints.
 
 ## Configuration
 
@@ -22,29 +22,36 @@ docker compose config --quiet
 | File                                                   | Settings                                                                                 |
 | ------------------------------------------------------ | ---------------------------------------------------------------------------------------- |
 | [Root .env](../../.env.example)                        | QuestDB credentials, Kafka broker and topics, symbols, intervals and application origins |
-| [backend/.env](../../backend/.env.example)             | NestJS port, QuestDB pool settings and backend Kafka client and group IDs                |
+| [backend/.env](../../backend/.env.example)             | QuestDB pool settings, Kafka client and group IDs, and optional host-run port            |
 | [data_pipeline/.env](../../data_pipeline/.env.example) | Binance endpoints, processor group, offset policy, reconciliation and state paths        |
 
-Keep `BACKEND_URL` aligned with `PORT` and `FRONTEND_URL` aligned with the browser origin. Use
-different Kafka groups for NestJS and the processor. On the host, the default broker is
-`localhost:9092` and QuestDB listens on `localhost:8812`. Compose supplies container addresses.
+Compose publishes NestJS on `127.0.0.1:3000` by default. To change the host port, set
+`BACKEND_PORT` and update `BACKEND_URL` in the root `.env`. NestJS always listens on port 3000
+inside Docker. Keep `FRONTEND_URL` aligned with the Vite origin. Compose connects the API to
+`kafka:29092` and `questdb:8812`. Use different Kafka groups for NestJS and the processor.
 
 `TRADING_SYMBOLS` and `CANDLE_INTERVALS` are comma-separated. Keep `1m` enabled for durable history.
 Vite reads these lists and `BACKEND_URL` from the root environment on startup. After configuration
-changes, recreate affected containers and restart the local Node processes.
+changes, run `docker compose up -d` and restart Vite. Rebuild images after changing Python code.
 
 ## Start the services
 
-Follow the [quick start](../../README.md#quick-start). Compose runs Kafka, Kafka UI, QuestDB and the
-Python services. NestJS and Vite run in separate terminals.
+Follow the [quick start](../../README.md#quick-start). Stop any host NestJS process first so it
+doesn't compete for the port or Kafka partitions. Compose starts the API once Kafka topics and
+QuestDB are ready. Vite runs separately on the host.
 
 ```sh
 docker compose ps -a
-docker compose logs --tail=60 kafka-setup data-backfill data-processor
+docker compose logs --tail=60 kafka-setup data-backfill data-processor backend
 ```
 
 `kafka-setup` and `data-backfill` are one-shot jobs. Both should exit with code 0. The processor
 starts after backfill succeeds. The first run normally waits for the current minute to close.
+The API can report healthy while backfill is still running.
+
+Edit files under `backend/src/` to trigger [NestJS hot reload](../../backend/README.md#development).
+Use `docker compose logs -f backend` to watch recompilation. Socket.IO reconnects after the API
+restarts.
 
 ## Verification
 
@@ -72,10 +79,10 @@ GROUP BY symbol;
 | ------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Backfill exits with code 1      | Read `docker compose logs data-backfill`. Verify Binance REST access, credentials and the QuestDB connection.                                                   |
 | Processor never starts          | Check both one-shot jobs with `docker compose ps -a`. A failed required backfill blocks startup.                                                                |
-| Health returns 503              | Inspect `dependencies` in the response. Verify the host Kafka and QuestDB ports and the backend logs.                                                           |
+| Health returns 503              | Inspect `dependencies` in the response. Check `docker compose ps` and `docker compose logs --tail=60 backend`.                                                  |
 | Chart stays empty               | Try the one-minute history request above. Check the configured symbol, the Vite origin and the candle topic. A larger interval may lack enough one-minute rows. |
 | Trades update but candles stall | Inspect **Processor** for assigned partitions, recent polls and pending retries. Check `docker compose logs data-processor`.                                    |
-| Monitor shows **No signal**     | Confirm the host reports exist. NestJS resolves `../data/telemetry` from `backend/` unless `PIPELINE_TELEMETRY_DIR` overrides it.                               |
+| Monitor shows **No signal**     | Check the JSON reports in `data/telemetry/`. Compose mounts this directory read-only at `/tmp/telemetry` in the backend.                                        |
 
 ## Repair recent history
 
@@ -121,6 +128,6 @@ verification succeeds.
 
 ## Shutdown
 
-Stop Vite and NestJS with Ctrl+C in their terminals. Use `docker compose down` to remove containers
+Stop Vite with Ctrl+C in its terminal. Use `docker compose down` to remove containers
 while keeping `kafka_data`, `questdb_data` and `pipeline_state`. Adding `-v` deletes those volumes,
 including candle history and recovery state.

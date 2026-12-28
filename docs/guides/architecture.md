@@ -1,7 +1,7 @@
 # System architecture
 
-Docker Compose runs Kafka, QuestDB and three Python services. NestJS and React run on the host. The
-browser uses NestJS for all market data.
+Docker Compose runs NestJS, Kafka, Kafka UI, QuestDB and three Python services. Vite serves React
+on the host. The browser uses the published NestJS port for HTTP and Socket.IO.
 
 ![Data paths from Binance through Python, Kafka and QuestDB to NestJS and React](../images/nextick-architecture.svg)
 

@@ -14,8 +14,8 @@ how market data reaches the browser. The application is read-only and cannot pla
 
 ## Quick start
 
-Use Docker Compose v2, Node.js 22.18+ and npm. The Python services run in Docker. Run these commands
-from the repository root.
+Use Docker Compose v2 or later, Node.js 22.18+ and npm. Only the Vite frontend runs on the host.
+Run these commands from the repository root.
 
 ### 1. Prepare the environment
 
@@ -28,22 +28,23 @@ Copy each template to the local path below, or use the
 | [NestJS settings](backend/.env.example)         | `backend/.env`       |
 | [Pipeline settings](data_pipeline/.env.example) | `data_pipeline/.env` |
 
-### 2. Start Kafka, QuestDB and the pipeline
+### 2. Start the API, Kafka, QuestDB and the pipeline
 
 ```sh
-docker compose up -d --build
+docker compose up -d
 docker compose ps -a
 ```
 
+Compose builds missing images on first start. NestJS reloads when you edit `backend/src/`.
 The initial backfill waits for the current Binance minute to close. A successful `data-backfill`
 container exits with code 0.
 
-### 3. Start the API and web client in separate terminals
+### 3. Start the web client on the host
 
-| Terminal | Install once               | Start                                |
-| -------- | -------------------------- | ------------------------------------ |
-| Backend  | `npm --prefix backend ci`  | `npm --prefix backend run start:dev` |
-| Frontend | `npm --prefix frontend ci` | `npm --prefix frontend run dev`      |
+```sh
+npm --prefix frontend ci  # First setup or after frontend dependency changes
+npm --prefix frontend run dev
+```
 
 Open [Trading](http://localhost:5173/) or [Pipeline](http://localhost:5173/pipeline). If either view
 is empty, check [API health](http://localhost:3000/health) and the

@@ -152,6 +152,44 @@ services:
       - ./data/questdb:/source:ro
       - questdb_data:/target
 
+  backend:
+    build:
+      context: ./backend
+      target: development
+    container_name: nextick-backend
+    init: true
+    env_file:
+      - backend/.env
+    environment:
+      <<: *pipeline-env
+      FRONTEND_URL: ${FRONTEND_URL:?Set FRONTEND_URL in the root .env}
+      BACKEND_URL: ${BACKEND_URL:?Set BACKEND_URL in the root .env}
+      PORT: 3000
+      # Poll the bind mount even when Docker Desktop misses host file events.
+      TSC_WATCHFILE: PriorityPollingInterval
+      TSC_WATCHDIRECTORY: RecursiveDirectoryUsingFsWatchFile
+    ports:
+      - "127.0.0.1:${BACKEND_PORT:-3000}:3000"
+    volumes:
+      - ./backend/src:/app/src:ro
+      - ./data/telemetry:/tmp/telemetry:ro
+    networks:
+      - nextick_net
+    depends_on:
+      kafka-setup:
+        condition: service_completed_successfully
+      questdb:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/health').then(r => process.exit(r.ok ? 0 : 1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 30s
+    logging:
+      driver: local
+    restart: unless-stopped
+
   data-producer:
     build: .
     volumes:

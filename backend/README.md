@@ -52,16 +52,33 @@ interval and timestamp. A room join can replay data already seen before a reconn
 
 ## Development
 
-Run from `backend/` with the [environment files](../docs/guides/setup.md#configuration) in place.
+After [configuration](../docs/guides/setup.md#configuration), run from the repository root.
 
 ```sh
-npm ci
-npm run start:dev
+docker compose up -d
+docker compose logs -f backend
 ```
 
 [Infrastructure](src/infrastructure/) contains the database pool, Kafka consumer and telemetry
 reader. [Market modules](src/modules/) own DTOs, normalization, caches and gateways.
 
-Run `npm run check` for formatting, lint, Jest and compilation. Unit tests cover telemetry
-filtering, normalization, room keys and candle cache merging. The
+Compose selects the [development stage](Dockerfile) and runs `nest start --watch --no-shell`.
+Saving a file under `backend/src/` triggers recompilation and restarts NestJS inside the same
+container. Docker keeps dependencies and build output separate from the host. After changing
+dependencies, Nest CLI settings or TypeScript configuration, run
+`docker compose up -d --build --no-deps backend` with the other services running.
+
+Run `docker compose exec backend npm test -- --runInBand` for unit tests or
+`docker compose exec backend npm run test:e2e` for the HTTP checks. The latter exercise NestJS
+with test doubles for Kafka and QuestDB. For the full local check, run `npm ci` and
+`npm run check` from `backend/`. Unit tests cover telemetry filtering, normalization, room keys
+and candle cache merging. The
 [runtime checks](../docs/guides/setup.md#verification) exercise the running services.
+
+### Dependency compatibility
+
+Keep `@nestjs/schematics` on 12.0.17 while the CLI uses Angular DevKit 22.2.7 and Chokidar 5.
+Jest uses SWC for NestJS 12 ES modules and ts-jest for the project TypeScript files.
+The npm [postinstall script](scripts/patch-kafkajs.cjs) stops KafkaJS 2.2.4 from scheduling
+timers on an empty request queue. Remove it and the version pin when a stable release fixes
+[KafkaJS issue 1751](https://github.com/tulios/kafkajs/issues/1751).

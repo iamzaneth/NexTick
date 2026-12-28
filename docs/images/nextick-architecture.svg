@@ -447,7 +447,7 @@
 <text x="1760" y="707" fill="#cad4e4" font-family="Segoe UI,Arial,sans-serif" font-size="21" font-weight="500" text-anchor="middle">Lightweight Charts</text>
 <text x="1760" y="736" fill="#cad4e4" font-family="Segoe UI,Arial,sans-serif" font-size="21" font-weight="500" text-anchor="middle">Order book + trades</text>
 <text x="56" y="1042" fill="#39d5ac" font-family="Consolas,monospace" font-size="20" font-weight="600" text-anchor="start">DOCKER COMPOSE</text>
-<text x="248" y="1042" fill="#edf2fa" font-family="Segoe UI,Arial,sans-serif" font-size="22" font-weight="400" text-anchor="start">Python services   /   Kafka   /   Kafka UI   /   QuestDB</text>
-<text x="1120" y="1042" fill="#39d5ac" font-family="Consolas,monospace" font-size="20" font-weight="600" text-anchor="start">LOCAL PROCESSES</text>
-<text x="1325" y="1042" fill="#edf2fa" font-family="Segoe UI,Arial,sans-serif" font-size="22" font-weight="400" text-anchor="start">NestJS backend   /   React frontend</text>
+<text x="248" y="1042" fill="#edf2fa" font-family="Segoe UI,Arial,sans-serif" font-size="22" font-weight="400" text-anchor="start">Python services   /   Kafka   /   Kafka UI   /   QuestDB   /   NestJS backend</text>
+<text x="1120" y="1042" fill="#39d5ac" font-family="Consolas,monospace" font-size="20" font-weight="600" text-anchor="start">LOCAL PROCESS</text>
+<text x="1325" y="1042" fill="#edf2fa" font-family="Segoe UI,Arial,sans-serif" font-size="22" font-weight="400" text-anchor="start">React frontend (Vite)</text>
 </svg>
