@@ -502,6 +502,82 @@
 [data-expanded='true'] .table-switch {
   display: none;
 }
+.indicator-settings-nav {
+  position: relative;
+  isolation: isolate;
+}
+/* The first grid cell sizes the highlight, even when the groups stack vertically. */
+.indicator-settings-nav::before {
+  content: '';
+  position: absolute;
+  grid-area: 1 / 1 / 2 / 2;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  border-radius: 4px;
+  background: var(--selected);
+  transform: translateX(var(--selection-offset));
+}
+@media (min-width: 48rem) {
+  .indicator-settings-groups::before {
+    transform: translateY(var(--selection-offset));
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .indicator-settings-window {
+    --settings-ease: cubic-bezier(0.2, 0.8, 0.25, 1);
+    transition:
+      opacity 150ms ease-out,
+      transform 200ms var(--settings-ease);
+  }
+  .indicator-settings-nav::before {
+    transition: transform 190ms var(--settings-ease);
+  }
+  .indicator-settings-body {
+    --enter-offset: 10px;
+  }
+  .indicator-settings-body[data-motion$='back'] {
+    --enter-offset: -10px;
+  }
+  .indicator-settings-content {
+    transition:
+      opacity 140ms ease-out,
+      transform 180ms var(--settings-ease);
+  }
+  .indicator-settings-groups {
+    transition: opacity 140ms ease-out;
+  }
+  .indicator-checkbox svg {
+    transition: transform 150ms var(--settings-ease);
+  }
+  .indicator-checkbox input:not(:checked) + span svg {
+    transform: scale(0.55);
+  }
+  @starting-style {
+    .indicator-settings-window {
+      opacity: 0;
+      transform: translateY(8px) scale(0.975);
+    }
+    .indicator-settings-body[data-motion^='tab'] .indicator-settings-groups {
+      opacity: 0.25;
+    }
+    .indicator-settings-body[data-motion] .indicator-settings-content {
+      opacity: 0.25;
+      transform: translateX(var(--enter-offset));
+    }
+    @media (min-width: 48rem) {
+      .indicator-settings-body[data-motion^='group'] .indicator-settings-content {
+        transform: translateY(var(--enter-offset));
+      }
+    }
+  }
+  .indicator-settings-window[inert] {
+    opacity: 0;
+    transform: translateY(5px) scale(0.985);
+    transition-duration: 130ms;
+    transition-timing-function: ease-in;
+  }
+}
 [role='dialog'] .dropdown-trigger {
   width: 100%;
   padding-inline: 8px;

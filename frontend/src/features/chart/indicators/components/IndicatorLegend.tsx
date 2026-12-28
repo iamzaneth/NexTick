@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useState } from 'react';
-import type { MouseEvent as ReactMouseEvent, ReactNode } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import type { CSSProperties, MouseEvent as ReactMouseEvent, ReactNode } from 'react';
 
 import type {
   ChartPaneLayout,
@@ -11,6 +11,7 @@ import type {
   SinglePeriodIndicatorSetting,
 } from '../../model/chartTypes';
 import Dropdown from '../../../../shared/Dropdown';
+import { useExitTransition } from '../../../../shared/useExitTransition';
 import { formatLastPrice } from '../../../../shared/market/display';
 import { formatChartValue } from '../../../../shared/market/candles';
 import { mergeIndicatorSettings } from '../indicatorSettings';
@@ -100,6 +101,21 @@ export default function IndicatorLegend({
   const settingsVisibilityKey = allSettings
     .map((setting) => `${setting.id}:${setting.visible ? 1 : 0}`)
     .join('|');
+  // Save can change visibility. Keep the same window and drag position during its exit.
+  const [closingWindow, setClosingWindow] = useState<{ id: number; visibilityKey: string } | null>(
+    null,
+  );
+  const closing = closingWindow?.id === settingsWindow?.id ? closingWindow : null;
+  const requestClose = useCallback(() => {
+    if (settingsWindow && !closing) {
+      setClosingWindow({ id: settingsWindow.id, visibilityKey: settingsVisibilityKey });
+    }
+  }, [settingsWindow, settingsVisibilityKey, closing]);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useExitTransition(dialogRef, !!closing, () => {
+    setClosingWindow(null);
+    onCloseSettingsWindow();
+  });
 
   return (
     <>
@@ -125,12 +141,14 @@ export default function IndicatorLegend({
 
       {settingsWindow && (
         <IndicatorSettingsWindow
-          key={`${settingsWindow.id}-${settingsVisibilityKey}`}
+          key={`${settingsWindow.id}-${closing?.visibilityKey ?? settingsVisibilityKey}`}
+          dialogRef={dialogRef}
+          closing={!!closing}
           initialGroup={settingsWindow.initialGroup}
           settings={allSettings}
           defaultSettings={allDefaultSettings}
           onApply={onApplySettings}
-          onClose={onCloseSettingsWindow}
+          onClose={requestClose}
         />
       )}
     </>
@@ -220,6 +238,8 @@ function PaneIndicatorLegend({
 }
 
 interface IndicatorSettingsWindowProps {
+  dialogRef: React.RefObject<HTMLDivElement | null>;
+  closing: boolean;
   initialGroup: IndicatorGroup | null;
   settings: IndicatorSetting[];
   defaultSettings: IndicatorSetting[];
@@ -227,18 +247,34 @@ interface IndicatorSettingsWindowProps {
   onClose: () => void;
 }
 
+type SettingsMotion = 'tab-forward' | 'tab-back' | 'group-forward' | 'group-back';
+
+interface SettingsSelection {
+  group: IndicatorGroup | null;
+  motion?: SettingsMotion;
+  fromHeight?: number;
+}
+
+function selectionOffset(index: number) {
+  return { '--selection-offset': `${index * 100}%` } as CSSProperties;
+}
+
 function IndicatorSettingsWindow({
+  dialogRef,
+  closing,
   initialGroup,
   settings,
   defaultSettings,
   onApply,
   onClose,
 }: IndicatorSettingsWindowProps) {
-  const resolvedInitialGroup = initialGroup ?? resolveInitialGroup(settings);
-  const [activeGroup, setActiveGroup] = useState<IndicatorGroup | null>(resolvedInitialGroup);
-  const [activeSettingsTab, setActiveSettingsTab] = useState<IndicatorSettingsTab>(
-    resolvedInitialGroup ? getSettingsTabForGroup(resolvedInitialGroup) : 'main',
+  const bodyRef = useRef<HTMLDivElement>(null);
+  const [{ group: activeGroup, motion, fromHeight }, setSelection] = useState<SettingsSelection>(
+    () => ({
+      group: initialGroup ?? resolveInitialGroup(settings),
+    }),
   );
+  const activeSettingsTab = activeGroup ? getSettingsTabForGroup(activeGroup) : 'main';
   const [draftSettings, setDraftSettings] = useState<IndicatorSetting[]>(() =>
     cloneSettings(settings),
   );
@@ -284,6 +320,7 @@ function IndicatorSettingsWindow({
       INDICATOR_SETTINGS_TABS[0];
     return settingsGroups.filter(({ group }) => tab.groups.includes(group));
   }, [activeSettingsTab, settingsGroups]);
+  const activeGroupIndex = activeTabGroups.findIndex(({ group }) => group === activeGroup);
 
   const activeDraftSettings = useMemo(
     () => draftSettings.filter((setting) => setting.group === activeGroup),
@@ -313,7 +350,7 @@ function IndicatorSettingsWindow({
   };
 
   useEffect(() => {
-    if (!dragState) {
+    if (!dragState || closing) {
       return;
     }
 
@@ -335,7 +372,7 @@ function IndicatorSettingsWindow({
       window.removeEventListener('mousemove', handleMouseMove);
       window.removeEventListener('mouseup', handleMouseUp);
     };
-  }, [dragState]);
+  }, [dragState, closing]);
 
   useEffect(() => {
     const handleResize = () => {
@@ -348,14 +385,39 @@ function IndicatorSettingsWindow({
     return () => window.removeEventListener('resize', handleResize);
   }, []);
 
+  const selectGroup = (group: IndicatorGroup, motion: SettingsMotion) => {
+    if (group !== activeGroup) {
+      setSelection({ group, motion, fromHeight: bodyRef.current?.offsetHeight });
+    }
+  };
+
+  // Start at the visible height, including when a second click interrupts a resize.
+  useLayoutEffect(() => {
+    const body = bodyRef.current;
+    if (!body || !fromHeight || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      return;
+    }
+    const toHeight = body.offsetHeight;
+    if (fromHeight === toHeight) {
+      return;
+    }
+    const resize = body.animate(
+      { height: [`${fromHeight}px`, `${toHeight}px`] },
+      { duration: 190, easing: 'cubic-bezier(0.2, 0.8, 0.25, 1)' },
+    );
+    return () => resize.cancel();
+  }, [activeGroup, fromHeight]);
+
   const handleSettingsTabChange = (tab: IndicatorSettingsTab) => {
-    setActiveSettingsTab(tab);
-    const firstGroupInTab = settingsGroups.find(({ group }) =>
-      INDICATOR_SETTINGS_TABS.find((item) => item.id === tab)?.groups.includes(group),
-    )?.group;
+    if (tab === activeSettingsTab) {
+      return;
+    }
+    const firstGroupInTab = settingsGroups.find(
+      ({ group }) => getSettingsTabForGroup(group) === tab,
+    );
 
     if (firstGroupInTab) {
-      setActiveGroup(firstGroupInTab);
+      selectGroup(firstGroupInTab.group, tab === 'main' ? 'tab-back' : 'tab-forward');
     }
   };
 
@@ -421,16 +483,23 @@ function IndicatorSettingsWindow({
 
   return (
     <div
+      ref={dialogRef}
+      inert={closing}
       role="dialog"
       aria-label="Indicator settings"
-      className="fixed z-50 flex max-h-[min(560px,calc(100vh-24px))] w-[min(760px,calc(100vw-24px))] flex-col overflow-hidden rounded-lg border border-(--control-line) bg-(--panel) shadow-2xl shadow-black/60"
+      className="indicator-settings-window fixed z-50 flex max-h-[min(560px,calc(100dvh-24px))] w-[min(760px,calc(100vw-24px))] flex-col overflow-hidden rounded-lg border border-(--control-line) bg-(--panel) shadow-2xl shadow-black/60"
       style={{ left: windowPosition.x, top: windowPosition.y }}
     >
       <div
         className="flex h-11 shrink-0 cursor-move select-none items-center justify-between border-b border-(--control-line) bg-(--panel) px-3"
         onMouseDown={handleHeaderMouseDown}
       >
-        <div className="flex gap-1 sm:gap-4">
+        <div
+          className="indicator-settings-nav grid grid-cols-2"
+          style={selectionOffset(
+            INDICATOR_SETTINGS_TABS.findIndex(({ id }) => id === activeSettingsTab),
+          )}
+        >
           {INDICATOR_SETTINGS_TABS.map((tab) => (
             <button
               key={tab.id}
@@ -438,9 +507,9 @@ function IndicatorSettingsWindow({
               aria-pressed={activeSettingsTab === tab.id}
               type="button"
               onClick={() => handleSettingsTabChange(tab.id)}
-              className={`h-8 rounded px-2 text-sm font-semibold outline-none transition-colors ${
+              className={`h-8 rounded px-2 sm:px-3 text-sm font-semibold transition-colors ${
                 activeSettingsTab === tab.id
-                  ? 'text-(--accent) bg-(--selected)'
+                  ? 'text-(--accent)'
                   : 'text-(--muted) hover:text-white focus:text-white'
               }`}
             >
@@ -452,29 +521,35 @@ function IndicatorSettingsWindow({
         <button
           type="button"
           onClick={onClose}
-          className="flex h-9 w-9 items-center justify-center rounded border border-transparent text-(--muted) transition-colors hover:border-(--muted) hover:text-white focus:border-(--muted) focus:text-white"
+          className="flex h-9 w-9 items-center justify-center rounded border border-transparent text-(--muted) transition hover:border-(--muted) hover:text-white focus:border-(--muted) focus:text-white motion-safe:active:scale-90"
           title="Close settings"
         >
           <CloseIcon />
         </button>
       </div>
 
-      <div className="grid min-h-0 flex-1 grid-rows-[auto_minmax(0,1fr)] md:grid-rows-1 md:grid-cols-[154px_minmax(0,1fr)] bg-(--page)">
+      <div
+        ref={bodyRef}
+        className="indicator-settings-body grid min-h-0 flex-auto grid-rows-[auto_minmax(0,1fr)] md:grid-rows-1 md:grid-cols-[154px_minmax(0,1fr)] bg-(--page)"
+        data-motion={motion}
+      >
         <div className="min-h-0 overflow-auto border-r border-(--control-line) bg-(--raised) py-1 md:py-3">
           <div className="hidden md:block px-3 pb-2 text-xs font-semibold uppercase tracking-wide text-(--muted)">
             {activeSettingsTab === 'main' ? 'Main chart' : 'Sub panels'}
           </div>
-          <div className="flex md:flex-col">
-            {activeTabGroups.map(({ group, label, settings: groupSettings }) => {
+          <div
+            key={activeSettingsTab}
+            className="indicator-settings-nav indicator-settings-groups mx-0.5 grid grid-flow-col auto-cols-fr md:mx-2 md:grid-flow-row"
+            style={selectionOffset(activeGroupIndex)}
+          >
+            {activeTabGroups.map(({ group, label, settings: groupSettings }, index) => {
               const isVisible = groupSettings.some((setting) => setting.visible);
               const isActive = activeGroup === group;
 
               return (
                 <div
                   key={group}
-                  className={`mx-0.5 flex h-10 items-center gap-1 rounded px-1 py-2 md:mx-2 md:gap-2 md:px-2 transition-colors ${
-                    isActive ? 'bg-(--selected)' : 'hover:bg-(--raised)'
-                  }`}
+                  className="flex h-10 min-w-0 items-center gap-1 px-1 md:gap-2 md:px-2"
                 >
                   <VisibilityCheckbox
                     checked={isVisible}
@@ -483,13 +558,18 @@ function IndicatorSettingsWindow({
                   />
                   <button
                     type="button"
-                    onClick={() => setActiveGroup(group)}
-                    className={`flex min-w-0 flex-1 items-center justify-between gap-2 text-left text-sm font-semibold ${
-                      isActive ? 'text-white' : 'text-(--secondary)'
+                    aria-pressed={isActive}
+                    onClick={() =>
+                      selectGroup(group, index > activeGroupIndex ? 'group-forward' : 'group-back')
+                    }
+                    className={`flex h-8 min-w-0 flex-1 items-center justify-between gap-2 text-left text-sm font-semibold transition-colors ${
+                      isActive ? 'text-white' : 'text-(--secondary) hover:text-white'
                     }`}
                   >
                     <span className="truncate">{label}</span>
-                    <span className="hidden md:inline">
+                    <span
+                      className={`hidden md:inline transition ${isActive ? 'text-(--accent)' : 'opacity-50 motion-safe:-translate-x-1'}`}
+                    >
                       <ChevronRightIcon />
                     </span>
                   </button>
@@ -499,8 +579,11 @@ function IndicatorSettingsWindow({
           </div>
         </div>
 
-        <div className="flex min-w-0 min-h-0 flex-col bg-(--panel)">
-          <div className="min-h-0 flex-1 overflow-auto px-2 py-3 sm:px-4">
+        <div className="flex min-w-0 min-h-0 flex-col overflow-hidden bg-(--panel)">
+          <div
+            key={activeGroup}
+            className="indicator-settings-content min-h-0 flex-1 overflow-auto px-2 py-3 sm:px-4"
+          >
             <div className="mb-3 border-b border-(--control-line) pb-2 text-sm font-semibold text-(--secondary)">
               {activeGroupLabel}
             </div>
@@ -520,14 +603,14 @@ function IndicatorSettingsWindow({
             <button
               type="button"
               onClick={handleReset}
-              className="h-8 min-w-28 rounded border border-(--control-line) bg-(--raised) px-4 text-sm font-semibold text-(--secondary) transition-colors hover:border-(--muted) hover:text-white"
+              className="h-8 min-w-28 rounded border border-(--control-line) bg-(--raised) px-4 text-sm font-semibold text-(--secondary) transition hover:border-(--muted) hover:text-white motion-safe:active:scale-95"
             >
               Reset
             </button>
             <button
               type="button"
               onClick={handleApply}
-              className="h-8 min-w-28 rounded bg-(--accent) px-4 text-sm font-semibold text-(--page) transition-colors hover:brightness-110"
+              className="h-8 min-w-28 rounded bg-(--accent) px-4 text-sm font-semibold text-(--page) transition hover:brightness-110 motion-safe:active:scale-95"
             >
               Save
             </button>
@@ -851,7 +934,10 @@ function VisibilityCheckbox({
   label: string;
 }) {
   return (
-    <label className="flex h-8 w-7 cursor-pointer items-center justify-center" title={label}>
+    <label
+      className="indicator-checkbox flex h-8 w-7 cursor-pointer items-center justify-center"
+      title={label}
+    >
       <input
         type="checkbox"
         checked={checked}
@@ -860,7 +946,7 @@ function VisibilityCheckbox({
         aria-label={label}
       />
       <span
-        className={`flex h-5 w-5 items-center justify-center rounded border transition-colors ${
+        className={`flex h-5 w-5 items-center justify-center rounded border transition hover:border-(--accent) motion-safe:active:scale-90 ${
           checked
             ? 'border-(--muted) bg-(--selected) text-white'
             : 'border-[#748094] bg-transparent text-transparent'
@@ -974,7 +1060,7 @@ function NumberInput({
       min={min}
       max={max}
       onChange={(event) => onChange(clampPeriod(Number(event.target.value), min, max))}
-      className="h-8 w-full rounded border border-(--control-line) bg-(--raised) px-2.5 text-sm font-semibold text-(--secondary) outline-none transition-colors hover:text-white focus:border-(--muted) focus:text-white"
+      className="h-8 w-full rounded border border-(--control-line) bg-(--raised) px-2.5 text-sm font-semibold text-(--secondary) outline-none transition-colors hover:border-(--muted) hover:text-white focus:border-(--accent) focus:text-white"
     />
   );
 }
@@ -986,7 +1072,7 @@ function ColorInput({ value, onChange }: { value: string; onChange: (value: stri
       aria-label="Line color"
       value={value}
       onChange={(event) => onChange(event.target.value)}
-      className="h-8 w-8 cursor-pointer rounded border border-(--control-line) bg-(--raised) p-0.5"
+      className="h-8 w-8 cursor-pointer rounded border border-(--control-line) bg-(--raised) p-0.5 transition hover:border-(--muted) focus:border-(--accent) motion-safe:active:scale-90"
     />
   );
 }
