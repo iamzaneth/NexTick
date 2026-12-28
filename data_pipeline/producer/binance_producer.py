@@ -8,11 +8,12 @@ import time
 import websocket
 from kafka import KafkaProducer
 from kafka.errors import KafkaError
+from kafka.serializer import JsonSerializer
 
 from data_pipeline.common import config
-from data_pipeline.common.telemetry import producer as metrics
 from data_pipeline.common.logger import get_logger
 from data_pipeline.common.retry import retry_with_backoff
+from data_pipeline.common.telemetry import producer as metrics
 from data_pipeline.producer.depth_normalization import normalize_binance_depth_record
 from data_pipeline.producer.trade_normalization import normalize_binance_trade_record
 
@@ -51,7 +52,7 @@ class BinanceCombinedTradeProducer:
             lambda: KafkaProducer(
                 bootstrap_servers=[config.KAFKA_SERVER],
                 api_version=(3, 4, 0),
-                value_serializer=lambda value: json.dumps(value).encode("utf-8"),
+                value_serializer=JsonSerializer(),
                 acks="all",
                 retries=5,
                 linger_ms=5,
@@ -99,10 +100,10 @@ class BinanceCombinedTradeProducer:
             future.add_errback(delivery_failed)
         except KafkaError:
             metrics.count("errors")
-            logger.error(f"Kafka publish failed immediately for {record['symbol']}.", exc_info=True)
+            logger.exception(f"Kafka publish failed immediately for {record['symbol']}.")
         except Exception:
             metrics.count("errors")
-            logger.error(f"Unexpected Kafka publish failure for {record['symbol']}.", exc_info=True)
+            logger.exception(f"Unexpected Kafka publish failure for {record['symbol']}.")
 
     def on_message(self, ws, message) -> None:
         metrics.count("frames")
@@ -129,7 +130,7 @@ class BinanceCombinedTradeProducer:
         except (TypeError, ValueError) as exc:
             logger.warning(f"Invalid Binance market-data message: {exc}")
         except Exception:
-            logger.error("Error processing Binance market-data message", exc_info=True)
+            logger.exception("Error processing Binance market-data message")
 
     def on_open(self, ws) -> None:
         metrics.update(socket="connected")
@@ -161,7 +162,7 @@ class BinanceCombinedTradeProducer:
         ):
             logger.warning(f"Binance WebSocket dropped ({type(error).__name__}): {error}")
             return
-        logger.error(f"WebSocket error ({type(error).__name__}): {error}", exc_info=True)
+        logger.error(f"WebSocket error ({type(error).__name__}): {error}", exc_info=error)
 
     def run(self) -> None:
         metrics.update(state="running", socket="connecting")
@@ -181,7 +182,7 @@ class BinanceCombinedTradeProducer:
                 if self.is_running:
                     self._handle_reconnect("WebSocket connection closed unexpectedly")
             except Exception:
-                logger.error("Fatal error in producer", exc_info=True)
+                logger.exception("Fatal error in producer")
                 if self.is_running:
                     self._handle_reconnect("Exception during connection")
         self.shutdown()
@@ -233,7 +234,7 @@ def main():
     try:
         app.run()
     except Exception:
-        logger.error("Fatal error in main", exc_info=True)
+        logger.exception("Fatal error in main")
         app.shutdown()
         sys.exit(1)
 

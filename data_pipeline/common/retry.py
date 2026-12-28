@@ -4,7 +4,7 @@ import time
 from collections.abc import Callable
 from typing import TypeVar
 
-from kafka.errors import NoBrokersAvailable
+from kafka.errors import KafkaConnectionError, KafkaTimeoutError
 
 from data_pipeline.common.logger import get_logger
 
@@ -28,11 +28,11 @@ def retry_with_backoff(
             return operation()
         except Exception as error:
             if attempt == max_retries:
-                logger.error(f"{operation_name} failed after {attempt} attempts.", exc_info=True)
+                logger.exception(f"{operation_name} failed after {attempt} attempts.")
                 raise
 
             delay = min(base_delay * (2 ** (attempt - 1)), max_delay)
-            if isinstance(error, NoBrokersAvailable):
+            if isinstance(error, (KafkaConnectionError, KafkaTimeoutError)):
                 logger.warning(
                     f"{operation_name} failed (Kafka not ready). "
                     f"Retrying in {delay:.1f}s... ({attempt}/{max_retries})"

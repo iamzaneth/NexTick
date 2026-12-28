@@ -26,13 +26,13 @@ larger features into focused groups such as the chart's `components/`, `hooks/`,
 
 ## Check a change
 
-Run from the repository root after [setup](setup.md). For Python, use a Python 3.10 virtual
+Run from the repository root after [setup](setup.md). For Python, use a Python 3.14 virtual
 environment with the project dependencies and Ruff.
 
 ```sh
 npm --prefix backend run check
 npm --prefix frontend run check
-python -m pip install -r requirements.txt ruff==0.14.10
+python -m pip install -r requirements.txt ruff==0.17.8
 python -m ruff check data_pipeline
 python -m ruff format --check data_pipeline
 python -m unittest discover -s data_pipeline/tests

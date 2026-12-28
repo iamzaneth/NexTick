@@ -24,13 +24,12 @@ class TelemetryTests(unittest.TestCase):
         self.assertGreaterEqual(data["heartbeat"], data["startedAt"])
 
     def test_records_real_counts_and_final_failure(self):
-        with self.assertRaises(RuntimeError):
-            with Telemetry("worker") as worker:
-                worker.count("trades")
-                worker.count("trades")
-                worker.publish()
-                self.assertEqual(json.loads(worker.path.read_text())["trades"], 2)
-                raise RuntimeError("worker failure")
+        with self.assertRaises(RuntimeError), Telemetry("worker") as worker:
+            worker.count("trades")
+            worker.count("trades")
+            worker.publish()
+            self.assertEqual(json.loads(worker.path.read_text())["trades"], 2)
+            raise RuntimeError("worker failure")
         data = json.loads(worker.path.read_text())
         self.assertEqual(data["state"], "failed")
         self.assertLessEqual(data["tradesAt"], data["heartbeat"])

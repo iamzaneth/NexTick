@@ -33,7 +33,7 @@ def _write_ready_marker() -> None:
         ready_file.parent.mkdir(parents=True, exist_ok=True)
         ready_file.write_text(str(int(time.time())), encoding="utf-8")
     except OSError:
-        logger.error(f"Failed to write processor ready marker {ready_file}.", exc_info=True)
+        logger.exception(f"Failed to write processor ready marker {ready_file}.")
         raise
 
 

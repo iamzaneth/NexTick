@@ -1,4 +1,4 @@
-kafka-python==2.0.2
-psycopg2-binary==2.9.9
-websocket-client==1.6.4
-python-dotenv==1.2.2
+kafka-python==3.0.13
+psycopg2-binary==2.9.13
+websocket-client==1.9.2
+python-dotenv==1.2.5

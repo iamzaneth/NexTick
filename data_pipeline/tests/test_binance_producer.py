@@ -29,17 +29,18 @@ class BinanceCombinedTradeProducerTests(unittest.TestCase):
         )
 
     def test_normalize_depth_rejects_invalid_levels(self):
-        record = normalize_binance_depth_record(
-            {
-                "stream": "btcusdt@depth20@100ms",
-                "data": {
-                    "lastUpdateId": 456,
-                    "bids": [["105120.1", "0"]],
-                    "asks": [["105121.2", "0.25"]],
+        with self.assertLogs("data_pipeline.producer.depth_normalization", level="WARNING"):
+            record = normalize_binance_depth_record(
+                {
+                    "stream": "btcusdt@depth20@100ms",
+                    "data": {
+                        "lastUpdateId": 456,
+                        "bids": [["105120.1", "0"]],
+                        "asks": [["105121.2", "0.25"]],
+                    },
                 },
-            },
-            ["btcusdt"],
-        )
+                ["btcusdt"],
+            )
 
         self.assertIsNone(record)
 
@@ -64,21 +65,22 @@ class BinanceCombinedTradeProducerTests(unittest.TestCase):
         self.assertIs(record["is_buyer_maker"], True)
 
     def test_normalize_trade_rejects_non_boolean_maker_flag(self):
-        record = normalize_binance_trade_record(
-            {
-                "data": {
-                    "e": "trade",
-                    "E": 1_787_558_400_150,
-                    "s": "BTCUSDT",
-                    "t": 123,
-                    "p": "105120.1",
-                    "q": "0.125",
-                    "T": 1_787_558_400_123,
-                    "m": "true",
+        with self.assertLogs("data_pipeline.producer.trade_normalization", level="WARNING"):
+            record = normalize_binance_trade_record(
+                {
+                    "data": {
+                        "e": "trade",
+                        "E": 1_787_558_400_150,
+                        "s": "BTCUSDT",
+                        "t": 123,
+                        "p": "105120.1",
+                        "q": "0.125",
+                        "T": 1_787_558_400_123,
+                        "m": "true",
+                    },
                 },
-            },
-            ["btcusdt"],
-        )
+                ["btcusdt"],
+            )
 
         self.assertIsNone(record)
 

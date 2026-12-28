@@ -41,5 +41,5 @@ def write_processor_state(state: dict) -> None:
         temporary_file.write_text(json.dumps(state, separators=(",", ":")), encoding="utf-8")
         temporary_file.replace(state_file)
     except OSError:
-        logger.error(f"Failed to persist processor state file {state_file}.", exc_info=True)
+        logger.exception(f"Failed to persist processor state file {state_file}.")
         raise

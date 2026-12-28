@@ -4,8 +4,8 @@ import os
 import sys
 import time
 
-from data_pipeline.backfill.state import remove_backfill_state_file, write_backfill_state
 from data_pipeline.backfill import reconciler
+from data_pipeline.backfill.state import remove_backfill_state_file, write_backfill_state
 from data_pipeline.common.logger import get_logger
 from data_pipeline.common.telemetry import backfill as metrics
 
@@ -129,10 +129,7 @@ def run_startup_backfill() -> bool:
             raise
         except Exception as exc:
             last_error = exc
-            logger.error(
-                f"Startup candle backfill failed on attempt {attempt}/{attempts}: {exc}",
-                exc_info=True,
-            )
+            logger.exception(f"Startup candle backfill failed on attempt {attempt}/{attempts}.")
             if attempt < attempts:
                 metrics.update(state="retrying")
                 delay = min(base_delay * (2 ** (attempt - 1)), 60.0)

@@ -1,18 +1,19 @@
 """Aggregate Binance raw trades into realtime candles and persist closed 1m bars."""
 
-import json
 import math
 import time
 from datetime import datetime, timezone
 
 import psycopg2
 from kafka import KafkaConsumer, KafkaProducer
+from kafka.serializer import JsonSerializer
 
 from data_pipeline.backfill.state import read_backfill_cutover
 from data_pipeline.common import config
 from data_pipeline.common.logger import get_logger
 from data_pipeline.common.retry import retry_with_backoff
-from data_pipeline.common.telemetry import now_ms, processor as metrics
+from data_pipeline.common.telemetry import now_ms
+from data_pipeline.common.telemetry import processor as metrics
 from data_pipeline.processor.candle_aggregator import CandleAggregator
 from data_pipeline.processor.state import read_processor_state, write_processor_state
 
@@ -49,7 +50,7 @@ class CandleProcessor:
             self.db_cursor = self.db_conn.cursor()
             self._create_candle_table()
         except Exception:
-            logger.error("Failed to connect to QuestDB", exc_info=True)
+            logger.exception("Failed to connect to QuestDB")
             raise
 
         self.consumer = retry_with_backoff(
@@ -60,7 +61,7 @@ class CandleProcessor:
                 auto_offset_reset=config.KAFKA_AUTO_OFFSET_RESET,
                 enable_auto_commit=False,
                 consumer_timeout_ms=1000,
-                value_deserializer=lambda value: json.loads(value.decode("utf-8")),
+                value_deserializer=JsonSerializer(),
                 group_id=config.KAFKA_CONSUMER_GROUP_ID,
             ),
             operation_name="Kafka consumer creation",
@@ -69,7 +70,7 @@ class CandleProcessor:
             lambda: KafkaProducer(
                 bootstrap_servers=[config.KAFKA_SERVER],
                 api_version=(3, 4, 0),
-                value_serializer=lambda value: json.dumps(value).encode("utf-8"),
+                value_serializer=JsonSerializer(),
                 retries=5,
                 linger_ms=5,
                 request_timeout_ms=30000,
@@ -197,9 +198,8 @@ class CandleProcessor:
                 "DEDUP ENABLE UPSERT KEYS(timestamp, symbol, interval)"
             )
         except Exception:
-            logger.error(
+            logger.exception(
                 f"{self.table_name} does not accept DEDUP UPSERT KEYS(timestamp, symbol, interval).",
-                exc_info=True,
             )
             raise
 
@@ -303,9 +303,8 @@ class CandleProcessor:
             metrics.count("writes")
             return True
         except Exception:
-            logger.error(
+            logger.exception(
                 f"Failed to upsert candle: {candle['symbol']} {candle['timestamp'].isoformat()}",
-                exc_info=True,
             )
             return False
 
@@ -382,7 +381,7 @@ class CandleProcessor:
             return self.producer.send(
                 config.TOPIC_KLINE_STREAM,
                 value=value,
-                key=f"{value['symbol']}_{value['interval']}".encode("utf-8"),
+                key=f"{value['symbol']}_{value['interval']}".encode(),
             ).get(timeout=15)
 
         retry_with_backoff(
@@ -409,9 +408,8 @@ class CandleProcessor:
             metrics.count("published")
             return True
         except Exception:
-            logger.error(
+            logger.exception(
                 f"Failed to publish candle update for {candle['symbol']} {candle['interval']}",
-                exc_info=True,
             )
             return False
 
@@ -482,7 +480,7 @@ class CandleProcessor:
             logger.info("Shutdown signal received")
         except Exception:
             metrics.update(state="failed")
-            logger.error("Unexpected error in processor", exc_info=True)
+            logger.exception("Unexpected error in processor")
         finally:
             self.shutdown()
 

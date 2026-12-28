@@ -1,36 +1,13 @@
 """Regression coverage for DB-watermark + Binance-cutover startup backfill."""
 
-import os
 import json
-import sys
+import os
 import tempfile
 import unittest
 from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 from pathlib import Path
 from unittest.mock import Mock, patch
-
-
-# kafka-python 2.0.2 is the pinned production client for Python 3.10. Its
-# vendored-six import is incompatible with this repository's Python 3.12 test
-# runner, while these unit tests never construct a Kafka client.
-try:
-    import kafka  # noqa: F401
-except ModuleNotFoundError:
-    from types import ModuleType
-
-    for module_name in list(sys.modules):
-        if module_name == "kafka" or module_name.startswith("kafka."):
-            del sys.modules[module_name]
-    kafka_stub = ModuleType("kafka")
-    kafka_stub.KafkaConsumer = object
-    kafka_stub.KafkaProducer = object
-    kafka_errors_stub = ModuleType("kafka.errors")
-    kafka_errors_stub.NoBrokersAvailable = type("NoBrokersAvailable", (Exception,), {})
-    kafka_stub.errors = kafka_errors_stub
-    sys.modules["kafka"] = kafka_stub
-    sys.modules["kafka.errors"] = kafka_errors_stub
-
 
 # These are read while importing the processor configuration module.
 os.environ.setdefault("KAFKA_BROKER", "localhost:9092")
@@ -53,7 +30,6 @@ from data_pipeline.backfill.state import (
 from data_pipeline.processor.candle_aggregator import CandleAggregator
 from data_pipeline.processor.candle_processor import CandleProcessor
 
-
 UTC = timezone.utc
 
 
@@ -66,11 +42,11 @@ def db_row(symbol: str, timestamp: datetime, *, valid: bool = True):
         symbol,
         "1m",
         timestamp,
-        Decimal("100") if valid else Decimal("0"),
-        Decimal("110"),
-        Decimal("90"),
-        Decimal("105"),
-        Decimal("1"),
+        Decimal(100) if valid else Decimal(0),
+        Decimal(110),
+        Decimal(90),
+        Decimal(105),
+        Decimal(1),
     )
 
 
@@ -231,11 +207,11 @@ class StartupBackfillTests(unittest.TestCase):
                 symbol="BTCUSDT",
                 interval="1m",
                 timestamp=start,
-                open=Decimal("100"),
-                high=Decimal("110"),
-                low=Decimal("90"),
-                close=Decimal("105"),
-                volume=Decimal("1"),
+                open=Decimal(100),
+                high=Decimal(110),
+                low=Decimal(90),
+                close=Decimal(105),
+                volume=Decimal(1),
             )
         ]
         with self.assertRaisesRegex(ValueError, "expected 2 Binance candles, got 1"):
@@ -445,10 +421,12 @@ class StartupBackfillTests(unittest.TestCase):
                 "resolve_startup_cutover",
                 side_effect=RuntimeError("Binance unavailable"),
             ),
+            self.assertLogs(runner.logger, level="ERROR") as logs,
         ):
             get_backfill_state_file().write_text("stale", encoding="utf-8")
             self.assertFalse(runner.run_startup_backfill())
             self.assertFalse(get_backfill_state_file().exists())
+            self.assertIn("Binance unavailable", logs.output[-1])
 
 
 if __name__ == "__main__":

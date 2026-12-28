@@ -227,7 +227,7 @@ def fetch_binance_klines(
         data = request_json(url)
 
         if not isinstance(data, list):
-            raise ValueError(f"Unexpected Binance response for {symbol}: {data}")
+            raise TypeError(f"Unexpected Binance response for {symbol}: {data}")
         if not data:
             break
 
@@ -422,7 +422,7 @@ def migrate_market_table_to_dedup(cursor) -> None:
             f"with {migrated_count} row(s). Backup retained as {old_table}."
         )
     except Exception:
-        logger.error(f"Failed to migrate {TABLE_NAME} to WAL/dedup.", exc_info=True)
+        logger.exception(f"Failed to migrate {TABLE_NAME} to WAL/dedup.")
         if old_created:
             try:
                 if table_exists(cursor, TABLE_NAME):
@@ -435,9 +435,8 @@ def migrate_market_table_to_dedup(cursor) -> None:
                         f"Restored {TABLE_NAME} from {old_table} after migration failure."
                     )
             except Exception:
-                logger.error(
+                logger.exception(
                     f"Rollback failed after WAL/dedup migration error. Backup table: {old_table}",
-                    exc_info=True,
                 )
         raise
 
@@ -1104,7 +1103,7 @@ def wait_for_symbol_window_match(
                 require_no_duplicates=require_no_duplicates,
             )
             return
-        except Exception as exc:
+        except RuntimeError as exc:
             last_error = exc
 
         if time.monotonic() >= deadline:
@@ -1320,7 +1319,7 @@ def reconcile_symbol(
     except Exception:
         if build_conn is not None:
             build_conn.close()
-        logger.error(f"{symbol}: replacement failed. Attempting rollback.", exc_info=True)
+        logger.exception(f"{symbol}: replacement failed. Attempting rollback.")
         rollback_conn = create_connection()
         try:
             with rollback_conn.cursor() as cursor:
@@ -1335,18 +1334,16 @@ def reconcile_symbol(
                             f"{symbol}: rollback completed. Failed table retained as {failed_table}"
                         )
                     except Exception:
-                        logger.error(
+                        logger.exception(
                             f"{symbol}: rollback failed. Old table retained for manual recovery: {old_table}",
-                            exc_info=True,
                         )
                 elif old_table_created and live_table_dropped:
                     try:
                         create_table_from_source(cursor, TABLE_NAME, old_table, dedup=True)
                         logger.warning(f"{symbol}: restored original table name from {old_table}")
                     except Exception:
-                        logger.error(
+                        logger.exception(
                             f"{symbol}: failed to restore original table name from {old_table}",
-                            exc_info=True,
                         )
                 elif old_table_created and not keep_temp:
                     try:

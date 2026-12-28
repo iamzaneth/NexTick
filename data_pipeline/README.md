@@ -36,7 +36,7 @@ for the eight-hour limit and restart behavior.
 
 ## Development
 
-For a host run, use Python 3.10 and install [requirements.txt](../requirements.txt) in an active
+For a host run, use Python 3.14 and install [requirements.txt](../requirements.txt) in an active
 virtual environment. Run from the repository root with the
 [three environment files](../docs/guides/setup.md#configuration) in place.
 
