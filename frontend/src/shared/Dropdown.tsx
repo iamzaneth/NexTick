@@ -2,6 +2,7 @@ import { useId, useLayoutEffect, useRef, useState } from 'react';
 import type { KeyboardEvent, ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 
+import { useExitTransition } from './useExitTransition';
 import './dropdown.css';
 
 interface DropdownOption<T> {
@@ -37,13 +38,18 @@ function placeMenu(button: HTMLElement, menu: HTMLElement, align: 'start' | 'end
   const space = upwards ? above : below;
   menu.style.maxHeight = Math.max(0, Math.min(menu.offsetHeight, space)) + 'px';
 
+  // Measure with the correct entrance direction before starting the transition.
+  menu.dataset.side = upwards ? 'top' : 'bottom';
+  const width = menu.offsetWidth;
   const left =
-    align === 'end' || rect.left + menu.offsetWidth > window.innerWidth - edge
-      ? rect.right - menu.offsetWidth
+    align === 'end' || rect.left + width > window.innerWidth - edge
+      ? rect.right - width
       : rect.left;
-  menu.style.left =
-    Math.max(edge, Math.min(left, window.innerWidth - menu.offsetWidth - edge)) + 'px';
+  const menuLeft = Math.max(edge, Math.min(left, window.innerWidth - width - edge));
+  menu.style.setProperty('--anchor-x', rect.left + rect.width / 2 - menuLeft + 'px');
+  menu.style.left = menuLeft + 'px';
   menu.style.top = (upwards ? rect.top - gap - menu.offsetHeight : rect.bottom + gap) + 'px';
+  menu.dataset.placed = '';
 }
 
 export default function Dropdown<T extends string | number>({
@@ -64,13 +70,21 @@ export default function Dropdown<T extends string | number>({
   const menuRef = useRef<HTMLUListElement>(null);
   const search = useRef({ text: '', time: 0 });
   const [cursor, setCursor] = useState<number | null>(null);
+  const [mounted, setMounted] = useState(false);
   const selectedIndex = Math.max(
     0,
     options.findIndex((item) => item.value === value),
   );
   const selected = options[selectedIndex];
-  const open = cursor !== null && !disabled && options.length > 0;
+  const open = mounted && cursor !== null && !disabled && options.length > 0;
   const activeIndex = open ? Math.min(cursor, options.length - 1) : -1;
+
+  function openAt(index: number) {
+    setMounted(true);
+    setCursor(index);
+  }
+
+  useExitTransition(menuRef, mounted && !open, () => setMounted(false));
 
   useLayoutEffect(() => {
     const button = buttonRef.current;
@@ -126,16 +140,16 @@ export default function Dropdown<T extends string | number>({
       case 'ArrowDown':
       case 'ArrowUp': {
         const step = event.key === 'ArrowDown' ? 1 : -1;
-        setCursor(
+        openAt(
           open ? Math.max(0, Math.min(options.length - 1, activeIndex + step)) : selectedIndex,
         );
         break;
       }
       case 'Home':
-        setCursor(0);
+        openAt(0);
         break;
       case 'End':
-        setCursor(options.length - 1);
+        openAt(options.length - 1);
         break;
       case 'Escape':
         if (!open) {
@@ -166,7 +180,7 @@ export default function Dropdown<T extends string | number>({
         if (index < 0) {
           return;
         }
-        setCursor(index);
+        openAt(index);
       }
     }
     event.preventDefault();
@@ -189,14 +203,18 @@ export default function Dropdown<T extends string | number>({
         disabled={disabled || !onChange || !options.length}
         onClick={(event) => {
           event.currentTarget.focus({ preventScroll: true });
-          setCursor(open ? null : selectedIndex);
+          if (open) {
+            setCursor(null);
+          } else {
+            openAt(selectedIndex);
+          }
         }}
         onKeyDown={handleKeyDown}
         onBlur={() => setCursor(null)}
       >
         {trigger ?? selected?.content ?? selected?.label}
       </button>
-      {open &&
+      {mounted &&
         createPortal(
           <ul
             ref={menuRef}
@@ -204,6 +222,7 @@ export default function Dropdown<T extends string | number>({
             className={`dropdown-menu ${menuClassName}`}
             role="listbox"
             aria-label={listLabel}
+            inert={!open}
             onMouseDown={(event) => event.preventDefault()}
           >
             {options.map((option, index) => (
