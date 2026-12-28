@@ -2,14 +2,7 @@ import type { Snapshot, Stream } from './telemetry';
 import type { usePipeline } from '../hooks/usePipeline';
 
 export type Id =
-  | Stream
-  | 'source'
-  | 'producer'
-  | 'processor'
-  | 'backfill'
-  | 'db'
-  | 'api'
-  | 'client';
+  Stream | 'source' | 'producer' | 'processor' | 'backfill' | 'db' | 'api' | 'client';
 type Details = Record<string, string | number | undefined>;
 export type Reading = {
   label: string;

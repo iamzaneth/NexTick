@@ -16,6 +16,10 @@ export default defineConfig(({ mode }) => {
 
   return {
     plugins: [react()],
+    // React Flow uses the compatibility runtime. React 19 provides the same compiler hook.
+    resolve: {
+      alias: { 'react-compiler-runtime': 'react/compiler-runtime' },
+    },
     envDir: false,
     // Only these public values may enter the browser bundle.
     define: {
