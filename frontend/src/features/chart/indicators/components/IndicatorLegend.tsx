@@ -11,7 +11,6 @@ import type {
   SinglePeriodIndicatorSetting,
 } from '../../model/chartTypes';
 import Dropdown from '../../../../shared/Dropdown';
-import { useCompactLayout } from '../../../../shared/useCompactLayout';
 import { formatLastPrice } from '../../../../shared/market/display';
 import { formatChartValue } from '../../../../shared/market/candles';
 import { mergeIndicatorSettings } from '../indicatorSettings';
@@ -67,7 +66,6 @@ export default function IndicatorLegend({
   onCloseSettingsWindow,
   onApplySettings,
 }: IndicatorLegendProps) {
-  const compact = useCompactLayout();
   const activeGroups = useMemo(
     () =>
       new Set(
@@ -110,8 +108,7 @@ export default function IndicatorLegend({
 
         return (
           <PaneIndicatorLegend
-            key={paneIndex + (compact ? '-compact' : '-wide')}
-            isMainPane={paneIndex === 0}
+            key={paneIndex}
             paneLayout={paneLayout}
             groups={groups}
             values={values}
@@ -119,7 +116,6 @@ export default function IndicatorLegend({
             top={
               paneIndex === 0 ? paneLayout.top + mainPaneTopOffset : getPaneLegendTop(paneLayout)
             }
-            defaultOpen={!compact}
             onToggleGroupVisibility={onToggleGroupVisibility}
             onOpenSettingsWindow={onOpenSettingsWindow}
             onDismissGroup={onDismissGroup}
@@ -142,7 +138,6 @@ export default function IndicatorLegend({
 }
 
 interface PaneIndicatorLegendProps {
-  isMainPane: boolean;
   paneLayout: ChartPaneLayout;
   groups: Array<{
     group: IndicatorGroup;
@@ -152,32 +147,24 @@ interface PaneIndicatorLegendProps {
   values: IndicatorValue[];
   hiddenGroups: IndicatorGroup[];
   top: number;
-  defaultOpen: boolean;
   onToggleGroupVisibility: (group: IndicatorGroup) => void;
   onOpenSettingsWindow: (group: IndicatorGroup) => void;
   onDismissGroup: (group: IndicatorGroup) => void;
 }
 
 function PaneIndicatorLegend({
-  isMainPane,
   paneLayout,
   groups,
   values,
   hiddenGroups,
   top,
-  defaultOpen,
   onToggleGroupVisibility,
   onOpenSettingsWindow,
   onDismissGroup,
 }: PaneIndicatorLegendProps) {
-  const [isOpen, setIsOpen] = useState(defaultOpen);
+  const [isOpen, setIsOpen] = useState(true);
   return (
-    <div
-      className={`pointer-events-none absolute left-1 right-20 z-10 flex items-start ${
-        isMainPane ? 'chart-legend-main chart-legend-indicators' : ''
-      }`}
-      style={{ top, containerType: 'inline-size' }}
-    >
+    <div className="chart-legend z-10" style={{ top }}>
       <button
         type="button"
         onClick={() => setIsOpen(!isOpen)}
@@ -210,7 +197,7 @@ function PaneIndicatorLegend({
         <div
           className="flex w-[min(780px,calc(100cqw-28px))] flex-wrap gap-1 overflow-auto pl-1 text-xs"
           style={{
-            maxHeight: `var(--legend-max-height, ${Math.max(36, paneLayout.height - (top - paneLayout.top) - 6)}px)`,
+            maxHeight: Math.max(36, paneLayout.height - (top - paneLayout.top) - 6),
           }}
         >
           {groups.map(({ group, label, settings: groupSettings }) => (

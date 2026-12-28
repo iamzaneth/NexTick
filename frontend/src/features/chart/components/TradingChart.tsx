@@ -8,7 +8,6 @@ import OhlcvTooltip from './OhlcvTooltip';
 import ScrollToLatestButton from './ScrollToLatestButton';
 import VisibleExtremaOverlay from './VisibleExtremaOverlay';
 import { DEFAULT_INDICATOR_SETTINGS } from '../model/chartConstants';
-import { useCompactLayout } from '../../../shared/useCompactLayout';
 import type { FormattedCandle } from '../../../shared/market/candles';
 import { useTradingChartSetup } from '../hooks/useTradingChartSetup';
 import { useTradingChartState } from '../hooks/useTradingChartState';
@@ -37,7 +36,6 @@ export default function TradingChart({
   onIntervalChange,
 }: TradingChartProps) {
   const [ohlcvLegendHeight, setOhlcvLegendHeight] = useState(COLLAPSED_LEGEND_HEIGHT);
-  const compact = useCompactLayout();
   const chartState = useTradingChartState();
   const {
     chartContainerRef,
@@ -156,12 +154,7 @@ export default function TradingChart({
             </div>
           )}
           {legendData && (
-            <OhlcvTooltip
-              key={compact ? 'compact' : 'wide'}
-              defaultOpen={!compact}
-              legendData={legendData}
-              onHeightChange={setOhlcvLegendHeight}
-            />
+            <OhlcvTooltip legendData={legendData} onHeightChange={setOhlcvLegendHeight} />
           )}
 
           <div ref={chartContainerRef} className="nextick-chart w-full h-full" />

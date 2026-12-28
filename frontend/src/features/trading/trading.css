@@ -294,6 +294,15 @@
 .chart-tools .chart-expand {
   margin-left: auto;
 }
+.chart-legend {
+  position: absolute;
+  left: 4px;
+  right: 80px;
+  display: flex;
+  align-items: flex-start;
+  container: legend / inline-size;
+  pointer-events: none;
+}
 .chart-legend-toggle,
 .chart-legend-box {
   display: flex;
@@ -325,33 +334,19 @@
 .chart-legend-box button {
   pointer-events: auto;
 }
-/* Keep expanded labels clear of the candles in short or narrow charts. */
-@container (max-width: 739px) or (max-height: 619px) {
-  .chart-viewport:has(> .chart-legend-main > [aria-expanded='true']) {
-    display: grid;
-    grid-template: auto auto minmax(0, 1fr) / minmax(0, 1fr);
-    row-gap: 4px;
-    padding-top: 4px;
-
-    > * {
-      grid-area: 3 / 1;
-    }
-    > .chart-legend-main {
-      grid-row: 1;
-      position: static;
-      margin-inline: 4px;
-      pointer-events: auto;
-    }
-    > .chart-legend-main > [inert] {
-      max-height: 28px;
-    }
-    > .chart-legend-indicators {
-      grid-row: 2;
-      --legend-max-height: clamp(96px, 25cqh, 144px);
-    }
-    > .nextick-chart {
-      box-shadow: 0 -1px var(--line);
-    }
+@container legend (max-width: 660px) {
+  .chart-legend-box {
+    column-gap: 4px;
+  }
+}
+@container legend (max-width: 610px) {
+  .chart-legend-box {
+    font-size: 11px;
+    line-height: 16px;
+  }
+  .chart-legend-box,
+  .chart-legend-toggle {
+    background: color-mix(in srgb, var(--panel) 80%, transparent);
   }
 }
 .empty-chart {
@@ -437,9 +432,10 @@
 }
 @media (max-width: 639px) {
   .trading-workspace {
+    --chart-min-height: 440px;
     grid-template-areas: 'summary' 'chart' 'switch' 'table';
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: max-content clamp(340px, 48dvh, 500px) max-content 530px;
+    grid-template-rows: max-content clamp(var(--chart-min-height), 48dvh, 530px) max-content 530px;
     padding: 5px;
     gap: 5px;
   }
@@ -480,6 +476,11 @@
     height: 44px;
   }
 }
+@media (max-width: 389px) {
+  .trading-workspace {
+    --chart-min-height: 530px;
+  }
+}
 @media (max-width: 374px) {
   .symbol-select .asset-icon {
     display: none;
@@ -495,7 +496,7 @@
 .trading-workspace[data-expanded='true'] {
   grid-template-areas: 'summary' 'chart';
   grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: max-content minmax(340px, 1fr);
+  grid-template-rows: max-content minmax(var(--chart-min-height, 340px), 1fr);
 }
 [data-expanded='true'] aside,
 [data-expanded='true'] .table-switch {

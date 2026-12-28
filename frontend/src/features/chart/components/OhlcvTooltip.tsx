@@ -9,18 +9,13 @@ const OHLCV_UP_COLOR = 'var(--up)';
 const OHLCV_DOWN_COLOR = 'var(--down)';
 
 interface OhlcvTooltipProps {
-  defaultOpen: boolean;
   legendData: LegendData;
   onHeightChange?: (height: number) => void;
 }
 
-export default function OhlcvTooltip({
-  defaultOpen,
-  legendData,
-  onHeightChange,
-}: OhlcvTooltipProps) {
-  const [isOpen, setIsOpen] = useState(defaultOpen);
-  const [reservesExpandedHeight, setReservesExpandedHeight] = useState(defaultOpen);
+export default function OhlcvTooltip({ legendData, onHeightChange }: OhlcvTooltipProps) {
+  const [isOpen, setIsOpen] = useState(true);
+  const [reservesExpandedHeight, setReservesExpandedHeight] = useState(true);
   const tooltipRef = useRef<HTMLDivElement>(null);
   const candleColor = legendData.close >= legendData.open ? OHLCV_UP_COLOR : OHLCV_DOWN_COLOR;
   const rangePercent = calculatePercent(legendData.high - legendData.low, legendData.open);
@@ -54,11 +49,7 @@ export default function OhlcvTooltip({
   };
 
   return (
-    <div
-      ref={tooltipRef}
-      className="chart-legend-main pointer-events-none absolute left-1 right-20 top-1 z-20 flex items-start"
-      style={{ containerType: 'inline-size' }}
-    >
+    <div ref={tooltipRef} className="chart-legend top-1 z-20">
       <button
         type="button"
         onClick={handleToggle}

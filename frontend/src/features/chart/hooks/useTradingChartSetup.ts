@@ -35,6 +35,10 @@ import {
 import { isLogicalRangeZoomChange } from '../model/chartPreferences';
 import type { ChartPaneStretchFactors, ChartViewSettings } from '../model/chartPreferences';
 
+const DEFAULT_SCALE_MARGINS = { top: 0.24, bottom: 0.14 };
+// Two 28px legend rows, their gaps and the high-price label.
+const MAIN_PANE_HEADROOM_PX = 88;
+
 interface UseTradingChartSetupParams {
   chartContainerRef: RefObject<HTMLDivElement | null>;
   chartInstanceRef: RefObject<IChartApi | null>;
@@ -136,10 +140,7 @@ export function useTradingChartSetup({
         alignLabels: true,
         entireTextOnly: true,
         borderVisible: true,
-        scaleMargins: {
-          top: chartContainer.clientWidth < 520 ? 0.18 : 0.24,
-          bottom: 0.14,
-        },
+        scaleMargins: DEFAULT_SCALE_MARGINS,
       },
       timeScale: {
         borderColor,
@@ -240,6 +241,18 @@ export function useTradingChartSetup({
 
       if (arePaneLayoutsEqual(lastPaneLayouts, nextPaneLayouts)) {
         return false;
+      }
+
+      const mainHeight = nextPaneLayouts[0]?.height;
+      if (mainHeight) {
+        const scale = candlestickSeries.priceScale();
+        const top = Math.min(
+          0.45,
+          Math.max(DEFAULT_SCALE_MARGINS.top, MAIN_PANE_HEADROOM_PX / mainHeight),
+        );
+        if (scale.options().scaleMargins.top !== top) {
+          scale.applyOptions({ scaleMargins: { ...DEFAULT_SCALE_MARGINS, top } });
+        }
       }
 
       lastPaneLayouts = nextPaneLayouts;
