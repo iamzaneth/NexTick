@@ -21,3 +21,16 @@ export function subscribeToSocketStatus(listener: Listener) {
     listeners.delete(listener);
   };
 }
+
+// The first successful connection already gets a snapshot and an initial REST request.
+export function subscribeToSocketRecovery(onRecovery: () => void) {
+  let interrupted = false;
+  return subscribeToSocketStatus((status) => {
+    if (status === 'offline' || status === 'reconnecting') {
+      interrupted = true;
+    } else if (status === 'live' && interrupted) {
+      interrupted = false;
+      onRecovery();
+    }
+  });
+}

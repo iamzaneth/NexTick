@@ -4,6 +4,7 @@ import { getConnectionStatus } from '../src/app/layout/connectionStatus.ts';
 import {
   getSocketStatus,
   publishSocketStatus,
+  subscribeToSocketRecovery,
   subscribeToSocketStatus,
 } from '../src/shared/services/socketStatus.ts';
 
@@ -37,4 +38,21 @@ test('socket observers share the latest status and unsubscribe independently', (
   assert.equal(getSocketStatus(), 'offline');
   assert.deepEqual(footer, ['connecting', 'live', 'reconnecting', 'live', 'offline']);
   assert.deepEqual(chart, ['live', 'reconnecting', 'live']);
+});
+
+test('only a recovery requests another history refresh, never the first connection', () => {
+  let refreshes = 0;
+  publishSocketStatus('connecting');
+  const stop = subscribeToSocketRecovery(() => refreshes++);
+  publishSocketStatus('live');
+  assert.equal(refreshes, 0);
+  publishSocketStatus('reconnecting');
+  publishSocketStatus('offline');
+  publishSocketStatus('live');
+  publishSocketStatus('live');
+  assert.equal(refreshes, 1);
+  stop();
+  publishSocketStatus('reconnecting');
+  publishSocketStatus('live');
+  assert.equal(refreshes, 1);
 });

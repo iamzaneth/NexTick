@@ -3,25 +3,17 @@ import type { RefObject } from 'react';
 import { formatValidCandle, formatValidCandles } from '../../../shared/market/candles';
 import type { FormattedCandle } from '../../../shared/market/candles';
 import { getIndicatorData, getIndicatorValues } from '../indicators/chartIndicators';
-import {
-  subscribeToCandles,
-  subscribeToSocketStatus,
-  joinKlineRoom,
-  leaveKlineRoom,
-} from '../../../shared/services/socket';
-import type { KlineUpdate, SocketConnectionStatus } from '../../../shared/services/socket';
+import { subscribeToCandles, joinKlineRoom, leaveKlineRoom } from '../../../shared/services/socket';
+import type { KlineUpdate } from '../../../shared/services/socket';
+import { subscribeToSocketRecovery } from '../../../shared/services/socketStatus';
 import { getHistoricalCandles } from '../../../shared/services/api';
 import { createLogger } from '../../../shared/logger';
 import type { ISeriesApi, IChartApi, CandlestickData, Time } from 'lightweight-charts';
 import type { IndicatorSeriesConfig, IndicatorSetting, IndicatorValue } from '../model/chartTypes';
 import { CHART_DOWN_COLOR, CHART_UP_COLOR } from '../model/chartConstants';
+import { mergeCandleHistories, mergeRealtimeCandle } from '../model/candleHistory';
 
 const logger = createLogger('MarketData');
-
-type RealtimeMergeResult = {
-  history: FormattedCandle[];
-  requiresFullSeriesSync: boolean;
-};
 
 const RECENT_HISTORY_RETRY_DELAYS_MS = [1_000, 2_500, 5_000, 10_000];
 
@@ -67,59 +59,6 @@ const replaceVolumeCache = (volumeByTime: Map<string, number>, history: Formatte
   history.forEach((candle) => {
     volumeByTime.set(String(candle.time), candle.volume);
   });
-};
-
-const findCandleInsertIndex = (history: FormattedCandle[], time: number) => {
-  let low = 0;
-  let high = history.length;
-
-  while (low < high) {
-    const middle = Math.floor((low + high) / 2);
-
-    if (history[middle].time < time) {
-      low = middle + 1;
-    } else {
-      high = middle;
-    }
-  }
-
-  return low;
-};
-
-const mergeRealtimeCandle = (
-  history: FormattedCandle[],
-  candle: FormattedCandle,
-): RealtimeMergeResult => {
-  const insertIndex = findCandleInsertIndex(history, candle.time);
-  const existingCandle = history[insertIndex];
-
-  if (existingCandle?.time === candle.time) {
-    return {
-      history: [...history.slice(0, insertIndex), candle, ...history.slice(insertIndex + 1)],
-      requiresFullSeriesSync: insertIndex !== history.length - 1,
-    };
-  }
-
-  return {
-    history: [...history.slice(0, insertIndex), candle, ...history.slice(insertIndex)],
-    requiresFullSeriesSync: insertIndex !== history.length,
-  };
-};
-
-const mergeCandleHistories = (
-  currentHistory: FormattedCandle[],
-  incomingHistory: FormattedCandle[],
-) => {
-  const candlesByTime = new Map<number, FormattedCandle>();
-
-  currentHistory.forEach((candle) => {
-    candlesByTime.set(candle.time, candle);
-  });
-  incomingHistory.forEach((candle) => {
-    candlesByTime.set(candle.time, candle);
-  });
-
-  return [...candlesByTime.values()].sort((left, right) => left.time - right.time);
 };
 
 const hasTailHistoryGap = (history: FormattedCandle[], interval: string) => {
@@ -208,7 +147,6 @@ export const useMarketData = (
     let initialHistoryFetchInFlight = false;
     let initialHistoryFetchSucceeded = false;
     let reconnectRefreshPending = false;
-    let previousSocketStatus: SocketConnectionStatus | null = null;
 
     const syncFullSeries = (history: FormattedCandle[], preserveVisibleRange = true) => {
       const visibleRange = preserveVisibleRange ? chart.timeScale().getVisibleLogicalRange() : null;
@@ -333,6 +271,9 @@ export const useMarketData = (
       syncRefsAndIndicators(mergedHistory);
       initialHistoryFetchSucceeded = true;
       historyRepairAttempt = 0;
+      if (hasTailHistoryGap(mergedHistory, interval)) {
+        scheduleRecentHistoryRepair('tail gap after loading history');
+      }
       logger.info(
         `Successfully loaded ${mergedHistory.length} candles for symbol: ${symbol} [${interval}]`,
       );
@@ -412,6 +353,9 @@ export const useMarketData = (
 
       if (formatted) {
         const mergeResult = mergeRealtimeCandle(candleHistoryRef.current, formatted);
+        if (!mergeResult) {
+          return;
+        }
         candleHistoryRef.current = mergeResult.history;
         latestCandleRef.current = mergeResult.history.at(-1) ?? null;
         onCandleHistoryChange?.();
@@ -445,7 +389,8 @@ export const useMarketData = (
 
         syncIndicatorSeries(candleHistoryRef.current);
 
-        if (hasTailHistoryGap(candleHistoryRef.current, interval)) {
+        // The room replay can have gaps that the in-flight REST history will fill.
+        if (!initialHistoryFetchInFlight && hasTailHistoryGap(candleHistoryRef.current, interval)) {
           scheduleRecentHistoryRepair('tail gap after realtime update');
         }
 
@@ -460,16 +405,9 @@ export const useMarketData = (
     };
 
     const unsubscribe = subscribeToCandles(handleCandleUpdate);
-    const unsubscribeSocketStatus = subscribeToSocketStatus((status) => {
-      const didRestoreConnection =
-        status === 'live' && previousSocketStatus !== null && previousSocketStatus !== 'live';
-
-      previousSocketStatus = status;
-
-      if (didRestoreConnection) {
-        logger.info(`Socket connection restored; refreshing history for ${symbol} [${interval}]`);
-        refreshHistoryAfterReconnect();
-      }
+    const unsubscribeSocketStatus = subscribeToSocketRecovery(() => {
+      logger.info(`Socket connection restored; refreshing history for ${symbol} [${interval}]`);
+      refreshHistoryAfterReconnect();
     });
 
     joinKlineRoom(symbol, interval);

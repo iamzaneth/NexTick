@@ -90,7 +90,8 @@ export function useTradingChartSetup({
     chartViewSettingsRef.current = chartViewSettings;
   }, [chartViewSettings]);
 
-  useEffect(() => {
+  // Replace the chart before useMarketData binds its layout effect after Fast Refresh.
+  useLayoutEffect(() => {
     const chartContainer = chartContainerRef.current;
     if (!chartContainer) {
       return;
@@ -396,8 +397,7 @@ export function useTradingChartSetup({
       isPointerInsideChartRef.current = true;
       const candleData = param.time
         ? (param.seriesData.get(candlestickSeries) as
-            | (CandlestickData<Time> & { volume?: number })
-            | undefined)
+            (CandlestickData<Time> & { volume?: number }) | undefined)
         : undefined;
 
       const hoveredIndicators = indicatorSeriesRef.current.reduce<IndicatorValue[]>(
