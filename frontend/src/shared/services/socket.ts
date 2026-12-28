@@ -1,7 +1,10 @@
 import { io } from 'socket.io-client';
+import { publishSocketStatus } from './socketStatus';
 import type { MarketTrade } from '../market/marketTrades';
 import type { OrderBookSnapshot } from '../market/orderBook';
 import type { MarketCandle } from '../market/candles';
+
+export { subscribeToSocketStatus, type SocketConnectionStatus } from './socketStatus';
 
 const SOCKET_URL = import.meta.env.VITE_SOCKET_URL;
 const klineRoomSubscriptions = new Map<string, number>();
@@ -21,6 +24,13 @@ export const socket = io(SOCKET_URL, {
 const getRoomKey = (symbol: string, interval: string) => `${symbol.toUpperCase()}_${interval}`;
 const getMarketTradesRoomKey = (symbol: string) => symbol.trim().toUpperCase();
 
+const handleDisconnect = () => publishSocketStatus(socket.active ? 'reconnecting' : 'offline');
+publishSocketStatus(socket.connected ? 'live' : socket.active ? 'connecting' : 'offline');
+socket.on('disconnect', handleDisconnect);
+socket.on('connect_error', handleDisconnect);
+socket.io.on('reconnect_attempt', () => publishSocketStatus('reconnecting'));
+socket.io.on('reconnect_failed', () => publishSocketStatus('offline'));
+
 socket.on('connect', () => {
   klineRoomSubscriptions.forEach((_count, roomKey) => {
     const separatorIndex = roomKey.lastIndexOf('_');
@@ -37,6 +47,8 @@ socket.on('connect', () => {
   orderBookRoomSubscriptions.forEach((_count, symbol) => {
     socket.emit('join_order_book_room', { symbol });
   });
+
+  publishSocketStatus('live');
 });
 
 export const joinKlineRoom = (symbol: string, interval: string) => {
@@ -134,31 +146,6 @@ export const subscribeToMarketTradesSnapshot = (
 
   return () => {
     socket.off('market_trades_snapshot', callback);
-  };
-};
-
-export type SocketConnectionStatus = 'connecting' | 'live' | 'reconnecting' | 'offline';
-
-export const subscribeToSocketStatus = (callback: (status: SocketConnectionStatus) => void) => {
-  const handleConnect = () => callback('live');
-  const handleDisconnect = () => callback(socket.active ? 'reconnecting' : 'offline');
-  const handleConnectError = () => callback(socket.active ? 'reconnecting' : 'offline');
-  const handleReconnectAttempt = () => callback('reconnecting');
-  const handleReconnectFailed = () => callback('offline');
-
-  socket.on('connect', handleConnect);
-  socket.on('disconnect', handleDisconnect);
-  socket.on('connect_error', handleConnectError);
-  socket.io.on('reconnect_attempt', handleReconnectAttempt);
-  socket.io.on('reconnect_failed', handleReconnectFailed);
-  callback(socket.connected ? 'live' : socket.active ? 'connecting' : 'offline');
-
-  return () => {
-    socket.off('connect', handleConnect);
-    socket.off('disconnect', handleDisconnect);
-    socket.off('connect_error', handleConnectError);
-    socket.io.off('reconnect_attempt', handleReconnectAttempt);
-    socket.io.off('reconnect_failed', handleReconnectFailed);
   };
 };
 

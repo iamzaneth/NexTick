@@ -100,7 +100,7 @@ export default function TradingChart({
     onChartViewSettingsChange: handleChartViewSettingsChange,
   });
 
-  const status = useMarketData(
+  useMarketData(
     chartInstanceRef,
     candlestickSeriesRef,
     volumeSeriesRef,
@@ -124,7 +124,6 @@ export default function TradingChart({
         symbol={symbol}
         interval={interval}
         candle={latestCandle}
-        status={status}
         onSymbolChange={onSymbolChange}
       />
       <section data-panel="chart" aria-label={symbol + ' chart'}>

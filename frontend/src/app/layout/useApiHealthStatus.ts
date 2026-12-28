@@ -15,10 +15,6 @@ export function useApiHealthStatus(): ApiStatus {
     let activeController: AbortController | null = null;
 
     const checkApiHealth = async () => {
-      if (isMounted) {
-        setApiStatus('checking');
-      }
-
       if (!API_HEALTH_URL) {
         if (isMounted) {
           setApiStatus('offline');

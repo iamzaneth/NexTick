@@ -133,10 +133,6 @@ label:has(input:focus-visible) {
 .app-footer p {
   margin-right: auto;
 }
-.app-footer .connection {
-  border-left: 1px solid var(--line);
-  padding-left: 16px;
-}
 .connection {
   white-space: nowrap;
   font-size: 12px;
@@ -149,11 +145,56 @@ label:has(input:focus-visible) {
   border-radius: 50%;
   background: var(--warning);
 }
-.connection:is([data-status='online'], [data-status='live'])::before {
+.connection:is([data-status='online'], [data-status='live'], [data-status='connected'])::before {
   background: var(--up);
+}
+.connection[data-status='degraded']::before {
+  background: #ff984d;
 }
 .connection[data-status='offline']::before {
   background: var(--down);
+}
+.footer-connection {
+  position: relative;
+  flex: none;
+  border-left: 1px solid var(--line);
+  padding-left: 16px;
+}
+.footer-connection > .connection:hover {
+  color: var(--ink);
+}
+.connection-details {
+  position: absolute;
+  z-index: 60;
+  right: 0;
+  bottom: calc(100% + 12px);
+  width: min(238px, 100vw - 24px);
+  padding: 12px 14px;
+  border: 1px solid var(--control-line);
+  border-radius: 9px;
+  background: var(--panel);
+  box-shadow: 0 6px 20px rgb(0 0 0 / 35%);
+  font-size: 13px;
+}
+.connection-details::after {
+  content: '';
+  position: absolute;
+  inset: 100% 0 auto;
+  height: 13px;
+}
+.connection-details strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+.connection-details dl {
+  margin-top: 8px;
+  border-top: 1px solid var(--line);
+}
+.connection-details dl div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 8px;
 }
 
 @media (max-width: 680px) {
@@ -188,14 +229,25 @@ label:has(input:focus-visible) {
     font-size: 11px;
     gap: 10px;
   }
-  .app-footer .connection {
-    font-size: 11px;
+  .footer-connection {
     padding-left: 10px;
+  }
+  .footer-connection.connection,
+  .footer-connection > .connection {
+    font-size: 11px;
+    gap: 5px;
   }
 }
 @media (max-width: 359px) {
   .app-header nav svg {
     display: none;
+  }
+  .app-footer {
+    gap: 6px;
+    padding-inline: 8px;
+  }
+  .footer-connection {
+    padding-left: 6px;
   }
 }
 @media (prefers-reduced-motion: reduce) {

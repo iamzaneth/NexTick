@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef } from 'react';
 import type { RefObject } from 'react';
 import { formatValidCandle, formatValidCandles } from '../../../shared/market/candles';
 import type { FormattedCandle } from '../../../shared/market/candles';
@@ -157,7 +157,6 @@ export const useMarketData = (
   isChartReady: boolean = true,
   initialHistory?: FormattedCandle[],
 ) => {
-  const [status, setStatus] = useState<SocketConnectionStatus>('connecting');
   const indicatorSettingsRef = useRef<IndicatorSetting[]>(indicatorSettings);
   const onIndicatorValuesChangeRef = useRef(onIndicatorValuesChange);
 
@@ -462,7 +461,6 @@ export const useMarketData = (
 
     const unsubscribe = subscribeToCandles(handleCandleUpdate);
     const unsubscribeSocketStatus = subscribeToSocketStatus((status) => {
-      setStatus(status);
       const didRestoreConnection =
         status === 'live' && previousSocketStatus !== null && previousSocketStatus !== 'live';
 
@@ -508,6 +506,4 @@ export const useMarketData = (
     onCandleHistoryChange,
     isChartReady,
   ]);
-
-  return status;
 };

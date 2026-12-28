@@ -80,10 +80,10 @@ const sections: LegalSection[] = [
           the selected market. Reconnecting can replay cached candles, so the counts may differ.
         </p>
         <p>
-          “API Online” means the most recent health check succeeded. It does not guarantee that
-          every worker or stream is up to date. “Last known data” shows a previous snapshot after a
-          failed refresh. “No signal” means a worker report is unavailable. These readings alone
-          cannot confirm an outage or the freshness of a price.
+          “Connected” means the workspace socket is connected and the latest API health check
+          succeeded. It does not guarantee that every worker or stream is up to date. “Last known
+          data” shows a previous snapshot after a failed refresh. “No signal” means a worker report
+          is unavailable. These readings alone cannot confirm an outage or the freshness of a price.
         </p>
       </>
     ),

@@ -1,12 +1,10 @@
 import type { FormattedCandle } from '../../../shared/market/candles';
-import type { SocketConnectionStatus } from '../../../shared/services/socket';
 import {
   formatCandleChange,
   formatIntervalLabel,
   formatLastPrice,
   formatQuantity,
   splitTradingSymbol,
-  STATUS_LABELS,
 } from '../../../shared/market/display';
 import { SymbolPicker } from '../../../shared/market/MarketPickers';
 
@@ -14,7 +12,6 @@ interface MarketSummaryProps {
   symbol: string;
   interval: string;
   candle: FormattedCandle | null;
-  status: SocketConnectionStatus;
   onSymbolChange: (symbol: string) => void;
 }
 
@@ -39,7 +36,6 @@ export default function MarketSummary({
   symbol,
   interval,
   candle,
-  status,
   onSymbolChange,
 }: MarketSummaryProps) {
   const { baseAsset } = splitTradingSymbol(symbol);
@@ -86,12 +82,6 @@ export default function MarketSummary({
           {candle ? formatQuantity(candle.volume) : '—'} <small>{baseAsset}</small>
         </dd>
       </dl>
-      <span className="connection" data-status={status} title="Socket.IO connection">
-        <span>
-          <span className="hidden sm:inline">Socket </span>
-          {STATUS_LABELS[status]}
-        </span>
-      </span>
     </section>
   );
 }

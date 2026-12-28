@@ -49,6 +49,21 @@ path from Binance through the producer, Kafka, processor and API to the browser.
 [Watch route selection](../media/demos/pipeline-routes.gif) ·
 [View all routes](../media/screenshots/pipeline.png)
 
+## Check the connection
+
+Hover over the status in the footer to see the WebSocket connection and the last REST API
+health check. Move the pointer away or press Escape to close the details.
+
+| Status           | Meaning                                                                  |
+| ---------------- | ------------------------------------------------------------------------ |
+| **Connected**    | The socket is connected and the last API health check succeeded.          |
+| **Reconnecting** | The socket is retrying. The panel shows the API result separately.        |
+| **Degraded**     | One service is offline.                                                  |
+| **Offline**      | The socket is offline and the API health check failed.                    |
+
+The footer shows **Connecting** during startup. Check the Pipeline monitor for recent events
+and worker activity. A connection alone cannot confirm that prices are current.
+
 ## Read the counters
 
 The three rate charts cover all configured symbols. The symbol and interval selectors change this
@@ -61,6 +76,5 @@ can differ.
 | Static edge         | The connection is part of the design. It may be idle or have no activity measurement.   |
 | **No signal**       | The API has no usable worker report.                                                    |
 | **Last known data** | The last poll failed. The monitor keeps the previous snapshot until a refresh succeeds. |
-| **API Online**      | The footer's last health check succeeded. Check the graph separately for recent events. |
 
 See [troubleshooting](setup.md#troubleshooting) if a panel stops updating.
